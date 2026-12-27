@@ -2066,7 +2066,8 @@ class MeshletCulling {
 
 		const projection = camera.projectionMatrix.elements;
 
-		this.farDepth.value.set( 1 + Math.fround( projection[ 10 ] ), - projection[ 14 ] );
+		// only read by the software rasterizer, which needs WebGPU and therefore reversed depth
+		this.farDepth.value.set( - Math.fround( projection[ 10 ] ), projection[ 14 ] );
 
 		this.lodPosition.value.copy( lodView.position );
 		this.lodScale.value = lodView.scale;
