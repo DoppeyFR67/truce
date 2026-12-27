@@ -96,7 +96,7 @@ class PixelationPassNode extends PassNode {
 	 * @param {NodeBuilder} builder - The current node builder.
 	 * @return {ShaderCallNodeInternal}
 	 */
-	setup( /* builder */ ) {
+	setup( builder ) {
 
 		const textureNode = this.getTextureNode( 'output' );
 		const depthNode = this.getTextureNode( 'depth' );
@@ -107,7 +107,16 @@ class PixelationPassNode extends PassNode {
 		const uvNodeNormal = normalNode.uvNode || uv();
 
 		const sampleTexture = () => textureNode.sample( uvNodeTexture );
-		const sampleDepth = ( uv ) => depthNode.sample( uv ).r;
+		const sampleDepth = ( uv ) => {
+
+			const depth = depthNode.sample( uv ).r;
+
+			// the edge detection below assumes that larger values are farther away
+
+			return builder.renderer.reversedDepthBuffer ? depth.oneMinus() : depth;
+
+		};
+
 		const sampleNormal = ( uv ) => normalNode.sample( uv ).rgb.normalize();
 
 		const depthEdgeIndicator = ( depth, depthE, depthW, depthN, depthS ) => {

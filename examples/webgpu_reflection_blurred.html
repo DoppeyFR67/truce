@@ -155,7 +155,7 @@
 						const sample = reflection.sample( uv );
 						const mask = reflectionDepth.sample( uv );
 
-						return vec4( sample.rgb, sample.a.mul( mask.r ) );
+						return vec4( sample.rgb, sample.a.mul( mask.r.oneMinus() ) );
 
 					}, reflection.uvNode );
 
@@ -168,7 +168,7 @@
 
 					// reflection composite
 
-					const reflectionMask = reflectionBlurred.a.mul( reflectionDepth ).remapClamp( 0, roughnessRange );
+					const reflectionMask = reflectionBlurred.a.mul( reflectionDepth.oneMinus() ).remapClamp( 0, roughnessRange );
 					const reflectionIntensity = .1;
 					const reflectionMixFactor = reflectionMask.mul( roughness.mul( 2 ).min( 1 ) );
 					const reflectionFinal = mix( reflection.rgb, reflectionBlurred.rgb, reflectionMixFactor ).mul( reflectionIntensity );
