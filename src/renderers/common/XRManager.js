@@ -14,7 +14,7 @@ import { CylinderGeometry } from '../../geometries/CylinderGeometry.js';
 import { PlaneGeometry } from '../../geometries/PlaneGeometry.js';
 import { MeshBasicMaterial } from '../../materials/MeshBasicMaterial.js';
 import { Mesh } from '../../objects/Mesh.js';
-import { warn, warnOnce } from '../../utils.js';
+import { toNormalizedProjectionMatrix, toReversedProjectionMatrix, warn, warnOnce } from '../../utils.js';
 import { renderOutput } from '../../nodes/display/RenderOutputNode.js';
 import { RenderTarget } from '../../core/RenderTarget.js';
 import { context } from '../../nodes/core/ContextNode.js';
@@ -1575,6 +1575,7 @@ function updateUserCamera( camera, cameraXR, parent ) {
 
 	camera.projectionMatrix.copy( cameraXR.projectionMatrix );
 	camera.projectionMatrixInverse.copy( cameraXR.projectionMatrixInverse );
+	camera._reversedDepth = cameraXR.reversedDepth;
 
 	if ( camera.isPerspectiveCamera ) {
 
@@ -1914,6 +1915,19 @@ function onAnimationFrame( time, frame ) {
 			camera.matrix.fromArray( view.transform.matrix );
 			camera.matrix.decompose( camera.position, camera.quaternion, camera.scale );
 			camera.projectionMatrix.fromArray( view.projectionMatrix );
+
+			// The runtime delivers standard depth, with a [-1, 1] range for WebGL.
+			if ( renderer.reversedDepthBuffer === true ) {
+
+				if ( webgpuViewData === null ) toNormalizedProjectionMatrix( camera.projectionMatrix );
+
+				toReversedProjectionMatrix( camera.projectionMatrix );
+
+				camera._reversedDepth = true;
+				cameraXR._reversedDepth = true;
+
+			}
+
 			camera.projectionMatrixInverse.copy( camera.projectionMatrix ).invert();
 			camera.viewport.set( viewport.x, viewport.y, viewport.width, viewport.height );
 

@@ -1,4 +1,7 @@
-import { arrayMin, arrayMax, getTypedArray } from '../../../src/utils.js';
+import { arrayMin, arrayMax, getTypedArray, toNormalizedProjectionMatrix, toReversedProjectionMatrix } from '../../../src/utils.js';
+import { Matrix4 } from '../../../src/math/Matrix4.js';
+import { Vector3 } from '../../../src/math/Vector3.js';
+import { WebGLCoordinateSystem, WebGPUCoordinateSystem } from '../../../src/constants.js';
 
 QUnit.module( 'utils', () => {
 
@@ -26,6 +29,29 @@ QUnit.module( 'utils', () => {
 
 	} );
 
+
+	// XRManager converts the standard matrices of the runtime this way.
+	QUnit.test( 'reversing an XR projection matrix', ( assert ) => {
+
+		// asymmetric frustum, as for one eye
+		const frustum = [ - 0.12, 0.09, 0.11, - 0.08, 0.1, 1000 ];
+		const expected = new Matrix4().makePerspective( ...frustum, WebGPUCoordinateSystem, true ).elements;
+
+		for ( const coordinateSystem of [ WebGLCoordinateSystem, WebGPUCoordinateSystem ] ) {
+
+			const standard = new Matrix4().makePerspective( ...frustum, coordinateSystem ).elements;
+			const matrix = new Matrix4().fromArray( new Float32Array( standard ) );
+
+			if ( coordinateSystem === WebGLCoordinateSystem ) toNormalizedProjectionMatrix( matrix );
+			toReversedProjectionMatrix( matrix );
+
+			assert.ok( matrix.elements.every( ( value, i ) => Math.abs( value - expected[ i ] ) < 1e-6 ), 'equals the reversed matrix' );
+			assert.ok( Math.abs( new Vector3( 0, 0, - 0.1 ).applyMatrix4( matrix ).z - 1 ) < 1e-6, 'near maps to 1' );
+			assert.ok( Math.abs( new Vector3( 0, 0, - 1000 ).applyMatrix4( matrix ).z ) < 1e-6, 'far maps to 0' );
+
+		}
+
+	} );
 
 	QUnit.test( 'getTypedArray', ( assert ) => {
 
