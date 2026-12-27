@@ -1002,7 +1002,7 @@
 
 					const { elements } = reflection.reflector.getVirtualCamera( camera ).projectionMatrix;
 
-					return Math.hypot( elements[ 2 ], elements[ 6 ], elements[ 10 ] );
+					return Math.hypot( elements[ 2 ], elements[ 6 ], elements[ 10 ] + 1 );
 
 				} );
 
@@ -1015,7 +1015,7 @@
 					const forward = cameraViewMatrix.mul( vec4( view, 0 ) ).z.negate();
 
 					// How far the reflected object is: the closer, the sharper.
-					const height = reflection.getDepthNode().sample( screenUV.flipX().add( inset ) ).r.mul( forward ).div( heightScale );
+					const height = reflection.getDepthNode().sample( screenUV.flipX().add( inset ) ).r.oneMinus().mul( forward ).div( heightScale );
 					const distance = cameraPosition.y.div( view.y.negate().sub( height ).max( 0.01 ) ).sub( positionWorld.distance( cameraPosition ) ).clamp( 0, 40 ).toVar();
 
 					const turn = interleavedGradientNoise( screenCoordinate ).add( temporalOffset ).mul( Math.PI * 2 );

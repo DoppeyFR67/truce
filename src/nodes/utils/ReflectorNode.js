@@ -560,7 +560,9 @@ class ReflectorBaseNode extends Node {
 		_q.y = ( Math.sign( clipPlane.y ) + projectionMatrix.elements[ 9 ] ) / projectionMatrix.elements[ 5 ];
 		_q.z = - 1.0;
 		// view depth of the far corner: its clip space z is w with standard depth and 0 with reversed depth
-		_q.w = ( ( renderer.reversedDepthBuffer ? 0.0 : 1.0 ) + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ];
+		_q.w = renderer.reversedDepthBuffer
+			? ( 1.0 + projectionMatrix.elements[ 11 ] - projectionMatrix.elements[ 10 ] ) / ( projectionMatrix.elements[ 15 ] - projectionMatrix.elements[ 14 ] )
+			: ( 1.0 + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ];
 
 		// Calculate the scaled plane vector
 		clipPlane.multiplyScalar( 1.0 / clipPlane.dot( _q ) );
@@ -570,11 +572,11 @@ class ReflectorBaseNode extends Node {
 		// Replacing the third row of the projection matrix
 		if ( renderer.reversedDepthBuffer ) {
 
-			// the near plane is z = w, so the row is the w row ( 0, 0, - 1, 0 ) minus the clip plane, in both coordinate systems
+			// the near plane is z = w, so the row is the w row minus the clip plane, in both coordinate systems
 			projectionMatrix.elements[ 2 ] = - clipPlane.x;
 			projectionMatrix.elements[ 6 ] = - clipPlane.y;
-			projectionMatrix.elements[ 10 ] = - clipPlane.z - 1.0 + clipBias;
-			projectionMatrix.elements[ 14 ] = - clipPlane.w;
+			projectionMatrix.elements[ 10 ] = projectionMatrix.elements[ 11 ] - clipPlane.z + clipBias;
+			projectionMatrix.elements[ 14 ] = projectionMatrix.elements[ 15 ] - clipPlane.w;
 
 		} else {
 

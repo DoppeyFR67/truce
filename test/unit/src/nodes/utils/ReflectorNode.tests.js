@@ -1,5 +1,6 @@
 import { reflector } from '../../../../../src/nodes/utils/ReflectorNode.js';
 import { PerspectiveCamera } from '../../../../../src/cameras/PerspectiveCamera.js';
+import { OrthographicCamera } from '../../../../../src/cameras/OrthographicCamera.js';
 import { Scene } from '../../../../../src/scenes/Scene.js';
 import { Vector4 } from '../../../../../src/math/Vector4.js';
 import { WebGLCoordinateSystem, WebGPUCoordinateSystem } from '../../../../../src/constants.js';
@@ -12,9 +13,14 @@ export default QUnit.module( 'Nodes', () => {
 
 			QUnit.test( 'oblique near plane with reversed depth', ( assert ) => {
 
-				for ( const coordinateSystem of [ WebGPUCoordinateSystem, WebGLCoordinateSystem ] ) {
+				const cameras = [
+					() => new PerspectiveCamera( 50, 1, 0.1, 100 ),
+					() => new OrthographicCamera( - 3, 3, 3, - 3, 0.1, 100 )
+				];
 
-					const camera = new PerspectiveCamera( 50, 1, 0.1, 100 );
+				for ( const coordinateSystem of [ WebGPUCoordinateSystem, WebGLCoordinateSystem ] ) for ( const createCamera of cameras ) {
+
+					const camera = createCamera();
 					camera.coordinateSystem = coordinateSystem;
 					camera._reversedDepth = true;
 					camera.updateProjectionMatrix();
