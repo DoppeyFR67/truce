@@ -117,9 +117,15 @@ class QuadMesh extends Mesh {
 
 		this.material.vertexNode = _vertexNode;
 
-		renderer.render( this, _camera );
+		try {
 
-		this.material.vertexNode = previousVertexNode;
+			renderer.render( this, _camera );
+
+		} finally {
+
+			this.material.vertexNode = previousVertexNode;
+
+		}
 
 	}
 

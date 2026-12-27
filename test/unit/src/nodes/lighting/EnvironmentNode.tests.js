@@ -62,6 +62,7 @@ export default QUnit.module( 'Nodes', () => {
 
 							const mesh = new Mesh( geometry, materials[ i ] );
 							mesh.position.x = ( i - 1 ) * 2;
+							mesh.zLayer = 0;
 							scene.add( mesh );
 
 						}
@@ -137,7 +138,9 @@ export default QUnit.module( 'Nodes', () => {
 					material.envNode = envNode;
 
 					const scene = new Scene();
-					scene.add( new Mesh( geometry, material ) );
+					const mesh = new Mesh( geometry, material );
+					mesh.zLayer = 0;
+					scene.add( mesh );
 
 					const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 10 );
 					camera.position.z = 5;

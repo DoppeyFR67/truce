@@ -160,18 +160,24 @@ class RenderPipeline {
 		const currentXR = renderer.xr.enabled;
 		renderer.xr.enabled = false;
 
-		this._quadMesh.render( renderer );
+		try {
 
-		renderer.xr.enabled = currentXR;
+			this._quadMesh.render( renderer );
 
-		//
+		} finally {
 
-		renderer._convertsOutputInline = false;
-		renderer.toneMapping = toneMapping;
-		renderer.outputColorSpace = outputColorSpace;
-		renderer.dithering = dithering;
+			renderer.xr.enabled = currentXR;
 
-		for ( const callback of this._contextData.onAfterPipelineCallbacks ) callback();
+			//
+
+			renderer._convertsOutputInline = false;
+			renderer.toneMapping = toneMapping;
+			renderer.outputColorSpace = outputColorSpace;
+			renderer.dithering = dithering;
+
+			for ( const callback of this._contextData.onAfterPipelineCallbacks ) callback();
+
+		}
 
 	}
 

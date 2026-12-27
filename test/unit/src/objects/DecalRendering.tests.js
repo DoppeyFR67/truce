@@ -43,6 +43,7 @@ function createSetup() {
 
 		const wall = new Mesh( geometry, wallMaterial );
 		wall.position.x = x;
+		wall.zLayer = 0;
 		scene.add( wall );
 		return wall;
 
@@ -144,6 +145,7 @@ export default QUnit.module( 'Objects', () => {
 				const walls = new InstancedMesh( new PlaneGeometry( 1.8, 1.8 ), new MeshBasicMaterial( { color: 0xff0000 } ), 2 );
 				walls.setMatrixAt( 0, new Matrix4().makeTranslation( - 1, 0, 0 ) );
 				walls.setMatrixAt( 1, new Matrix4().makeTranslation( 1, 0, 0 ) );
+				walls.zLayer = 0;
 				walls.add( createDecal( 0 ) );
 				scene.add( walls );
 				await check( renderer, assert, [[ - 1, GREEN, 'First' ], [ - 1.6, RED, 'Wall' ], [ 1, GREEN, 'Second' ], [ 0.4, RED, 'Wall' ]] );

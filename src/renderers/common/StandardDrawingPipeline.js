@@ -2,9 +2,38 @@ import { Frustum } from '../../math/Frustum.js';
 import { FrustumArray } from '../../math/FrustumArray.js';
 import { Matrix4 } from '../../math/Matrix4.js';
 import { Vector4 } from '../../math/Vector4.js';
+import { getZLayer } from '../../core/Object3D.js';
 import { error } from '../../utils.js';
 
 const _vector4 = /*@__PURE__*/ new Vector4();
+
+/**
+ * Describes an object without a layer in a way that lets its author find it.
+ *
+ * @private
+ * @param {Object3D} object - The 3D object.
+ * @return {string} The description.
+ */
+function describe( object ) {
+
+	const { name, type, geometry, parent } = object;
+	const zLayer = getZLayer( object );
+
+	let text = name ? `${ type } "${ name }"` : `${ type } with a ${ geometry.type }`;
+
+	if ( parent !== null ) {
+
+		if ( ! name ) text += `, children[ ${ parent.children.indexOf( object ) } ]`;
+
+		text += ` in ${ parent.type }${ parent.name ? ` "${ parent.name }"` : '' }`;
+
+	}
+
+	if ( zLayer !== null ) text += `: its zLayer ${ typeof zLayer === 'string' ? `"${ zLayer }"` : String( zLayer ) } is not a finite number`;
+
+	return text;
+
+}
 
 /**
  * Decides which objects of a scene are rendered and how they are submitted to the render list.
@@ -63,6 +92,15 @@ class StandardDrawingPipeline {
 		 * @default 0
 		 */
 		this._bundleDepth = 0;
+
+		/**
+		 * The objects without an effective {@link Object3D#zLayer} that the current render call and
+		 * its nested ones came across. As long as there is one, the renderer draws no objects.
+		 *
+		 * @type {Set<Object3D>}
+		 * @readonly
+		 */
+		this.objectsWithoutZLayer = new Set();
 
 	}
 
@@ -129,6 +167,27 @@ class StandardDrawingPipeline {
 	finishRenderList( renderList ) {
 
 		renderList.finish();
+
+	}
+
+	/**
+	 * Forgets the objects without a layer and throws an error that lists them, if there are any.
+	 *
+	 * @throws {Error} If an object has no layer.
+	 */
+	throwZLayerError() {
+
+		const count = this.objectsWithoutZLayer.size;
+
+		if ( count === 0 ) return;
+
+		const lines = Array.from( this.objectsWithoutZLayer ).slice( 0, 20 ).map( ( object ) => '- ' + describe( object ) );
+
+		this.objectsWithoutZLayer.clear();
+
+		if ( count > 20 ) lines.push( `- and ${ count - 20 } more` );
+
+		throw new Error( `THREE.WebGPURenderer: ${ count === 1 ? '1 object has' : count + ' objects have' } no zLayer, so nothing was drawn:\n${ lines.join( '\n' ) }\nEvery object needs a number: object.zLayer = 0, and a higher one for a surface that lies on another, for example poster.zLayer = 1 on wall.zLayer = 0. Children take over the zLayer of their parent, but not that of the Scene. This is not object.layers, which decides what a camera sees.` );
 
 	}
 
@@ -204,6 +263,8 @@ class StandardDrawingPipeline {
 
 			} else if ( object.isSprite ) {
 
+				this._checkZLayer( object );
+
 				if ( this.isCulled( object, camera ) === false ) {
 
 					if ( renderer.sortObjects === true ) {
@@ -227,6 +288,8 @@ class StandardDrawingPipeline {
 				error( 'Renderer: Objects of type THREE.LineLoop are not supported. Please use THREE.Line or THREE.LineSegments.' );
 
 			} else if ( object.isMesh || object.isLine || object.isPoints ) {
+
+				this._checkZLayer( object );
 
 				if ( this.isCulled( object, camera ) === false ) {
 
@@ -335,6 +398,19 @@ class StandardDrawingPipeline {
 			this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
 
 		}
+
+	}
+
+	/**
+	 * Remembers the given object if it has no layer. Must be called before culling, otherwise the
+	 * error would depend on where the camera looks.
+	 *
+	 * @private
+	 * @param {Object3D} object - The 3D object.
+	 */
+	_checkZLayer( object ) {
+
+		if ( Number.isFinite( getZLayer( object ) ) === false ) this.objectsWithoutZLayer.add( object );
 
 	}
 

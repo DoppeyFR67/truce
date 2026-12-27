@@ -1187,6 +1187,8 @@ class Renderer {
 
 			this.drawingPipeline.finishRenderList( renderList );
 
+			this.drawingPipeline.throwZLayerError();
+
 			//
 
 			if ( renderTarget !== null ) {
@@ -1296,6 +1298,8 @@ class Renderer {
 				this._finishPreCompile();
 
 			}
+
+			this._throwNestedZLayerError();
 
 			if ( pipelinePromises.length > 0 ) {
 
@@ -1929,6 +1933,7 @@ class Renderer {
 	 *
 	 * @param {Object3D} scene - The scene or 3D object to render.
 	 * @param {Camera} camera - The camera to render the scene with.
+	 * @throws {Error} If a visible object has no {@link Object3D#zLayer}. Nothing is drawn then.
 	 */
 	render( scene, camera ) {
 
@@ -1941,6 +1946,25 @@ class Renderer {
 		this._animation.start();
 
 		this._renderScene( scene, camera );
+
+		if ( this._callDepth === - 1 ) this._throwNestedZLayerError();
+
+	}
+
+	/**
+	 * Throws if a nested render call came across objects without a layer.
+	 *
+	 * @private
+	 */
+	_throwNestedZLayerError() {
+
+		if ( this.drawingPipeline.objectsWithoutZLayer.size === 0 ) return;
+
+		// passes draw once per frame, so the next render call has to start a new one
+
+		this._nodes.nodeFrame.frameId ++;
+
+		this.drawingPipeline.throwZLayerError();
 
 	}
 
@@ -2262,6 +2286,28 @@ class Renderer {
 
 		this.drawingPipeline.finishRenderList( renderList );
 
+		if ( this.drawingPipeline.objectsWithoutZLayer.size > 0 ) {
+
+			if ( this._callDepth === 0 ) {
+
+				this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
+
+				if ( frameBufferTarget !== null ) this.setRenderTarget( outputRenderTarget, activeCubeFace, activeMipmapLevel );
+
+				this.inspector.finishRender( this.backend.getTimestampUID( renderContext ) );
+				this.info.finishRender();
+
+				this.drawingPipeline.throwZLayerError();
+
+			}
+
+			// the callers of a nested render, like passes and shadows, restore their state after it,
+			// so this one only draws nothing and the outermost render() throws
+
+			renderList.begin();
+
+		}
+
 		if ( this.sortObjects === true ) {
 
 			renderList.sort( this._opaqueSort, this._transparentSort );
@@ -2352,19 +2398,7 @@ class Renderer {
 
 		this.backend.finishRender( renderContext );
 
-		// restore render tree
-
-		nodeFrame.renderId = previousRenderId;
-		this._currentRenderContext = previousRenderContext;
-		this._currentRenderObjectFunction = previousRenderObjectFunction;
-		this._handleObjectFunction = previousHandleObjectFunction;
-		this._currentRenderBundle = previousRenderBundle;
-
-		this.lighting.finishRender( scene );
-
-		//
-
-		this._callDepth --;
+		this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
 
 		if ( frameBufferTarget !== null ) {
 
@@ -2386,6 +2420,31 @@ class Renderer {
 		//
 
 		return renderContext;
+
+	}
+
+	/**
+	 * Restores the state that `_renderScene()` replaced to support nested render calls.
+	 *
+	 * @private
+	 * @param {Object3D} scene - The rendered scene or 3D object.
+	 * @param {number} renderId - The previous render ID.
+	 * @param {?RenderContext} renderContext - The previous render context.
+	 * @param {?Function} renderObjectFunction - The previous render object function.
+	 * @param {?Function} handleObjectFunction - The previous handle object function.
+	 * @param {?RenderBundle} renderBundle - The previous render bundle.
+	 */
+	_restoreRenderTree( scene, renderId, renderContext, renderObjectFunction, handleObjectFunction, renderBundle ) {
+
+		this._nodes.nodeFrame.renderId = renderId;
+		this._currentRenderContext = renderContext;
+		this._currentRenderObjectFunction = renderObjectFunction;
+		this._handleObjectFunction = handleObjectFunction;
+		this._currentRenderBundle = renderBundle;
+
+		this.lighting.finishRender( scene );
+
+		this._callDepth --;
 
 	}
 

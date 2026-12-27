@@ -124,21 +124,25 @@ class PMREMGenerator {
 
 		const cubeCamera = new CubeCamera( near, far, sourceTarget );
 		cubeCamera.position.copy( position );
-		cubeCamera.update( renderer, scene );
 
-		renderer.autoClear = autoClear;
-		renderer.autoClearColor = autoClearColor;
-		renderer.autoClearDepth = autoClearDepth;
-		renderer.autoClearStencil = autoClearStencil;
+		try {
 
-		scene.background = background;
+			cubeCamera.update( renderer, scene );
 
-		if ( sigma > 0 ) {
+		} finally {
+
+			renderer.autoClear = autoClear;
+			renderer.autoClearColor = autoClearColor;
+			renderer.autoClearDepth = autoClearDepth;
+			renderer.autoClearStencil = autoClearStencil;
+
+			scene.background = background;
 
 			sourceTarget.texture.mipmapsAutoUpdate = true;
-			this._blur( pmremTarget, sigma );
 
 		}
+
+		if ( sigma > 0 ) this._blur( pmremTarget, sigma );
 
 		this._applyPMREM( pmremTarget );
 

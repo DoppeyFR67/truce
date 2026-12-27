@@ -175,7 +175,9 @@ function wallScene( THREE, distance ) {
 
 function quad( THREE, size, color, segments = 1 ) {
 
-	return new THREE.Mesh( new THREE.PlaneGeometry( size, size, segments, segments ), new THREE.MeshBasicMaterial( { color } ) );
+	const mesh = new THREE.Mesh( new THREE.PlaneGeometry( size, size, segments, segments ), new THREE.MeshBasicMaterial( { color } ) );
+	mesh.zLayer = 0;
+	return mesh;
 
 }
 
