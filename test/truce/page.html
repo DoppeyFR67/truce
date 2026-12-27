@@ -133,10 +133,16 @@ const SCENES = {
 	},
 
 	// A poster lying exactly on a wall. Different tessellation, so depth is interpolated differently.
-	touching( THREE, { distance = 3, offset = false } ) {
+	touching( THREE, { distance = 3, angle, offset = false, zLayer = 0, wallLayer = 0, gap = 0, oversize = 1 } ) {
 
-		const { pivot, ...rest } = wallScene( THREE, distance );
+		const { pivot, wall, ...rest } = wallScene( THREE, distance, angle );
 		const poster = quad( THREE, distance * 0.6, 0x00ff00, 7 );
+		poster.position.z = gap;
+		poster.scale.setScalar( oversize );
+		poster.zLayer = zLayer;
+		wall.zLayer = wallLayer;
+		// Drawn last, the wall takes every tie, so only the layer can decide.
+		if ( zLayer !== wallLayer ) wall.renderOrder = 1;
 		if ( offset ) Object.assign( poster.material, { polygonOffset: true, polygonOffsetFactor: - 1, polygonOffsetUnits: - 1 } );
 		pivot.add( poster );
 
@@ -158,14 +164,15 @@ const SCENES = {
 
 };
 
-function wallScene( THREE, distance ) {
+function wallScene( THREE, distance, angle ) {
 
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera( 50, 1, 0.1, distance * 10 );
 	const pivot = new THREE.Group();
 	const wall = quad( THREE, distance * 0.6, 0xff0000, 1 );
 	pivot.add( wall );
-	pivot.rotation.set( 0.4, 0.7, 0.2 );
+	if ( angle === undefined ) pivot.rotation.set( 0.4, 0.7, 0.2 );
+	else pivot.rotation.set( - angle * Math.PI / 180, 0, 0.2 );
 	scene.add( pivot );
 	const step = distance / 270;
 

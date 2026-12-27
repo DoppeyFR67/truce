@@ -139,6 +139,14 @@ const sections = await Promise.all( [
 		[ 'two meshes, polygonOffset', { scene: 'touching', params: { offset: true } } ],
 		[ 'two meshes, polygonOffset, 1 km', { scene: 'touching', params: { offset: true, distance: 1000 } } ]
 	] ),
+	compare( 'The same poster with zLayer = 1, which three.js does not have', [
+		[ 'ending exactly at the wall edge', { scene: 'touching', params: { zLayer: 1 } } ],
+		[ '2 % larger than the wall', { scene: 'touching', params: { zLayer: 1, oversize: 1.02 } } ],
+		[ '2 % larger, 1 km', { scene: 'touching', params: { zLayer: 1, oversize: 1.02, distance: 1000 } } ],
+		[ '2 % larger, 85 degrees off the normal', { scene: 'touching', params: { zLayer: 1, oversize: 1.02, angle: 85 } } ],
+		[ '2 % larger, 85 degrees, no EXT_clip_control', { scene: 'touching', params: { zLayer: 1, oversize: 1.02, angle: 85 }, clipControl: false } ],
+		[ 'layer 0, 1 mm in front of a wall of layer 1', { scene: 'touching', params: { wallLayer: 1, gap: 0.001, angle: 0 } } ]
+	] ),
 	compare( 'The same poster as a Decal, which three.js does not have', [
 		[ 'decal', { scene: 'decal' } ],
 		[ 'decal ending exactly at the wall edge, antialias', { scene: 'decal', options: { antialias: true } } ],
