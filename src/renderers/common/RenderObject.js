@@ -1,9 +1,10 @@
 import { hashArray, hashString } from '../../nodes/core/NodeUtils.js';
+import { hasZLayerShift } from '../../nodes/accessors/ZLayer.js';
 import { nthDecal } from '../../objects/Decal.js';
 
 let _id = 0;
 const _protoKeysCache = new WeakMap();
-const _cacheKeyValues = [ 0, 0, 0, 0, 0 ];
+const _cacheKeyValues = [ 0, 0, 0, 0, 0, 0 ];
 const _enumProperties = [ 'side', 'blending', 'combine', 'normalMapType' ];
 
 function getKeys( obj ) {
@@ -1034,9 +1035,10 @@ class RenderObject {
 		_cacheKeyValues[ 2 ] = this.object.receiveShadow ? 1 : 0;
 		_cacheKeyValues[ 3 ] = this.renderer.contextNode.id;
 		_cacheKeyValues[ 4 ] = this.renderer.contextNode.version;
+		_cacheKeyValues[ 5 ] = hasZLayerShift( this.object, this.material ) ? 1 : 0;
 
 		// drop the decal entries of the previous object
-		_cacheKeyValues.length = 5;
+		_cacheKeyValues.length = 6;
 
 		if ( this.object.children.length !== 0 ) {
 

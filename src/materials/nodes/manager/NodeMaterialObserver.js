@@ -1,4 +1,5 @@
 import { RenderObjectRefreshType, DynamicDrawUsage } from '../../../constants.js';
+import { getZLayer } from '../../../core/Object3D.js';
 import { nthDecal } from '../../../objects/Decal.js';
 
 const refreshUniforms = [
@@ -246,7 +247,8 @@ class NodeMaterialObserver {
 				geometryVersion: this.getGeometryData( geometry )._version,
 				materialVersion: this.getMaterialData( renderObject.material )._version,
 				attributesDisposeVersion: renderObject._geometries.attributes.disposeVersion,
-				worldMatrix: object.matrixWorld.clone()
+				worldMatrix: object.matrixWorld.clone(),
+				zLayer: getZLayer( object )
 			};
 
 			if ( object.center ) {
@@ -693,6 +695,18 @@ class NodeMaterialObserver {
 		if ( renderObjectData.worldMatrix.equals( object.matrixWorld ) !== true ) {
 
 			renderObjectData.worldMatrix.copy( object.matrixWorld );
+
+			return false;
+
+		}
+
+		// layer
+
+		const zLayer = getZLayer( object );
+
+		if ( renderObjectData.zLayer !== zLayer ) {
+
+			renderObjectData.zLayer = zLayer;
 
 			return false;
 

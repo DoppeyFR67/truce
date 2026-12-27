@@ -1,11 +1,13 @@
 import {
-	BoxGeometry, CubeCamera, DirectionalLight, Group, LinearSRGBColorSpace, Line, LineBasicMaterial, Mesh, MeshBasicMaterial,
-	MeshLambertMaterial, OrthographicCamera, PlaneGeometry, Points, PointsMaterial, RenderTarget, Scene, Sprite, SpriteMaterial
+	BoxGeometry, BufferGeometry, CubeCamera, DirectionalLight, DoubleSide, Group, LinearSRGBColorSpace, Line, LineBasicMaterial, LineSegments,
+	Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
+	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3
 } from '../../../../../src/Three.Core.js';
-import { BundleGroup, CubeRenderTarget, PMREMGenerator, RenderPipeline } from 'three/webgpu';
-import { pass } from 'three/tsl';
+import { BundleGroup, CubeRenderTarget, MeshBasicNodeMaterial, PMREMGenerator, RenderPipeline } from 'three/webgpu';
+import { modelViewProjection, pass, positionLocal } from 'three/tsl';
 import { getSharedRenderer } from '../../nodes/tsl/gpu-test-utils.js';
 
+const RED = [ 255, 0, 0 ];
 const GREEN = [ 0, 255, 0 ];
 
 const plane = new PlaneGeometry( 2, 2 );
@@ -263,6 +265,130 @@ export default QUnit.module( 'Renderers', () => {
 
 				cubeTarget.dispose();
 				generator.dispose();
+
+			} );
+
+			layerTest( 'The higher layer is visible where objects touch', async ( assert, renderer, { scene, camera, getColor } ) => {
+
+				// Drawn last, also after the sprite, the wall takes every tie.
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				wall.material.transparent = true;
+				wall.renderOrder = 1;
+
+				// Lines and points go through the centers of the four middle pixels.
+				const line = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1, y / 16, 0 ), new Vector3( 1, y / 16, 0 ) ] ) );
+				const points = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1 / 16, y / 16, 0 ), new Vector3( 1 / 16, y / 16, 0 ) ] ) );
+
+				const custom = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
+				custom.vertexNode = modelViewProjection.mul( 1 );
+
+				const moved = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
+				moved.positionNode = positionLocal.mul( 1 );
+
+				const posters = {
+					mesh: createMesh( 'mesh', 0x00ff00 ),
+					line: new LineSegments( line, new LineBasicMaterial( { color: 0x00ff00 } ) ),
+					points: new Points( points, new PointsMaterial( { color: 0x00ff00 } ) ),
+					sprite: new Sprite( new SpriteMaterial( { color: 0x00ff00 } ) ),
+					vertexNode: new Mesh( plane, custom ),
+					positionNode: new Mesh( plane, moved )
+				};
+
+				// The projection of the orthographic camera, with y up and down.
+				const flipped = new OrthographicCamera( - 1, 1, - 1, 1, 0.1, 10 );
+				const perspective = new PerspectiveCamera( 2 * Math.atan( 1 / 5 ) * 180 / Math.PI, 1, 0.1, 10 );
+				flipped.position.z = perspective.position.z = 5;
+
+				scene.add( wall );
+
+				for ( const [ name, poster ] of Object.entries( posters ) ) {
+
+					scene.add( poster );
+
+					for ( const [ view, viewCamera ] of Object.entries( { orthographic: camera, perspective } ) ) {
+
+						const draw = () => renderer.render( scene, viewCamera );
+
+						poster.zLayer = 0;
+						assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer 0 on layer 0` );
+						poster.zLayer = 1;
+						assert.deepEqual( await getColor( draw ), GREEN, `${ name }, ${ view }: layer 1 on layer 0` );
+						poster.zLayer = - 1;
+						assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer - 1 on layer 0` );
+
+					}
+
+					scene.remove( poster );
+
+				}
+
+				wall.material.side = posters.mesh.material.side = DoubleSide;
+				scene.add( posters.mesh );
+				posters.mesh.zLayer = 1;
+				assert.deepEqual( await getColor( () => renderer.render( scene, flipped ) ), GREEN, 'A camera with y down' );
+
+			} );
+
+			layerTest( 'Follows changes when nothing else changes', async ( assert, renderer, { scene, getColor } ) => {
+
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				wall.renderOrder = 1;
+
+				const group = new Group();
+				scene.add( wall, group.add( createMesh( 'poster', 0x00ff00 ) ) );
+
+				for ( const target of [ group, group.children[ 0 ] ] ) {
+
+					for ( const [ wallLayer, layer, expected ] of [[ 0, 0, RED ], [ 0, 1, GREEN ], [ 2, 1, RED ], [ 2, 3, GREEN ], [ 2, 2, RED ], [ 0, 2, GREEN ], [ 0, 0, RED ]] ) {
+
+						wall.zLayer = wallLayer;
+						target.zLayer = layer;
+						assert.deepEqual( await getColor(), expected, `${ target.type }: ${ layer } on ${ wallLayer }` );
+
+					}
+
+				}
+
+			} );
+
+			layerTest( 'Does not move the shadow', async ( assert, renderer, { scene, getColor } ) => {
+
+				const floor = new Mesh( plane, new MeshLambertMaterial( { color: 0x00ff00 } ) );
+				floor.receiveShadow = true;
+				floor.zLayer = 0;
+
+				// Below the floor, which the layer would change, and only visible for the shadow camera.
+				const caster = createMesh( 'caster', 0xffffff, 1000 );
+				caster.castShadow = true;
+				caster.material.side = DoubleSide;
+				caster.position.z = - 0.5;
+				caster.layers.set( 1 );
+
+				const light = new DirectionalLight( 0xffffff, 2 * Math.PI );
+				light.position.z = 5;
+				light.castShadow = true;
+				light.shadow.camera.layers.enable( 1 );
+
+				scene.add( floor, caster, light );
+
+				const { enabled } = renderer.shadowMap;
+				renderer.shadowMap.enabled = true;
+
+				try {
+
+					assert.deepEqual( await getColor(), GREEN, 'Below the floor' );
+
+					// The shadow map is drawn once per animation frame.
+					await new Promise( requestAnimationFrame );
+					caster.position.z = 0.5;
+					assert.deepEqual( await getColor(), [ 0, 0, 0 ], 'Above the floor' );
+
+				} finally {
+
+					renderer.shadowMap.enabled = enabled;
+					light.dispose();
+
+				}
 
 			} );
 

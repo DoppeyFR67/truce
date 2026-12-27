@@ -8,6 +8,7 @@ import { normalLocal } from '../../nodes/accessors/Normal.js';
 import { instancedMesh, instanceColor } from '../../nodes/accessors/Instance.js';
 import { batch, batchColor } from '../../nodes/accessors/Batch.js';
 import { setupDecals } from '../../nodes/accessors/Decals.js';
+import { hasZLayerShift, shiftClipSpace, shiftViewZ } from '../../nodes/accessors/ZLayer.js';
 import { nthDecal } from '../../objects/Decal.js';
 import { materialReference } from '../../nodes/accessors/MaterialReferenceNode.js';
 import { positionLocal, positionView } from '../../nodes/accessors/Position.js';
@@ -511,7 +512,9 @@ class NodeMaterial extends Material {
 
 		builder.context.clipSpace = vertexNode;
 
-		builder.stack.outputNode = vertexNode;
+		// the context keeps the original position because fragment shaders compute the view position from it
+
+		builder.stack.outputNode = hasZLayerShift( builder.object, this ) ? shiftClipSpace( vertexNode ) : vertexNode;
 
 		this.setupHardwareClipping( builder );
 
@@ -714,7 +717,9 @@ class NodeMaterial extends Material {
 
 			} else if ( renderer.logarithmicDepthBuffer === true && ( camera.isArrayCamera === true ? camera.cameras[ 0 ] : camera ).isOrthographicCamera !== true ) {
 
-				depthNode = viewZToLogarithmicDepth( positionView.z, cameraNear, cameraFar );
+				const viewZ = hasZLayerShift( builder.object, this ) ? shiftViewZ( positionView.z ) : positionView.z;
+
+				depthNode = viewZToLogarithmicDepth( viewZ, cameraNear, cameraFar );
 
 			}
 

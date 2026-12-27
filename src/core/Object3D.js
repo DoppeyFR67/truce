@@ -341,6 +341,15 @@ class Object3D extends EventDispatcher {
 		 * object with `null` takes over the layer of its nearest ancestor which has one, but
 		 * never the one of a {@link Scene}. {@link WebGLRenderer} ignores this property.
 		 *
+		 * For the depth test, each layer moves the object towards the camera by 0.00028 of its
+		 * distance, or of the height of the view with an orthographic camera. So an object of layer 0
+		 * in front of a surface of layer 1 disappears behind it if it is closer to the surface than
+		 * 1 mm seen from 3 m, or 30 cm seen from 1 km. Shadows and materials with a `depthNode`
+		 * do not change.
+		 *
+		 * One layer is enough for a mesh on a mesh. A line or a point has the same depth over its
+		 * whole width and dips into a tilted surface, so put it about 10 layers higher.
+		 *
 		 * Do not confuse it with {@link Object3D#layers}, which decides what a camera sees.
 		 *
 		 * ```js
