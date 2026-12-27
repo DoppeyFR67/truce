@@ -1,7 +1,7 @@
 import { uniform } from '../core/UniformNode.js';
 import { renderGroup } from '../core/UniformGroupNode.js';
 import { Vector3 } from '../../math/Vector3.js';
-import { Fn, vec4 } from '../tsl/TSLBase.js';
+import { Fn, vec3, vec4 } from '../tsl/TSLBase.js';
 import { cameraViewMatrix } from './Camera.js';
 import { positionWorld } from './Position.js';
 
@@ -38,9 +38,12 @@ export function lightShadowMatrix( light ) {
 
 		if ( light.castShadow !== true || frame.renderer.shadowMap.enabled === false ) {
 
-			if ( light.shadow.camera.coordinateSystem !== frame.camera.coordinateSystem ) {
+			const { reversedDepthBuffer } = frame.renderer;
+
+			if ( light.shadow.camera.coordinateSystem !== frame.camera.coordinateSystem || light.shadow.camera.reversedDepth !== reversedDepthBuffer ) {
 
 				light.shadow.camera.coordinateSystem = frame.camera.coordinateSystem;
+				light.shadow.camera._reversedDepth = reversedDepthBuffer;
 				light.shadow.camera.updateProjectionMatrix();
 
 			}
@@ -67,10 +70,16 @@ export function lightShadowMatrix( light ) {
  */
 export function lightProjectionUV( light, position = positionWorld ) {
 
-	const spotLightCoord = lightShadowMatrix( light ).mul( position );
-	const projectionUV = spotLightCoord.xyz.div( spotLightCoord.w );
+	return Fn( ( builder ) => {
 
-	return projectionUV;
+		const spotLightCoord = lightShadowMatrix( light ).mul( position );
+		const projectionUV = spotLightCoord.xyz.div( spotLightCoord.w );
+
+		// z grows with the distance from the light, whatever the depth buffer does
+
+		return builder.renderer.reversedDepthBuffer ? vec3( projectionUV.xy, projectionUV.z.oneMinus() ) : projectionUV;
+
+	} )();
 
 }
 

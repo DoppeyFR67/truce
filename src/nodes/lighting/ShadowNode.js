@@ -267,11 +267,15 @@ class ShadowNode extends ShadowBaseNode {
 	 */
 	setupShadowFilter( builder, { filterFn, depthTexture, shadowCoord, shadow, depthLayer } ) {
 
+		// only the far plane is rejected, which reversed depth puts at 0
+
+		const inFrontOfFar = builder.renderer.reversedDepthBuffer ? shadowCoord.z.greaterThanEqual( 0 ) : shadowCoord.z.lessThanEqual( 1 );
+
 		const frustumTest = shadowCoord.x.greaterThanEqual( 0 )
 			.and( shadowCoord.x.lessThanEqual( 1 ) )
 			.and( shadowCoord.y.greaterThanEqual( 0 ) )
 			.and( shadowCoord.y.lessThanEqual( 1 ) )
-			.and( shadowCoord.z.lessThanEqual( 1 ) );
+			.and( inFrontOfFar );
 
 		const shadowNode = shadowFilter( { filterFn, depthTexture, shadowCoord, shadow, depthLayer } );
 

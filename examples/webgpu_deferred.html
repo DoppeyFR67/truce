@@ -38,7 +38,7 @@
 		<script type="module">
 
 			import * as THREE from 'three/webgpu';
-			import { vec4, normalView, pass, diffuseColor, positionGeometry, positionView, positionViewDirection, roughness, metalness, mrt, Fn, overrideNodes } from 'three/tsl';
+			import { vec4, normalView, pass, diffuseColor, positionGeometry, positionView, positionViewDirection, roughness, metalness, mrt, Fn, overrideNodes, isBackgroundDepth } from 'three/tsl';
 
 			import { Inspector } from 'three/addons/inspector/Inspector.js';
 
@@ -188,7 +188,7 @@
 				const resolveMaterial = new THREE.MeshStandardNodeMaterial();
 				resolveMaterial.colorNode = Fn( () => {
 
-					opaqueDepthNode.greaterThanEqual( 1.0 ).discard();
+					isBackgroundDepth( opaqueDepthNode ).discard();
 
 					return opaqueOutputNode;
 
