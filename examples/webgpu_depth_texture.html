@@ -99,7 +99,7 @@
 				// FX
 
 				const materialFX = new THREE.MeshBasicNodeMaterial();
-				materialFX.colorNode = texture( depthTexture );
+				materialFX.colorNode = texture( depthTexture ).oneMinus(); // depth is stored reversed, 1 is near
 
 				quad = new THREE.QuadMesh( materialFX );
 				quad.name = 'Depth / Visualize';

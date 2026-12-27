@@ -6,7 +6,25 @@ const SIZE = 512;
 
 // Every scene paints the surface that must win green and the one behind it red.
 // A red pixel inside the green footprint is a lost depth contest.
-window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12 } ) => {
+window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12, clipControl = true } ) => {
+
+	if ( clipControl === false ) {
+
+		const gl = WebGL2RenderingContext.prototype;
+		const { getExtension, getSupportedExtensions } = gl;
+		gl.getExtension = function ( name ) {
+
+			return name === 'EXT_clip_control' ? null : getExtension.call( this, name );
+
+		};
+
+		gl.getSupportedExtensions = function () {
+
+			return getSupportedExtensions.call( this ).filter( ( name ) => name !== 'EXT_clip_control' );
+
+		};
+
+	}
 
 	const THREE = await import( `/${ build }/three.webgpu.js` );
 	const renderer = new THREE.WebGPURenderer( { antialias: false, ...options } );
@@ -66,10 +84,11 @@ const OUTPUTS = {
 
 	},
 
-	// A render target whose depth texture the user made, with the default integer type.
+	// A render target whose depth texture the user made. 16 bit, because Apple GPUs store 24 bit depth as float and hide the loss.
 	target( THREE, renderer, scene, camera ) {
 
-		const target = new THREE.RenderTarget( SIZE, SIZE, { depthTexture: new THREE.DepthTexture( SIZE, SIZE ) } );
+		const depthTexture = new THREE.DepthTexture( SIZE, SIZE, THREE.UnsignedShortType );
+		const target = new THREE.RenderTarget( SIZE, SIZE, { depthTexture } );
 
 		return () => {
 

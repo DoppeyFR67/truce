@@ -31,8 +31,6 @@ class WebGLBackend extends Backend {
 	 * WebGLBackend options.
 	 *
 	 * @typedef {Object} WebGLBackend~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -271,25 +269,14 @@ class WebGLBackend extends Backend {
 		this.parallel = this.extensions.get( 'KHR_parallel_shader_compile' );
 		this.drawBuffersIndexedExt = this.extensions.get( 'OES_draw_buffers_indexed' );
 
-		if ( parameters.reversedDepthBuffer ) {
-
-			if ( this.extensions.has( 'EXT_clip_control' ) ) {
-
-				renderer.reversedDepthBuffer = true;
-
-			} else {
-
-				warn( 'WebGPURenderer: Unable to use reversed depth buffer due to missing EXT_clip_control extension. Fallback to default depth buffer.' );
-
-				renderer.reversedDepthBuffer = false;
-
-			}
-
-		}
-
-		if ( renderer.reversedDepthBuffer ) {
+		if ( this.extensions.has( 'EXT_clip_control' ) ) {
 
 			this.state.setReversedDepth( true );
+
+		} else {
+
+			renderer.reversedDepthBuffer = false;
+			renderer.logarithmicDepthBuffer = true;
 
 		}
 

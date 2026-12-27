@@ -28,9 +28,24 @@ const server = http.createServer( async ( request, response ) => {
 
 await new Promise( ( done ) => server.listen( 0, '127.0.0.1', done ) );
 
-const browser = await puppeteer.launch( { headless: true, args: [ '--enable-unsafe-webgpu', '--use-angle=metal' ] } );
+// One browser per section, because a tab in the background gets no animation frames.
+async function section( run ) {
 
-async function measure( input ) {
+	const browser = await puppeteer.launch( { headless: true, args: [ '--enable-unsafe-webgpu', '--use-angle=metal' ] } );
+
+	try {
+
+		return await run( ( input ) => measure( browser, input ) );
+
+	} finally {
+
+		await browser.close();
+
+	}
+
+}
+
+async function measure( browser, input ) {
 
 	const page = await browser.newPage();
 	const messages = new Set();
@@ -58,7 +73,7 @@ async function measure( input ) {
 const percent = ( value ) => ( value * 100 ).toFixed( 2 ) + ' %';
 const backends = [[ 'webgpu', false ], [ 'webgl2', true ]];
 
-async function compare( title, cases ) {
+const compare = ( title, cases ) => section( async ( measure ) => {
 
 	const rows = {};
 
@@ -75,13 +90,12 @@ async function compare( title, cases ) {
 
 	}
 
-	console.log( `\n${ title }` );
-	console.table( rows );
+	return [ title, rows ];
 
-}
+} );
 
 // The smallest gap in metres, in powers of ten, at which no pixel shows the wrong surface.
-async function envelope( near ) {
+const envelope = ( near ) => section( async ( measure ) => {
 
 	const rows = {};
 
@@ -102,32 +116,34 @@ async function envelope( near ) {
 
 	}
 
-	console.log( `\nSmallest safe gap in metres, near = ${ near }, far = 1e6, webgpu` );
-	console.table( rows );
+	return [ `Smallest safe gap in metres, near = ${ near }, far = 1e6, webgpu`, rows ];
 
-}
+} );
 
-try {
-
-	await compare( 'Two planes 1 m apart, 20 km away', [
+const sections = await Promise.all( [
+	compare( 'Two planes 1 m apart, 20 km away', [
 		[ 'canvas', { scene: 'far' } ],
 		[ 'canvas, antialias', { scene: 'far', options: { antialias: true } } ],
 		[ 'own DepthTexture', { scene: 'far', via: 'target' } ],
 		[ 'pass()', { scene: 'far', via: 'pass' } ]
-	] );
-
-	await compare( 'Poster exactly on a wall', [
+	] ),
+	compare( 'The same without EXT_clip_control', [
+		[ 'canvas', { scene: 'far', clipControl: false } ],
+		[ 'own DepthTexture', { scene: 'far', via: 'target', clipControl: false } ],
+		[ 'pass()', { scene: 'far', via: 'pass', clipControl: false } ]
+	] ),
+	compare( 'Poster exactly on a wall', [
 		[ 'two meshes', { scene: 'touching' } ],
 		[ 'two meshes, polygonOffset', { scene: 'touching', params: { offset: true } } ],
 		[ 'two meshes, polygonOffset, 1 km', { scene: 'touching', params: { offset: true, distance: 1000 } } ]
-	] );
+	] ),
+	envelope( 0.1 ),
+	envelope( 0.001 )
+] ).finally( () => server.close() );
 
-	await envelope( 0.1 );
-	await envelope( 0.001 );
+for ( const [ title, rows ] of sections ) {
 
-} finally {
-
-	await browser.close();
-	server.close();
+	console.log( `\n${ title }` );
+	console.table( rows );
 
 }

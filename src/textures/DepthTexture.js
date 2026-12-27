@@ -1,6 +1,6 @@
 import { TextureSource } from './TextureSource.js';
 import { Texture } from './Texture.js';
-import { NearestFilter, UnsignedIntType, DepthFormat, DepthStencilFormat } from '../constants.js';
+import { NearestFilter, FloatType, DepthFormat, DepthStencilFormat } from '../constants.js';
 
 /**
  * This class can be used to automatically save the depth information of a
@@ -15,7 +15,7 @@ class DepthTexture extends Texture {
 	 *
 	 * @param {number} width - The width of the texture.
 	 * @param {number} height - The height of the texture.
-	 * @param {number} [type=UnsignedIntType] - The texture type.
+	 * @param {number} [type=FloatType] - The texture type.
 	 * @param {number} [mapping=Texture.DEFAULT_MAPPING] - The texture mapping.
 	 * @param {number} [wrapS=ClampToEdgeWrapping] - The wrapS value.
 	 * @param {number} [wrapT=ClampToEdgeWrapping] - The wrapT value.
@@ -25,7 +25,7 @@ class DepthTexture extends Texture {
 	 * @param {number} [format=DepthFormat] - The texture format.
 	 * @param {number} [depth=1] - The depth of the texture.
 	 */
-	constructor( width, height, type = UnsignedIntType, mapping, wrapS, wrapT, magFilter = NearestFilter, minFilter = NearestFilter, anisotropy, format = DepthFormat, depth = 1 ) {
+	constructor( width, height, type = FloatType, mapping, wrapS, wrapT, magFilter = NearestFilter, minFilter = NearestFilter, anisotropy, format = DepthFormat, depth = 1 ) {
 
 		if ( format !== DepthFormat && format !== DepthStencilFormat ) {
 

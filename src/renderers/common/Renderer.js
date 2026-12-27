@@ -137,8 +137,6 @@ class Renderer {
 	 * Renderer options.
 	 *
 	 * @typedef {Object} Renderer~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not. Ignored when a reversed depth buffer is in use.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -172,8 +170,6 @@ class Renderer {
 		//
 
 		const {
-			logarithmicDepthBuffer = false,
-			reversedDepthBuffer = false,
 			alpha = true,
 			depth = true,
 			stencil = false,
@@ -237,23 +233,24 @@ class Renderer {
 		this.alpha = alpha;
 
 		/**
-		 * Whether logarithmic depth buffer is enabled or not. It is disabled
-		 * on initialization when a reversed depth buffer is in use.
+		 * Whether depth is stored logarithmically. The backend turns this on
+		 * during initialization when the device cannot reverse depth.
 		 *
 		 * @type {boolean}
 		 * @default false
 		 * @readonly
 		 */
-		this.logarithmicDepthBuffer = logarithmicDepthBuffer;
+		this.logarithmicDepthBuffer = false;
 
 		/**
-		 * Whether reversed depth buffer is enabled or not.
+		 * Whether depth is stored reversed, as a 32 bit float. This is not an
+		 * option, because distant surfaces z-fight without it.
 		 *
 		 * @type {boolean}
-		 * @default false
+		 * @default true
 		 * @readonly
 		 */
-		this.reversedDepthBuffer = reversedDepthBuffer;
+		this.reversedDepthBuffer = true;
 
 		/**
 		 * Defines the output color space of the renderer.
@@ -986,14 +983,6 @@ class Renderer {
 					return;
 
 				}
-
-			}
-
-			if ( this.logarithmicDepthBuffer === true && this.reversedDepthBuffer === true ) {
-
-				warn( 'WebGPURenderer: Logarithmic depth buffer is ignored when reversed depth buffer is enabled.' );
-
-				this.logarithmicDepthBuffer = false;
 
 			}
 

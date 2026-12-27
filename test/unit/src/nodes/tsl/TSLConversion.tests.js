@@ -2,8 +2,8 @@ import {
 	float, vec3,
 	grayscale, saturation, hue, luminance, posterize,
 	remap, remapClamp,
-	viewZToPerspectiveDepth, perspectiveDepthToViewZ,
-	viewZToOrthographicDepth, orthographicDepthToViewZ,
+	viewZToReversedPerspectiveDepth, perspectiveDepthToViewZ,
+	viewZToReversedOrthographicDepth, orthographicDepthToViewZ,
 	viewZToLogarithmicDepth
 } from 'three/tsl';
 import { gpuTest } from './gpu-test-utils.js';
@@ -118,7 +118,7 @@ export default QUnit.module( 'Nodes', () => {
 
 				for ( const viewZ of [ - 0.1, - 1, - 10, - 50, - 99.9 ] ) {
 
-					const depth = viewZToPerspectiveDepth( float( viewZ ), near, far );
+					const depth = viewZToReversedPerspectiveDepth( float( viewZ ), near, far );
 					const roundTrip = perspectiveDepthToViewZ( depth, near, far );
 					assert.closeRel( roundTrip, float( viewZ ), 1e-3, `viewZ=${ viewZ } round-trips through perspective depth` );
 
@@ -133,7 +133,7 @@ export default QUnit.module( 'Nodes', () => {
 
 				for ( const viewZ of [ - 0.1, - 1, - 10, - 50, - 99.9 ] ) {
 
-					const depth = viewZToOrthographicDepth( float( viewZ ), near, far );
+					const depth = viewZToReversedOrthographicDepth( float( viewZ ), near, far );
 					const roundTrip = orthographicDepthToViewZ( depth, near, far );
 					assert.closeAbs( roundTrip, float( viewZ ), 1e-3, `viewZ=${ viewZ } round-trips through orthographic depth` );
 

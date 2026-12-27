@@ -12,10 +12,9 @@ import { gpuTest } from './gpu-test-utils.js';
 // plain-JS transliteration of each function's own documented formula.
 //
 // orthographicDepthToViewZ()/perspectiveDepthToViewZ() branch internally on
-// `builder.renderer.reversedDepthBuffer`, which both the WebGPU and WebGL
-// backends default to `false` (see Renderer.js) and this harness never
-// overrides -- so every assertion below exercises the non-reversed branch
-// of each formula.
+// `builder.renderer.reversedDepthBuffer`, which is always `true` when the
+// device supports it -- so they are the inverse of the viewZToReversed*()
+// functions, and every assertion below exercises the reversed branch.
 //
 // viewZ is negative for points in front of the camera (see this module's
 // own "NOTE" comment) -- every viewZ value below is chosen negative to
@@ -35,13 +34,14 @@ export default QUnit.module( 'Nodes', () => {
 				const depth = viewZToOrthographicDepth( float( viewZ ), float( near ), float( far ) );
 				assert.closeAbs( depth, float( expectedDepth ), 1e-5, 'viewZToOrthographicDepth matches (viewZ+near)/(near-far)' );
 
-				// orthographicDepthToViewZ (non-reversed branch): (near-far)*depth - near
-				const expectedViewZ = ( near - far ) * expectedDepth - near;
-				assert.closeAbs( orthographicDepthToViewZ( float( expectedDepth ), float( near ), float( far ) ), float( expectedViewZ ), 1e-4, 'orthographicDepthToViewZ matches (near-far)*depth-near' );
+				// orthographicDepthToViewZ (reversed branch): (far-near)*depth - far
+				const expectedViewZ = ( far - near ) * expectedDepth - far;
+				assert.closeAbs( orthographicDepthToViewZ( float( expectedDepth ), float( near ), float( far ) ), float( expectedViewZ ), 1e-4, 'orthographicDepthToViewZ matches (far-near)*depth-far' );
 
 				// Round trip: converting to depth and back must recover the
 				// original viewZ, since these are meant to be exact inverses.
-				assert.closeAbs( orthographicDepthToViewZ( depth, float( near ), float( far ) ), float( viewZ ), 1e-3, 'orthographicDepthToViewZ(viewZToOrthographicDepth(viewZ)) recovers viewZ' );
+				const reversedDepth = viewZToReversedOrthographicDepth( float( viewZ ), float( near ), float( far ) );
+				assert.closeAbs( orthographicDepthToViewZ( reversedDepth, float( near ), float( far ) ), float( viewZ ), 1e-3, 'orthographicDepthToViewZ(viewZToReversedOrthographicDepth(viewZ)) recovers viewZ' );
 
 			} );
 
@@ -71,13 +71,14 @@ export default QUnit.module( 'Nodes', () => {
 				const depth = viewZToPerspectiveDepth( float( viewZ ), float( near ), float( far ) );
 				assert.closeAbs( depth, float( expectedDepth ), 1e-5, 'viewZToPerspectiveDepth matches (near+viewZ)*far/((far-near)*viewZ)' );
 
-				// perspectiveDepthToViewZ (non-reversed branch): near*far / ((far-near)*depth - far)
-				const expectedViewZ = ( near * far ) / ( ( far - near ) * expectedDepth - far );
-				assert.closeAbs( perspectiveDepthToViewZ( float( expectedDepth ), float( near ), float( far ) ), float( expectedViewZ ), 1e-3, 'perspectiveDepthToViewZ matches near*far/((far-near)*depth-far)' );
+				// perspectiveDepthToViewZ (reversed branch): near*far / ((near-far)*depth - near)
+				const expectedViewZ = ( near * far ) / ( ( near - far ) * expectedDepth - near );
+				assert.closeAbs( perspectiveDepthToViewZ( float( expectedDepth ), float( near ), float( far ) ), float( expectedViewZ ), 1e-3, 'perspectiveDepthToViewZ matches near*far/((near-far)*depth-near)' );
 
 				// Round trip: converting to depth and back must recover the
 				// original viewZ.
-				assert.closeAbs( perspectiveDepthToViewZ( depth, float( near ), float( far ) ), float( viewZ ), 1e-3, 'perspectiveDepthToViewZ(viewZToPerspectiveDepth(viewZ)) recovers viewZ' );
+				const reversedDepth = viewZToReversedPerspectiveDepth( float( viewZ ), float( near ), float( far ) );
+				assert.closeAbs( perspectiveDepthToViewZ( reversedDepth, float( near ), float( far ) ), float( viewZ ), 1e-3, 'perspectiveDepthToViewZ(viewZToReversedPerspectiveDepth(viewZ)) recovers viewZ' );
 
 			} );
 
