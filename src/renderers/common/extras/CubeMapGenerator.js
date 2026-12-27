@@ -45,6 +45,7 @@ class CubeMapGenerator {
 
 		this._cubeCamera = new CubeCamera( 1, 10, null );
 		this._boxMesh = new Mesh( new BoxGeometry( 5, 5, 5 ), null );
+		this._boxMesh.zLayer = 0;
 
 		this._cubemapMaterial = null;
 		this._equirectMaterial = null;

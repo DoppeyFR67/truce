@@ -121,6 +121,7 @@ class CameraHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'CameraHelper';
+		this.zLayer = 0;
 
 		/**
 		 * The camera being visualized.

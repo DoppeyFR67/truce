@@ -131,6 +131,7 @@ class Background extends DataMap {
 				sceneData.backgroundMesh = backgroundMesh = new Mesh( new SphereGeometry( 1, 32, 32 ), nodeMaterial );
 				backgroundMesh.frustumCulled = false;
 				backgroundMesh.name = 'Background.mesh';
+				backgroundMesh.zLayer = 0;
 
 				function onBackgroundDispose() {
 

@@ -45,6 +45,7 @@ class AxesHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'AxesHelper';
+		this.zLayer = 0;
 
 	}
 

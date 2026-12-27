@@ -84,6 +84,8 @@ class QuadMesh extends Mesh {
 		 */
 		this.isQuadMesh = true;
 
+		this.zLayer = 0;
+
 	}
 
 	/**

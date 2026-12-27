@@ -47,6 +47,7 @@ class ArrowHelper extends Object3D {
 		super();
 
 		this.type = 'ArrowHelper';
+		this.zLayer = 0;
 
 		if ( _lineGeometry === undefined ) {
 

@@ -997,6 +997,7 @@ class XRManager extends EventDispatcher {
 		material.map.offset.y = 1;
 		material.map.repeat.y = - 1;
 		const plane = new Mesh( geometry, material );
+		plane.zLayer = 0;
 		plane.position.copy( translation );
 		plane.quaternion.copy( quaternion );
 
@@ -1092,6 +1093,7 @@ class XRManager extends EventDispatcher {
 		material.map.offset.y = 1;
 		material.map.repeat.y = - 1;
 		const plane = new Mesh( geometry, material );
+		plane.zLayer = 0;
 		plane.position.copy( translation );
 		plane.quaternion.copy( quaternion );
 

@@ -62,6 +62,7 @@ class GridHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'GridHelper';
+		this.zLayer = 0;
 
 	}
 

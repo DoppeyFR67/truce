@@ -49,6 +49,7 @@ class BoxHelper extends LineSegments {
 		 */
 		this.object = object;
 		this.type = 'BoxHelper';
+		this.zLayer = 0;
 
 		this.matrixAutoUpdate = false;
 

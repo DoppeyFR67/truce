@@ -93,6 +93,7 @@ class CubeRenderTarget extends RenderTarget {
 		material.blending = NoBlending;
 
 		const mesh = new Mesh( geometry, material );
+		mesh.zLayer = 0;
 
 		const scene = new Scene();
 		scene.add( mesh );

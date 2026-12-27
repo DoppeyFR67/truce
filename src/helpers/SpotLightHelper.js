@@ -55,6 +55,7 @@ class SpotLightHelper extends Object3D {
 		this.color = color;
 
 		this.type = 'SpotLightHelper';
+		this.zLayer = 0;
 
 		const geometry = new BufferGeometry();
 

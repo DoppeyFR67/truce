@@ -58,6 +58,7 @@ class HemisphereLightHelper extends Object3D {
 		this.color = color;
 
 		this.type = 'HemisphereLightHelper';
+		this.zLayer = 0;
 
 		const geometry = new OctahedronGeometry( size );
 		geometry.rotateY( Math.PI * 0.5 );

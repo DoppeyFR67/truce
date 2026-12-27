@@ -106,6 +106,7 @@ class PolarGridHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'PolarGridHelper';
+		this.zLayer = 0;
 
 	}
 

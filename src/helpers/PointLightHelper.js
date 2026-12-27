@@ -51,6 +51,7 @@ class PointLightHelper extends Mesh {
 		this.color = color;
 
 		this.type = 'PointLightHelper';
+		this.zLayer = 0;
 
 		this.matrix = this.light.matrixWorld;
 		this.matrixAutoUpdate = false;
