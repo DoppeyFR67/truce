@@ -1035,7 +1035,7 @@ class RenderObject {
 		_cacheKeyValues[ 2 ] = this.object.receiveShadow ? 1 : 0;
 		_cacheKeyValues[ 3 ] = this.renderer.contextNode.id;
 		_cacheKeyValues[ 4 ] = this.renderer.contextNode.version;
-		_cacheKeyValues[ 5 ] = hasZLayerShift( this.object, this.material ) ? 1 : 0;
+		_cacheKeyValues[ 5 ] = hasZLayerShift( this ) ? 1 : 0;
 
 		// drop the decal entries of the previous object
 		_cacheKeyValues.length = 6;

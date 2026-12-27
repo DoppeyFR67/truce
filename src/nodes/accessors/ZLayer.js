@@ -17,18 +17,17 @@ const STEP = 0.00028;
 const zLayerShift = /*@__PURE__*/ uniform( 0 ).onObjectUpdate( ( { object } ) => getZLayer( object ) * STEP );
 
 /**
- * Whether the depth of the given object has to be shifted when it is drawn with the given material.
+ * Whether the shader of an object has to shift the depth. `WebGLRenderer` ignores layers.
  *
  * @private
- * @param {Object3D} object - The 3D object.
- * @param {Material} material - The material.
+ * @param {NodeBuilder|RenderObject} context - Has the 3D object, the material and the renderer.
  * @return {boolean} Whether the depth has to be shifted or not.
  */
-export function hasZLayerShift( object, material ) {
+export function hasZLayerShift( { object, material, renderer } ) {
 
 	const zLayer = getZLayer( object );
 
-	return zLayer !== null && zLayer !== 0 && material.isShadowPassMaterial !== true;
+	return zLayer !== null && zLayer !== 0 && material.isShadowPassMaterial !== true && renderer.isWebGLRenderer !== true;
 
 }
 

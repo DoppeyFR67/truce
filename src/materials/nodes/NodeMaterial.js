@@ -514,7 +514,7 @@ class NodeMaterial extends Material {
 
 		// the context keeps the original position because fragment shaders compute the view position from it
 
-		builder.stack.outputNode = hasZLayerShift( builder.object, this ) ? shiftClipSpace( vertexNode ) : vertexNode;
+		builder.stack.outputNode = hasZLayerShift( builder ) ? shiftClipSpace( vertexNode ) : vertexNode;
 
 		this.setupHardwareClipping( builder );
 
@@ -717,7 +717,7 @@ class NodeMaterial extends Material {
 
 			} else if ( renderer.logarithmicDepthBuffer === true && ( camera.isArrayCamera === true ? camera.cameras[ 0 ] : camera ).isOrthographicCamera !== true ) {
 
-				const viewZ = hasZLayerShift( builder.object, this ) ? shiftViewZ( positionView.z ) : positionView.z;
+				const viewZ = hasZLayerShift( builder ) ? shiftViewZ( positionView.z ) : positionView.z;
 
 				depthNode = viewZToLogarithmicDepth( viewZ, cameraNear, cameraFar );
 
