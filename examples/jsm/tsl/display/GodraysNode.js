@@ -1,5 +1,5 @@
 import { Frustum, Matrix4, RenderTarget, Vector2, RendererUtils, QuadMesh, Node, NodeMaterial, NodeUpdateType, Vector3, Plane } from 'three/webgpu';
-import { cubeTexture, clamp, viewZToPerspectiveDepth, viewZToReversedPerspectiveDepth, float, Loop, max, Fn, passTexture, uv, dot, uniformArray, If, getViewPosition, uniform, vec4, add, interleavedGradientNoise, screenCoordinate, round, mul, uint, mix, exp, vec3, distance, pow, reference, lightPosition, vec2, bool, texture, orthographicDepthToViewZ, lightShadowMatrix, context, projectionDepth } from 'three/tsl';
+import { cubeTexture, clamp, viewZToPerspectiveDepth, viewZToReversedPerspectiveDepth, viewZToLogarithmicDepth, float, Loop, max, Fn, passTexture, uv, dot, uniformArray, If, getViewPosition, uniform, vec4, add, interleavedGradientNoise, screenCoordinate, round, mul, uint, mix, exp, vec3, distance, pow, reference, lightPosition, vec2, bool, texture, orthographicDepthToViewZ, lightShadowMatrix, context, projectionDepth } from 'three/tsl';
 
 const _quadMesh = /*@__PURE__*/ new QuadMesh();
 const _size = /*@__PURE__*/ new Vector2();
@@ -328,7 +328,7 @@ class GodraysNode extends Node {
 		} else if ( light.isDirectionalLight ) {
 
 			_SCRATCH_MAT4.multiplyMatrices( shadowCamera.projectionMatrix, shadowCamera.matrixWorldInverse );
-			_SCRATCH_FRUSTUM.setFromProjectionMatrix( _SCRATCH_MAT4 );
+			_SCRATCH_FRUSTUM.setFromProjectionMatrix( _SCRATCH_MAT4, shadowCamera.coordinateSystem, shadowCamera.reversedDepth );
 
 			for ( let i = 0; i < 6; i ++ ) {
 
@@ -387,7 +387,13 @@ class GodraysNode extends Node {
 				const shadowPositionAbs = lightToPos.abs().toConst();
 				const viewZ = shadowPositionAbs.x.max( shadowPositionAbs.y ).max( shadowPositionAbs.z ).negate();
 
-				const toDepth = builder.renderer.reversedDepthBuffer ? viewZToReversedPerspectiveDepth : viewZToPerspectiveDepth;
+				const { reversedDepthBuffer, logarithmicDepthBuffer } = builder.renderer;
+
+				let toDepth = viewZToPerspectiveDepth;
+
+				if ( logarithmicDepthBuffer === true ) toDepth = viewZToLogarithmicDepth;
+				else if ( reversedDepthBuffer === true ) toDepth = viewZToReversedPerspectiveDepth;
+
 				const depth = toDepth( viewZ, this._shadowCameraNear, this._shadowCameraFar );
 
 				const result = cubeTexture( this._light.shadow.map.depthTexture, lightToPos ).compare( depth ).r;

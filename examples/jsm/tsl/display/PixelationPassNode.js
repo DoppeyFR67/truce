@@ -1,5 +1,5 @@
 import { NearestFilter, PassNode } from 'three/webgpu';
-import { nodeObject, Fn, float, uv, vec2, vec3, clamp, floor, dot, smoothstep, If, sign, step, mrt, output, normalView, property, vec4, textureSize } from 'three/tsl';
+import { nodeObject, Fn, float, uv, vec2, vec3, clamp, floor, dot, smoothstep, If, sign, step, mrt, output, normalView, property, vec4, textureSize, projectionDepth } from 'three/tsl';
 
 /**
  * A special render pass node that renders the scene with a pixelation effect,
@@ -113,7 +113,10 @@ class PixelationPassNode extends PassNode {
 
 			// the edge detection below assumes that larger values are farther away
 
-			return builder.renderer.reversedDepthBuffer ? depth.oneMinus() : depth;
+			if ( builder.renderer.reversedDepthBuffer ) return depth.oneMinus();
+
+			// orthographic depth is never logarithmic
+			return this.camera.isOrthographicCamera ? depth : projectionDepth( depth, this._cameraNear, this._cameraFar );
 
 		};
 
