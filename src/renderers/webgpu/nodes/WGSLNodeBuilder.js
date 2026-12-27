@@ -892,7 +892,7 @@ class WGSLNodeBuilder extends NodeBuilder {
 	isUnfilterableFormat( texture ) {
 
 		return this.getComponentTypeFromTexture( texture ) !== 'float' ||
-			( texture.type === FloatType && ! this.isAvailable( 'float32Filterable' ) ) ||
+			( texture.type === FloatType && this.isSampleCompare( texture ) === false && ! this.isAvailable( 'float32Filterable' ) ) || // comparison sampling needs no float filtering
 			this.renderer.backend.utils.getTextureSampleData( texture ).primarySamples > 1 ||
 			texture.normalized === true && ( texture.type === ShortType || texture.type === UnsignedShortType );
 
