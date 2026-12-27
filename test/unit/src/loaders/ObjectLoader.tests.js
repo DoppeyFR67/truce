@@ -46,6 +46,23 @@ export default QUnit.module( 'Loaders', () => {
 
 		} );
 
+		QUnit.test( 'parse (zLayer)', ( assert ) => {
+
+			const wall = new Object3D();
+			const poster = new Object3D();
+			const frame = new Object3D();
+			wall.zLayer = 0;
+			poster.zLayer = 1;
+			wall.add( poster.add( frame ) );
+
+			const loaded = new ObjectLoader().parse( JSON.parse( JSON.stringify( wall.toJSON() ) ) );
+
+			assert.strictEqual( loaded.zLayer, 0, 'Layer 0 is restored' );
+			assert.strictEqual( loaded.children[ 0 ].zLayer, 1, 'The layer of a child is restored' );
+			assert.strictEqual( loaded.children[ 0 ].children[ 0 ].zLayer, null, 'No layer stays no layer' );
+
+		} );
+
 		QUnit.test( 'parse (Sprite center)', ( assert ) => {
 
 			const sprite = new Sprite();

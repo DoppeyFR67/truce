@@ -1,4 +1,4 @@
-import { Object3D } from '../../../../src/core/Object3D.js';
+import { Object3D, getZLayer } from '../../../../src/core/Object3D.js';
 
 import { Vector3 } from '../../../../src/math/Vector3.js';
 import { Euler } from '../../../../src/math/Euler.js';
@@ -12,6 +12,7 @@ import {
 	eps
 } from '../../utils/math-constants.js';
 import { EventDispatcher } from '../../../../src/core/EventDispatcher.js';
+import { Scene } from '../../../../src/scenes/Scene.js';
 
 const matrixEquals4 = ( a, b ) => {
 
@@ -1243,6 +1244,47 @@ export default QUnit.module( 'Core', () => {
 			out.object.uuid = '0A1E4F43-CB5B-4097-8F82-DC2969C0B8C2';
 
 			assert.deepEqual( out, gold, 'JSON is as expected' );
+
+		} );
+
+		QUnit.test( 'toJSON (zLayer)', ( assert ) => {
+
+			const object = new Object3D();
+			assert.notOk( 'zLayer' in object.toJSON().object, 'Left out while it is not set' );
+
+			object.zLayer = 0;
+			assert.strictEqual( object.toJSON().object.zLayer, 0, 'Layer 0 is written' );
+
+		} );
+
+		QUnit.test( 'zLayer', ( assert ) => {
+
+			const scene = new Scene();
+			const room = new Object3D();
+			const shelf = new Object3D();
+			const book = new Object3D();
+
+			scene.add( room );
+			room.add( shelf );
+			shelf.add( book );
+
+			assert.strictEqual( book.zLayer, null, 'Not set by default' );
+			assert.strictEqual( getZLayer( book ), null, 'Without any layer' );
+
+			scene.zLayer = 5;
+			assert.strictEqual( getZLayer( book ), null, 'The layer of a scene does not count' );
+
+			room.zLayer = 2;
+			assert.strictEqual( getZLayer( book ), 2, 'Taken over across an object without a layer' );
+
+			shelf.zLayer = 0;
+			assert.strictEqual( getZLayer( book ), 0, 'The nearest ancestor wins, also with 0' );
+
+			book.zLayer = - 1;
+			assert.strictEqual( getZLayer( book ), - 1, 'The own layer wins' );
+
+			assert.strictEqual( book.clone().zLayer, - 1, 'Copied' );
+			assert.strictEqual( new Object3D().copy( room ).children[ 0 ].zLayer, 0, 'Copied for descendants' );
 
 		} );
 

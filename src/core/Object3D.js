@@ -334,6 +334,26 @@ class Object3D extends EventDispatcher {
 		this.renderOrder = 0;
 
 		/**
+		 * The layer of the surface: where surfaces touch, the one with the higher number is
+		 * visible. `0` is the base. Use whole numbers.
+		 *
+		 * {@link WebGPURenderer} throws if a mesh, line, point cloud or sprite has no layer. An
+		 * object with `null` takes over the layer of its nearest ancestor which has one, but
+		 * never the one of a {@link Scene}. {@link WebGLRenderer} ignores this property.
+		 *
+		 * Do not confuse it with {@link Object3D#layers}, which decides what a camera sees.
+		 *
+		 * ```js
+		 * wall.zLayer = 0;
+		 * poster.zLayer = 1; // lies on the wall
+		 * ```
+		 *
+		 * @type {?number}
+		 * @default null
+		 */
+		this.zLayer = null;
+
+		/**
 		 * An array holding the animation clips of the 3D object.
 		 *
 		 * @type {Array<AnimationClip>}
@@ -1367,6 +1387,7 @@ class Object3D extends EventDispatcher {
 		object.up = this.up.toArray();
 
 		if ( this.pivot !== null ) object.pivot = this.pivot.toArray();
+		if ( this.zLayer !== null ) object.zLayer = this.zLayer;
 
 		if ( this.morphTargetDictionary !== undefined ) object.morphTargetDictionary = Object.assign( {}, this.morphTargetDictionary );
 		if ( this.morphTargetInfluences !== undefined ) object.morphTargetInfluences = this.morphTargetInfluences.slice();
@@ -1664,6 +1685,7 @@ class Object3D extends EventDispatcher {
 
 		this.frustumCulled = source.frustumCulled;
 		this.renderOrder = source.renderOrder;
+		this.zLayer = source.zLayer;
 
 		this.static = source.static;
 
@@ -1769,4 +1791,20 @@ class Object3D extends EventDispatcher {
  */
 Object3D.DEFAULT_UP = /*@__PURE__*/ new Vector3( 0, 1, 0 );
 
-export { Object3D };
+/**
+ * Returns the effective layer of the given object: its own `zLayer`, otherwise the one of the
+ * nearest ancestor which has one. A scene is skipped, so nobody can set a layer for everything at once.
+ *
+ * @private
+ * @param {Object3D} object - The 3D object.
+ * @return {?number} The layer as it was set, or `null` if there is none.
+ */
+function getZLayer( object ) {
+
+	while ( object !== null && ( object.zLayer === null || object.isScene === true ) ) object = object.parent;
+
+	return object !== null ? object.zLayer : null;
+
+}
+
+export { Object3D, getZLayer };
