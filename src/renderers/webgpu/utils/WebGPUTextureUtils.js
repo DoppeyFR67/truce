@@ -42,7 +42,7 @@ import {
 } from '../../../constants.js';
 import { CubeTexture } from '../../../textures/CubeTexture.js';
 import { Texture } from '../../../textures/Texture.js';
-import { warn, error } from '../../../utils.js';
+import { warn, error, warnOnce } from '../../../utils.js';
 
 const _compareToWebGPU = {
 	[ NeverCompare ]: 'never',
@@ -1828,11 +1828,15 @@ export function getFormat( texture, device ) {
 
 						if ( device && device.features.has( GPUFeatureName.Depth32FloatStencil8 ) === false ) {
 
-							error( 'WebGPURenderer: Depth textures with DepthStencilFormat + FloatType can only be used with the "depth32float-stencil8" GPU feature.' );
+							warnOnce( 'WebGPURenderer: This device lacks the "depth32float-stencil8" GPU feature, so render targets with stencil use 24 bit depth and distant surfaces can z-fight.' );
+
+							formatGPU = GPUTextureFormat.Depth24PlusStencil8;
+
+						} else {
+
+							formatGPU = GPUTextureFormat.Depth32FloatStencil8;
 
 						}
-
-						formatGPU = GPUTextureFormat.Depth32FloatStencil8;
 
 						break;
 

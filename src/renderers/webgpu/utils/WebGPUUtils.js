@@ -1,5 +1,5 @@
 import { HalfFloatType, UnsignedByteType } from '../../../constants.js';
-import { GPUIndexFormat, GPUPrimitiveTopology, GPUTextureFormat } from './WebGPUConstants.js';
+import { GPUFeatureName, GPUIndexFormat, GPUPrimitiveTopology, GPUTextureFormat } from './WebGPUConstants.js';
 
 const _commandList = [ null ];
 
@@ -53,7 +53,7 @@ class WebGPUUtils {
 
 			} else if ( renderContext.stencil ) {
 
-				if ( this.backend.renderer.reversedDepthBuffer === true ) {
+				if ( this.backend.renderer.reversedDepthBuffer === true && this.backend.hasFeature( GPUFeatureName.Depth32FloatStencil8 ) ) {
 
 					format = GPUTextureFormat.Depth32FloatStencil8;
 
