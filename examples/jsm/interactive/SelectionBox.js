@@ -165,9 +165,9 @@ class SelectionBox {
 
 			_vecNear.setFromMatrixPosition( this.camera.matrixWorld );
 			_vecTopLeft.copy( _tmpPoint );
-			_vecTopRight.set( endPoint.x, _tmpPoint.y, 0 );
+			_vecTopRight.set( endPoint.x, _tmpPoint.y, endPoint.z );
 			_vecDownRight.copy( endPoint );
-			_vecDownLeft.set( _tmpPoint.x, endPoint.y, 0 );
+			_vecDownLeft.set( _tmpPoint.x, endPoint.y, endPoint.z );
 
 			_vecTopLeft.unproject( this.camera );
 			_vecTopRight.unproject( this.camera );
@@ -205,15 +205,18 @@ class SelectionBox {
 			const right = Math.max( startPoint.x, endPoint.x );
 			const down = Math.min( startPoint.y, endPoint.y );
 
-			_vecTopLeft.set( left, top, - 1 );
-			_vecTopRight.set( right, top, - 1 );
-			_vecDownRight.set( right, down, - 1 );
-			_vecDownLeft.set( left, down, - 1 );
+			const near = this.camera.reversedDepth ? 1 : - 1;
+			const far = this.camera.reversedDepth ? 0 : 1;
 
-			_vecFarTopLeft.set( left, top, 1 );
-			_vecFarTopRight.set( right, top, 1 );
-			_vecFarDownRight.set( right, down, 1 );
-			_vecFarDownLeft.set( left, down, 1 );
+			_vecTopLeft.set( left, top, near );
+			_vecTopRight.set( right, top, near );
+			_vecDownRight.set( right, down, near );
+			_vecDownLeft.set( left, down, near );
+
+			_vecFarTopLeft.set( left, top, far );
+			_vecFarTopRight.set( right, top, far );
+			_vecFarDownRight.set( right, down, far );
+			_vecFarDownLeft.set( left, down, far );
 
 			_vecTopLeft.unproject( this.camera );
 			_vecTopRight.unproject( this.camera );

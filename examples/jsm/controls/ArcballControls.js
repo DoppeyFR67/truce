@@ -2670,10 +2670,10 @@ class ArcballControls extends Controls {
 
 		} else if ( camera.type == 'PerspectiveCamera' ) {
 
-			//unproject cursor on the near plane
+			//unproject cursor inside the frustum, for both standard and reversed depth
 			this._v2_1.copy( this.getCursorNDC( cursorX, cursorY, canvas ) );
 
-			this._v3_1.set( this._v2_1.x, this._v2_1.y, - 1 );
+			this._v3_1.set( this._v2_1.x, this._v2_1.y, 0.5 );
 			this._v3_1.applyMatrix4( camera.projectionMatrixInverse );
 
 			const rayDir = this._v3_1.clone().normalize(); //unprojected ray direction
@@ -2788,8 +2788,8 @@ class ArcballControls extends Controls {
 
 			this._v2_1.copy( this.getCursorNDC( cursorX, cursorY, canvas ) );
 
-			//unproject cursor on the near plane
-			this._v3_1.set( this._v2_1.x, this._v2_1.y, - 1 );
+			//unproject cursor inside the frustum, for both standard and reversed depth
+			this._v3_1.set( this._v2_1.x, this._v2_1.y, 0.5 );
 			this._v3_1.applyMatrix4( camera.projectionMatrixInverse );
 
 			const rayDir = this._v3_1.clone().normalize(); //unprojected ray direction
