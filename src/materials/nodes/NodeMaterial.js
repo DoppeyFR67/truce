@@ -7,6 +7,8 @@ import { modelViewProjection } from '../../nodes/accessors/ModelViewProjectionNo
 import { normalLocal } from '../../nodes/accessors/Normal.js';
 import { instancedMesh, instanceColor } from '../../nodes/accessors/Instance.js';
 import { batch, batchColor } from '../../nodes/accessors/Batch.js';
+import { setupDecals } from '../../nodes/accessors/Decals.js';
+import { nthDecal } from '../../objects/Decal.js';
 import { materialReference } from '../../nodes/accessors/MaterialReferenceNode.js';
 import { positionLocal, positionView } from '../../nodes/accessors/Position.js';
 import { skinning } from '../../nodes/accessors/Skinning.js';
@@ -486,6 +488,12 @@ class NodeMaterial extends Material {
 	 */
 	setup( builder ) {
 
+		if ( this.fragmentNode !== null && nthDecal( builder.object, 0 ) !== null ) {
+
+			throw new Error( 'THREE.NodeMaterial: A material with "fragmentNode" replaces the whole surface color, so decals can not be drawn. Use "colorNode" instead.' );
+
+		}
+
 		builder.context.setupNormal = () => subBuild( this.setupNormal( builder ), 'NORMAL', 'vec3' );
 		builder.context.setupPositionView = () => this.setupPositionView( builder );
 		builder.context.setupModelViewProjection = () => this.setupModelViewProjection( builder );
@@ -889,6 +897,9 @@ class NodeMaterial extends Material {
 		// DIFFUSE COLOR
 
 		diffuseColor.assign( colorNode );
+
+		// transmitted shadows read the color of the shadow pass, which a decal must not tint
+		if ( this.isShadowPassMaterial !== true ) setupDecals( builder );
 
 		// OPACITY
 

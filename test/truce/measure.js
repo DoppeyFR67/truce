@@ -137,6 +137,12 @@ const sections = await Promise.all( [
 		[ 'two meshes, polygonOffset', { scene: 'touching', params: { offset: true } } ],
 		[ 'two meshes, polygonOffset, 1 km', { scene: 'touching', params: { offset: true, distance: 1000 } } ]
 	] ),
+	compare( 'The same poster as a Decal, which three.js does not have', [
+		[ 'decal', { scene: 'decal' } ],
+		[ 'decal ending exactly at the wall edge, antialias', { scene: 'decal', options: { antialias: true } } ],
+		[ 'decal 2 % larger than the wall, antialias', { scene: 'decal', options: { antialias: true }, params: { oversize: 1.02 } } ],
+		[ 'decal, 1 km', { scene: 'decal', params: { distance: 1000 } } ]
+	] ),
 	envelope( 0.1 ),
 	envelope( 0.001 )
 ] ).finally( () => server.close() );

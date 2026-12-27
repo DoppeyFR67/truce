@@ -141,6 +141,18 @@ const SCENES = {
 
 		return rest;
 
+	},
+
+	// The same poster as a Decal, drawn by the wall itself.
+	decal( THREE, { distance = 3, oversize = 1 } ) {
+
+		const { wall, ...rest } = wallScene( THREE, distance );
+		const poster = new THREE.Decal( { color: 0x00ff00 } );
+		poster.scale.setScalar( distance * 0.6 * oversize );
+		wall.add( poster );
+
+		return rest;
+
 	}
 
 };

@@ -1,4 +1,5 @@
 import { hashArray, hashString } from '../../nodes/core/NodeUtils.js';
+import { nthDecal } from '../../objects/Decal.js';
 
 let _id = 0;
 const _protoKeysCache = new WeakMap();
@@ -1033,6 +1034,21 @@ class RenderObject {
 		_cacheKeyValues[ 2 ] = this.object.receiveShadow ? 1 : 0;
 		_cacheKeyValues[ 3 ] = this.renderer.contextNode.id;
 		_cacheKeyValues[ 4 ] = this.renderer.contextNode.version;
+
+		// drop the decal entries of the previous object
+		_cacheKeyValues.length = 5;
+
+		if ( this.object.children.length !== 0 ) {
+
+			let decal;
+
+			for ( let i = 0; ( decal = nthDecal( this.object, i ) ) !== null; i ++ ) {
+
+				_cacheKeyValues.push( decal.map !== null ? decal.map.id : - 1 );
+
+			}
+
+		}
 
 		return hashArray( _cacheKeyValues );
 
