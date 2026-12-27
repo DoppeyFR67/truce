@@ -56,6 +56,8 @@ export default QUnit.module( 'Cameras', () => {
 			cam.matrixWorldInverse.set( 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 );
 			cam.projectionMatrix.set( 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 );
 
+			cam._reversedDepth = true;
+
 			const clonedCam = cam.clone();
 
 			// TODO: do not rely equality on object methods
@@ -63,6 +65,7 @@ export default QUnit.module( 'Cameras', () => {
 			// TODO: this MUST be check by assert
 			assert.ok( cam.matrixWorldInverse.equals( clonedCam.matrixWorldInverse ), 'matrixWorldInverse is equal' );
 			assert.ok( cam.projectionMatrix.equals( clonedCam.projectionMatrix ), 'projectionMatrix is equal' );
+			assert.strictEqual( clonedCam.reversedDepth, true, 'reversedDepth is copied' );
 
 		} );
 

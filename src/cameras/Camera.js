@@ -89,6 +89,7 @@ class Camera extends Object3D {
 		this.projectionMatrixInverse.copy( source.projectionMatrixInverse );
 
 		this.coordinateSystem = source.coordinateSystem;
+		this._reversedDepth = source._reversedDepth;
 
 		return this;
 
