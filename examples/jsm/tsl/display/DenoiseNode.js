@@ -719,10 +719,12 @@ class DenoiseNode extends Node {
 
 		const { guideCoord, guideUV } = this._guideUV( coord );
 		const depth = this.depthNode.load( guideCoord ).r.toVar();
+		const near = reference( 'near', 'float', this.camera );
+		const far = reference( 'far', 'float', this.camera );
 		// orthographic depth is never logarithmic
-		const sceneDepth = this.camera.isOrthographicCamera ? depth : projectionDepth( depth, reference( 'near', 'float', this.camera ), reference( 'far', 'float', this.camera ) );
+		const sceneDepth = this.camera.isOrthographicCamera ? depth : projectionDepth( depth, near, far );
 		const position = getViewPosition( guideUV, sceneDepth, this._cameraProjectionMatrixInverse );
-		const normal = this.normalNode !== null ? this.normalNode.sample( guideUV ).xyz : getNormalFromDepth( guideUV, this.depthNode.value, this._cameraProjectionMatrixInverse );
+		const normal = this.normalNode !== null ? this.normalNode.sample( guideUV ).xyz : getNormalFromDepth( guideUV, this.depthNode.value, this._cameraProjectionMatrixInverse, near, far );
 		const roughness = this.roughnessNode !== null ? float( this.roughnessNode.sample( guideUV ) ) : float( 1 );
 
 		return { position: vec4( position, isBackgroundDepth( depth ).select( 0, 1 ) ), normal: vec4( normal, roughness ), uv: guideUV };

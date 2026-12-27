@@ -190,7 +190,7 @@ function raycastScreenSpace( lineSegments, camera, intersects ) {
 
 		// check if the intersection point is within clip space
 		const zPos = MathUtils.lerp( _start4.z, _end4.z, param );
-		const isInClipSpace = zPos >= ( camera.reversedDepth ? 0 : - 1 ) && zPos <= 1;
+		const isInClipSpace = camera.reversedDepth ? zPos >= 0 : ( zPos >= - 1 && zPos <= 1 );
 
 		const isInside = _ssOrigin3.distanceTo( _closestPoint ) < _lineWidth * 0.5;
 

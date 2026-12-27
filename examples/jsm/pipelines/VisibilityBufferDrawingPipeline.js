@@ -894,7 +894,6 @@ class VisibilityBufferBatch extends MeshletBatch {
  * materials and impostors are drawn by the hardware pipeline of {@link MeshletDrawingPipeline}. Objects drawn as impostors don't resolve their box. The resolve only writes the color, so render calls with MRT, like the
  * velocity of TRAA, draw all clusters with the hardware pipeline. The position node of the material is evaluated
  * per corner of the triangles by the software rasterizer and by the resolve.
- * Orthographic cameras draw all clusters with the hardware pipeline.
  *
  * ```js
  * renderer.drawingPipeline = new VisibilityBufferDrawingPipeline();
@@ -947,9 +946,8 @@ class VisibilityBufferDrawingPipeline extends MeshletDrawingPipeline {
 
 		// the resolve only writes the color and the software rasterizer doesn't apply the deformation of the render call:
 		// render calls with MRT or deformed positions draw all clusters with the hardware rasterizer
-		// the software rasterizer's depth packing also needs a perspective projection
 
-		const hardware = this._camera.isPerspectiveCamera !== true || this.renderer.getMRT() !== null || this._boundsNode !== null;
+		const hardware = this.renderer.getMRT() !== null || this._boundsNode !== null;
 
 		if ( record.view !== null && record.view.hardware !== hardware ) {
 

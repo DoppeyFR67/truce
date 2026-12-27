@@ -131,9 +131,11 @@ export const getScreenPositionAndDepth = /*@__PURE__*/ Fn( ( [ viewPosition, pro
  * @param {Node<vec2>} uv - The texture coordinate.
  * @param {DepthTexture} depthTexture - The depth texture.
  * @param {Node<mat4>} projectionMatrixInverse - The camera's inverse projection matrix.
+ * @param {Node<float>} [near] - The camera's near value. Only used by logarithmic depth.
+ * @param {Node<float>} [far] - The camera's far value. Only used by logarithmic depth. Without it, `far / near` is limited to about 1e7.
  * @return {Node<vec3>} The computed normal vector in view space.
  */
-export const getNormalFromDepth = /*@__PURE__*/ Fn( ( [ uv, depthTexture, projectionMatrixInverse ], builder ) => {
+export const getNormalFromDepth = /*@__PURE__*/ Fn( ( [ uv, depthTexture, projectionMatrixInverse, near, far ], builder ) => {
 
 	const size = textureSize( textureLoad( depthTexture ) );
 	const p = ivec2( uv.mul( size ) ).toVar();
@@ -142,9 +144,10 @@ export const getNormalFromDepth = /*@__PURE__*/ Fn( ( [ uv, depthTexture, projec
 
 	if ( builder.renderer.logarithmicDepthBuffer === true ) {
 
-		// the camera planes follow from the matrix, and orthographic depth is never logarithmic
-		const near = getViewPosition( uv, float( 0 ), projectionMatrixInverse ).z.negate();
-		const far = getViewPosition( uv, float( 1 ), projectionMatrixInverse ).z.negate();
+		near = near || getViewPosition( uv, float( 0 ), projectionMatrixInverse ).z.negate();
+		far = far || getViewPosition( uv, float( 1 ), projectionMatrixInverse ).z.negate();
+
+		// orthographic depth is never logarithmic
 		const isOrthographic = projectionMatrixInverse.element( 2 ).w.equal( 0 );
 
 		load = ( coord ) => {

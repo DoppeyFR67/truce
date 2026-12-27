@@ -163,11 +163,14 @@ class SelectionBox {
 			endPoint.x = Math.max( startPoint.x, endPoint.x );
 			endPoint.y = Math.min( startPoint.y, endPoint.y );
 
+			// 0 is the far plane with reversed depth
+			const z = this.camera.reversedDepth ? endPoint.z : 0;
+
 			_vecNear.setFromMatrixPosition( this.camera.matrixWorld );
 			_vecTopLeft.copy( _tmpPoint );
-			_vecTopRight.set( endPoint.x, _tmpPoint.y, endPoint.z );
+			_vecTopRight.set( endPoint.x, _tmpPoint.y, z );
 			_vecDownRight.copy( endPoint );
-			_vecDownLeft.set( _tmpPoint.x, endPoint.y, endPoint.z );
+			_vecDownLeft.set( _tmpPoint.x, endPoint.y, z );
 
 			_vecTopLeft.unproject( this.camera );
 			_vecTopRight.unproject( this.camera );
