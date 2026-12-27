@@ -178,7 +178,7 @@ class Textures extends DataMap {
 			depthTexture.isArrayTexture = useArrayDepth;
 
 			// Integer depth loses distant surfaces, so an integer type is not honored. XR depth textures belong to the runtime.
-			if ( renderTarget.isXRRenderTarget !== true && depthTexture.type !== FloatType ) {
+			if ( ( renderTarget.isXRRenderTarget !== true || renderTarget._autoAllocateDepthBuffer === true ) && depthTexture.type !== FloatType ) {
 
 				depthTexture.type = FloatType;
 				depthTexture.needsUpdate = true;

@@ -1291,9 +1291,11 @@ class WebGLTextureUtils {
 
 		gl.bindRenderbuffer( gl.RENDERBUFFER, renderbuffer );
 
+		const useFloatDepth = depthTexture !== null && depthTexture.type === FloatType;
+
 		if ( depthBuffer && ! stencilBuffer ) {
 
-			let glInternalFormat = gl.DEPTH_COMPONENT24;
+			const glInternalFormat = useFloatDepth ? gl.DEPTH_COMPONENT32F : gl.DEPTH_COMPONENT24;
 
 			if ( useMultisampledRTT === true ) {
 
@@ -1302,16 +1304,6 @@ class WebGLTextureUtils {
 				multisampledRTTExt.renderbufferStorageMultisampleEXT( gl.RENDERBUFFER, Math.min( renderTarget.samples, this.backend.capabilities.getMaxSamples() ), glInternalFormat, width, height );
 
 			} else if ( samples > 0 ) {
-
-				if ( depthTexture && depthTexture.isDepthTexture ) {
-
-					if ( depthTexture.type === FloatType ) {
-
-						glInternalFormat = gl.DEPTH_COMPONENT32F;
-
-					}
-
-				}
 
 				gl.renderbufferStorageMultisample( gl.RENDERBUFFER, samples, glInternalFormat, width, height );
 
@@ -1325,25 +1317,15 @@ class WebGLTextureUtils {
 
 		} else if ( depthBuffer && stencilBuffer ) {
 
+			const glInternalFormat = useFloatDepth ? gl.DEPTH32F_STENCIL8 : gl.DEPTH24_STENCIL8;
+
 			if ( samples > 0 ) {
-
-				let glInternalFormat = gl.DEPTH24_STENCIL8;
-
-				if ( depthTexture && depthTexture.isDepthTexture ) {
-
-					if ( depthTexture.type === FloatType ) {
-
-						glInternalFormat = gl.DEPTH32F_STENCIL8;
-
-					}
-
-				}
 
 				gl.renderbufferStorageMultisample( gl.RENDERBUFFER, samples, glInternalFormat, width, height );
 
 			} else {
 
-				gl.renderbufferStorage( gl.RENDERBUFFER, gl.DEPTH_STENCIL, width, height );
+				gl.renderbufferStorage( gl.RENDERBUFFER, glInternalFormat, width, height );
 
 			}
 
