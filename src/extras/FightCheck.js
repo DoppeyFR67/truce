@@ -1,4 +1,5 @@
 import { BackSide, DoubleSide } from '../constants.js';
+import { getZLayer } from '../core/Object3D.js';
 import { Box3 } from '../math/Box3.js';
 import { Triangle } from '../math/Triangle.js';
 import { Vector3 } from '../math/Vector3.js';
@@ -15,9 +16,9 @@ const _union = /*@__PURE__*/ new Box3();
  * on the CPU and needs no renderer. The message is meant to be read by whoever has
  * to fix the scene code, and lists one line per fighting pair of meshes.
  *
- * Not checked: invisible objects, materials with `polygonOffset` enabled or
- * `depthTest` disabled, instanced, batched and skinned meshes, and overlaps of a
- * mesh with itself.
+ * Not checked: meshes with different layers (see {@link Object3D#zLayer}), invisible
+ * objects, materials with `polygonOffset` enabled or `depthTest` disabled, instanced,
+ * batched and skinned meshes, and overlaps of a mesh with itself.
  *
  * @param {Object3D} scene - The scene (or sub tree) to check.
  * @param {number} [minGap=0.001] - Surfaces closer than this distance, in world units, fight.
@@ -38,13 +39,15 @@ function assertNoFights( scene, minGap = 0.001 ) {
 		object.geometry.computeBoundingBox();
 		const box = object.geometry.boundingBox.clone().applyMatrix4( object.matrixWorld );
 
-		meshes.push( { object, box, triangles: null } );
+		meshes.push( { object, box, zLayer: getZLayer( object ), triangles: null } );
 
 	} );
 
 	const fights = [];
 
 	sweep( meshes, minGap, ( a, b ) => {
+
+		if ( a.zLayer !== null && b.zLayer !== null && a.zLayer !== b.zLayer ) return;
 
 		const fight = findFight( a, b, minGap );
 
@@ -58,7 +61,7 @@ function assertNoFights( scene, minGap = 0.001 ) {
 
 	if ( fights.length > 0 ) {
 
-		throw new Error( `THREE.assertNoFights(): ${ fights.length } pair(s) of meshes z-fight (surfaces closer than ${ minGap }):\n${ fights.join( '\n' ) }\nTo fix a pair, make the smaller mesh a Decal child of the other one (wall.add( new Decal( { map } ) )), or move one of them at least ${ minGap } along the listed normal.` );
+		throw new Error( `THREE.assertNoFights(): ${ fights.length } pair(s) of meshes z-fight (surfaces closer than ${ minGap }):\n${ fights.join( '\n' ) }\nTo fix a pair, give the mesh that should be visible a higher zLayer (poster.zLayer = 1 on wall.zLayer = 0, only for WebGPURenderer), make the smaller mesh a Decal child of the other one (wall.add( new Decal( { map } ) )), or move one of them at least ${ minGap } along the listed normal.` );
 
 	}
 

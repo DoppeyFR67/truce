@@ -74,6 +74,31 @@ export default QUnit.module( 'Extras', () => {
 
 		} );
 
+		QUnit.test( 'layers', ( assert ) => {
+
+			const wall = plane( 'wall', 4 );
+			const poster = plane( 'poster' );
+			const group = new Group();
+			const root = scene( wall, group.add( poster ) );
+
+			poster.zLayer = 1;
+			assert.ok( getMessage( root ).includes( 'poster.zLayer = 1' ), 'Fights as long as the wall has no layer, and offers one' );
+
+			wall.zLayer = 1;
+			assert.throws( () => assertNoFights( root ), 'The same layer' );
+
+			wall.zLayer = 0;
+			assertNoFights( root );
+
+			poster.zLayer = null;
+			group.zLayer = 1;
+			assertNoFights( root );
+
+			group.zLayer = 0;
+			assert.throws( () => assertNoFights( root ), 'The same layer, taken over from the group' );
+
+		} );
+
 		QUnit.test( 'nested and rotated', ( assert ) => {
 
 			const outer = new Group();
