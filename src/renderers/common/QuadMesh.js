@@ -2,7 +2,7 @@ import { BufferGeometry } from '../../core/BufferGeometry.js';
 import { Float32BufferAttribute } from '../../core/BufferAttribute.js';
 import { Mesh } from '../../objects/Mesh.js';
 import { OrthographicCamera } from '../../cameras/OrthographicCamera.js';
-import { vec4, array } from '../../nodes/tsl/TSLBase.js';
+import { Fn, vec4, array, float } from '../../nodes/tsl/TSLBase.js';
 import { vertexIndex } from '../../nodes/core/IndexNode.js';
 import { warnOnce } from '../../utils.js';
 
@@ -41,7 +41,7 @@ const _geometry = /*@__PURE__*/ new QuadGeometry();
 const _vertexNode = /*@__PURE__*/ vec4(
 	array( [ - 1.0, - 1.0, 3.0 ] ).element( vertexIndex ),
 	array( [ 3.0, - 1.0, - 1.0 ] ).element( vertexIndex ),
-	0.0,
+	/*@__PURE__*/ Fn( ( inputs, builder ) => float( builder.renderer.reversedDepthBuffer === true ? 1 : - 1 ) )(), // near plane
 	1.0
 );
 
