@@ -80,6 +80,7 @@
 				const material = new THREE.MeshBasicMaterial( { map: texture } );
 
 				mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// post processing

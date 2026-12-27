@@ -249,6 +249,7 @@
 
 				sky = new SkyMesh();
 				sky.scale.setScalar( 15000 );
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				skyEnvironment = new SkyMesh();
@@ -268,6 +269,7 @@
 				sky.material.colorNode = vec4( saturation( skyColor.rgb.mul( skyDimming( viewDirection ) ), skySaturation ), 1 );
 
 				environmentScene = new THREE.Scene();
+				skyEnvironment.zLayer = 0;
 				environmentScene.add( skyEnvironment );
 
 				pmremGenerator = new THREE.PMREMGenerator( renderer );
@@ -345,6 +347,7 @@
 				mistFloor.value = terrain.minY;
 				terrainSpan.value = terrain.maxY - terrain.minY;
 				terrainGroup.traverse( ( object ) => object.receiveShadow = object.isMesh === true );
+				terrainGroup.zLayer = 0;
 				scene.add( terrainGroup );
 
 				// the ground where the grass grows is painted with grass: in the distance, where the levels of detail of the
@@ -1138,6 +1141,7 @@
 				grass.castShadow = false; // its shadow is the darkness at the bottom of the blades, see the occlusion above
 				grass.receiveShadow = true;
 				grass.visible = parameters.grass;
+				grass.zLayer = 0;
 				scene.add( grass );
 
 				let lastX = null, lastZ = null;
@@ -1286,6 +1290,7 @@
 
 				forest.count = placed;
 				forest.computeBoundingSphere();
+				forest.zLayer = 0;
 				scene.add( forest );
 
 				updateImpostors();
@@ -1457,7 +1462,13 @@
 				statues.computeBoundingSphere();
 				pedestals.computeBoundingSphere();
 
-				if ( placed.length > 0 ) scene.add( statues, pedestals );
+				if ( placed.length > 0 ) {
+
+					statues.zLayer = 0;
+					pedestals.zLayer = 0;
+					scene.add( statues, pedestals );
+
+				}
 
 				console.log( `statues: ${ placed.length } in ${ radius.toFixed( 0 ) } m` );
 
@@ -1564,6 +1575,7 @@
 					shrubs.count = placed;
 					shrubs.computeBoundingSphere();
 					shrubs.visible = parameters.undergrowth;
+					shrubs.zLayer = 0;
 					scene.add( shrubs );
 
 				}
@@ -1611,6 +1623,7 @@
 				rocks.count = placed;
 				rocks.computeBoundingSphere();
 				rocks.visible = parameters.undergrowth;
+				rocks.zLayer = 0;
 				scene.add( rocks );
 
 				console.log( `undergrowth: ${ shrubs !== null ? shrubs.count : 0 } shrubs, ${ rocks.count } rocks` );

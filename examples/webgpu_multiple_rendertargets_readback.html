@@ -124,6 +124,7 @@
 				torusMaterial.colorNode = texture( diffuse, uv().mul( vec2( 10, 4 ) ) );
 
 				torus = new THREE.Mesh( new THREE.TorusKnotGeometry( 1, 0.3, 128, 32 ), torusMaterial );
+				torus.zLayer = 0;
 				scene.add( torus );
 
 				// Output

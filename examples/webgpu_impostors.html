@@ -141,6 +141,7 @@
 				const ground = new THREE.Mesh( new THREE.PlaneGeometry( 500, 500 ), new THREE.MeshStandardNodeMaterial( { color: 0x7d7262, roughness: 0.95 } ) );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// the statue, 3 m high, standing on the ground
@@ -175,6 +176,7 @@
 
 						lod.addLevel( statue.clone(), 0 );
 
+						lod.zLayer = 0;
 						scene.add( lod );
 						lods.push( lod );
 

@@ -129,6 +129,7 @@
 							mesh.position.y = beta * 400 - 200;
 							mesh.position.z = gamma * 400 - 200;
 
+							mesh.zLayer = 0;
 							scene.add( mesh );
 
 						}
@@ -152,6 +153,7 @@
 					const textMaterial = new THREE.MeshBasicNodeMaterial();
 					const textMesh = new THREE.Mesh( textGeo, textMaterial );
 					textMesh.position.copy( location );
+					textMesh.zLayer = 0;
 					scene.add( textMesh );
 
 				}
@@ -166,6 +168,7 @@
 					new THREE.SphereGeometry( 4, 8, 8 ),
 					new THREE.MeshBasicNodeMaterial( { color: 0xffffff } )
 				);
+				particleLight.zLayer = 0;
 				scene.add( particleLight );
 
 				// Lights

@@ -83,6 +83,7 @@
 				const loader = new GLTFLoader().setPath( 'models/gltf/DamagedHelmet/glTF/' );
 				const gltf = await loader.loadAsync( 'DamagedHelmet.gltf' );
 
+				gltf.scene.zLayer = 0;
 				scene.add( gltf.scene );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true } );

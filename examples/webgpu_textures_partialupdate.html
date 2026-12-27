@@ -67,6 +67,7 @@
 				const material = new THREE.MeshBasicMaterial( { map: diffuseMap } );
 
 				const mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//

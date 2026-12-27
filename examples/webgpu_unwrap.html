@@ -387,6 +387,7 @@
 					if ( mesh.isMesh ) originals.push( { mesh, geometry: mesh.geometry, material: mesh.material } );
 
 				} );
+				root.zLayer = 0;
 				scene.add( root );
 				const box = new THREE.Box3().setFromObject( root ), center = box.getCenter( new THREE.Vector3() );
 				const size = box.getSize( new THREE.Vector3() ).length();

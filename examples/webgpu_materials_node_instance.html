@@ -82,6 +82,7 @@
 
 						const mesh = new THREE.Mesh( geometry );
 						mesh.position.set( x - offset, 0, z - offset );
+						mesh.zLayer = 0;
 						scene.add( mesh );
 
 						meshes.push( mesh );

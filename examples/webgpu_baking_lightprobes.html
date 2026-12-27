@@ -97,6 +97,7 @@
 				// torus knot
 
 				torusKnot = new THREE.Mesh( new THREE.BufferGeometry(), new THREE.MeshLambertMaterial() );
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				// room, lit by its unlit emissive ceiling
@@ -112,6 +113,7 @@
 				}
 
 				const box = new THREE.Mesh( new THREE.BoxGeometry( 3, 3, 3 ), materials );
+				box.zLayer = 0;
 				scene.add( box );
 
 				// light probe grid

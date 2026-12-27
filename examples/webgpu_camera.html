@@ -67,12 +67,14 @@
 				cameraPerspective = new THREE.PerspectiveCamera( 50, 0.5 * aspect, 150, 1000 );
 
 				cameraPerspectiveHelper = new THREE.CameraHelper( cameraPerspective );
+				cameraPerspectiveHelper.zLayer = 0;
 				scene.add( cameraPerspectiveHelper );
 
 				//
 				cameraOrtho = new THREE.OrthographicCamera( 0.5 * frustumSize * aspect / - 2, 0.5 * frustumSize * aspect / 2, frustumSize / 2, frustumSize / - 2, 150, 1000 );
 
 				cameraOrthoHelper = new THREE.CameraHelper( cameraOrtho );
+				cameraOrthoHelper.zLayer = 0;
 				scene.add( cameraOrthoHelper );
 
 				//
@@ -91,6 +93,7 @@
 				cameraRig.add( cameraPerspective );
 				cameraRig.add( cameraOrtho );
 
+				cameraRig.zLayer = 0;
 				scene.add( cameraRig );
 
 				//
@@ -99,6 +102,7 @@
 					new THREE.SphereGeometry( 100, 16, 8 ),
 					new THREE.MeshBasicMaterial( { color: 0xffffff, wireframe: true } )
 				);
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				const mesh2 = new THREE.Mesh(
@@ -131,6 +135,7 @@
 				geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( vertices, 3 ) );
 
 				const particles = new THREE.Points( geometry, new THREE.PointsMaterial( { color: 0xffffff } ) );
+				particles.zLayer = 0;
 				scene.add( particles );
 
 				//

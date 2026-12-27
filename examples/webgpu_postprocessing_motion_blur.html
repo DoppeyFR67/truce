@@ -111,6 +111,7 @@
 					const action = mixer.clipAction( gltf.animations[ 3 ] );
 					action.play();
 
+					model.zLayer = 0;
 					scene.add( model );
 
 				} );
@@ -139,9 +140,11 @@
 				floor.receiveShadow = true;
 
 				floor.position.set( 0, 0, 0 );
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				const walls = new THREE.Mesh( new THREE.BoxGeometry( 15, 15, 15 ), new THREE.MeshPhongNodeMaterial( { colorNode: floorMaterial.colorNode, side: THREE.BackSide } ) );
+				walls.zLayer = 0;
 				scene.add( walls );
 
 				const map = new THREE.TextureLoader().load( 'textures/uv_grid_opengl.jpg' );
@@ -152,10 +155,12 @@
 
 				boxRight = new THREE.Mesh( geometry, material );
 				boxRight.position.set( 3.5, 1.5, - 4 );
+				boxRight.zLayer = 0;
 				scene.add( boxRight );
 
 				boxLeft = new THREE.Mesh( geometry, material );
 				boxLeft.position.set( - 3.5, 1.5, 4 );
+				boxLeft.zLayer = 0;
 				scene.add( boxLeft );
 
 				// morph targets
@@ -176,10 +181,12 @@
 				morphRight = new THREE.Mesh( morphGeometry, material );
 				morphRight.morphTargetInfluences[ 0 ] = .5;
 				morphRight.position.set( 3.5, 1.5, 4 );
+				morphRight.zLayer = 0;
 				scene.add( morphRight );
 
 				morphLeft = new THREE.Mesh( morphGeometry, material );
 				morphLeft.position.set( - 3.5, 1.5, - 4 );
+				morphLeft.zLayer = 0;
 				scene.add( morphLeft );
 
 				// renderer

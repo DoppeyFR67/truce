@@ -88,6 +88,7 @@
 				mesh.rotation.y = rotation;
 				mesh.position.y = boxSideLength / 2;
 				mesh.position.set( x, boxSideLength / 2 + .0001, z );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 				return mesh;
 
@@ -103,6 +104,7 @@
 			);
 			planeMesh.receiveShadow = true;
 			planeMesh.rotation.x = - Math.PI / 2;
+			planeMesh.zLayer = 0;
 			scene.add( planeMesh );
 
 			const radius = .2;
@@ -118,6 +120,7 @@
 			);
 			crystalMesh.receiveShadow = true;
 			crystalMesh.castShadow = true;
+			crystalMesh.zLayer = 0;
 			scene.add( crystalMesh );
 
 			// lights
@@ -133,6 +136,7 @@
 			const spotLight = new THREE.SpotLight( 0xffc100, 10, 10, Math.PI / 16, .02, 2 );
 			spotLight.position.set( 2, 2, 0 );
 			const target = spotLight.target;
+			target.zLayer = 0;
 			scene.add( target );
 			target.position.set( 0, 0, 0 );
 			spotLight.castShadow = true;

@@ -135,6 +135,7 @@
 
 				const sphereGeometry = new THREE.SphereGeometry( 1, 64, 64 );
 				globe = new THREE.Mesh( sphereGeometry, globeMaterial );
+				globe.zLayer = 0;
 				scene.add( globe );
 
 				// atmosphere
@@ -146,6 +147,7 @@
 
 				const atmosphere = new THREE.Mesh( sphereGeometry, atmosphereMaterial );
 				atmosphere.scale.setScalar( 1.04 );
+				atmosphere.zLayer = 0;
 				scene.add( atmosphere );
 
 				// renderer

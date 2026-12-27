@@ -78,6 +78,7 @@
 				scene = new THREE.Scene();
 
 				const group = new THREE.Group();
+				group.zLayer = 0;
 				scene.add( group );
 
 				const light = new THREE.PointLight( 0xefffef, 500 );
@@ -128,6 +129,7 @@
 
 				}
 
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// postprocessing

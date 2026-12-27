@@ -276,10 +276,12 @@
 
 				const wgslQuad = new THREE.Mesh( geometry, wgslShaderMaterial );
 				wgslQuad.position.y += 0.5;
+				wgslQuad.zLayer = 0;
 				scene.add( wgslQuad );
 
 				const tslQuad = new THREE.Mesh( geometry, tslShaderMaterial );
 				tslQuad.position.y -= 0.5;
+				tslQuad.zLayer = 0;
 				scene.add( tslQuad );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true, canvas: canvas } );

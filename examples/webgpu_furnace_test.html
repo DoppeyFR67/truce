@@ -101,6 +101,7 @@
 						const mesh = new THREE.Mesh( geometry, material );
 						mesh.position.x = x - 5;
 						mesh.position.y = 5 - y;
+						mesh.zLayer = 0;
 						scene.add( mesh );
 
 					}

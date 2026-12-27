@@ -70,6 +70,7 @@
 				const floor = new THREE.Mesh( new THREE.PlaneGeometry( 6, 6 ), wallMaterial );
 				floor.rotation.x = - Math.PI / 2;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// Ceiling
@@ -77,12 +78,14 @@
 				ceiling.rotation.x = Math.PI / 2;
 				ceiling.position.y = 5;
 				ceiling.receiveShadow = true;
+				ceiling.zLayer = 0;
 				scene.add( ceiling );
 
 				// Back wall
 				const backWall = new THREE.Mesh( new THREE.PlaneGeometry( 6, 5 ), wallMaterial );
 				backWall.position.set( 0, 2.5, - 3 );
 				backWall.receiveShadow = true;
+				backWall.zLayer = 0;
 				scene.add( backWall );
 
 				// Front wall
@@ -90,6 +93,7 @@
 				frontWall.rotation.y = Math.PI;
 				frontWall.position.set( 0, 2.5, 3 );
 				frontWall.receiveShadow = true;
+				frontWall.zLayer = 0;
 				scene.add( frontWall );
 
 				// Left wall (red)
@@ -97,6 +101,7 @@
 				leftWall.rotation.y = Math.PI / 2;
 				leftWall.position.set( - 3, 2.5, 0 );
 				leftWall.receiveShadow = true;
+				leftWall.zLayer = 0;
 				scene.add( leftWall );
 
 				// Right wall (green)
@@ -104,6 +109,7 @@
 				rightWall.rotation.y = - Math.PI / 2;
 				rightWall.position.set( 3, 2.5, 0 );
 				rightWall.receiveShadow = true;
+				rightWall.zLayer = 0;
 				scene.add( rightWall );
 
 				// Objects inside the box
@@ -116,6 +122,7 @@
 				tallBox.rotation.y = Math.PI / 8;
 				tallBox.castShadow = true;
 				tallBox.receiveShadow = true;
+				tallBox.zLayer = 0;
 				scene.add( tallBox );
 
 				// Short box
@@ -124,6 +131,7 @@
 				shortBox.rotation.y = - Math.PI / 6;
 				shortBox.castShadow = true;
 				shortBox.receiveShadow = true;
+				shortBox.zLayer = 0;
 				scene.add( shortBox );
 
 				// Sphere (to show smooth GI variation)
@@ -131,6 +139,7 @@
 				sphere.position.set( 1, 1.9, 0.5 );
 				sphere.castShadow = true;
 				sphere.receiveShadow = true;
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				// Light
@@ -192,6 +201,7 @@
 
 						probesHelper = new LightProbeGridHelper( probes );
 						probesHelper.visible = params.showProbes;
+						probesHelper.zLayer = 0;
 						scene.add( probesHelper );
 
 					} else {

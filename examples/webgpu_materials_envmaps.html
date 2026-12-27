@@ -80,6 +80,7 @@
 				const geometry = new THREE.IcosahedronGeometry( 1, 15 );
 				sphereMaterial = new THREE.MeshBasicMaterial( { envMap: textureCube } );
 				sphereMesh = new THREE.Mesh( geometry, sphereMaterial );
+				sphereMesh.zLayer = 0;
 				scene.add( sphereMesh );
 
 				//

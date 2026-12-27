@@ -88,6 +88,7 @@
 
 				gltf = ( await new GLTFLoader().setDRACOLoader( dracoLoader ).loadAsync( './models/gltf/duck.glb' ) ).scene;
 				gltf.scale.setScalar( .5 );
+				gltf.zLayer = 0;
 				scene.add( gltf );
 
 				const causticMap = new THREE.TextureLoader().load( './textures/opengameart/Caustic_Free.jpg' );
@@ -160,6 +161,7 @@
 				const ground = new THREE.Mesh( geometry, material );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// Renderer
@@ -268,6 +270,7 @@
 				volumetricMesh.position.y = .25;
 				volumetricMesh.layers.disableAll();
 				volumetricMesh.layers.enable( LAYER_VOLUMETRIC_LIGHTING );
+				volumetricMesh.zLayer = 0;
 				scene.add( volumetricMesh );
 
 				// Scene Pass

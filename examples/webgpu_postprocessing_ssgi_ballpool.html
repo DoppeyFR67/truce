@@ -277,7 +277,12 @@
 
 					physics.addMesh( mesh, 0, 0.4 );
 
-					if ( ! w.noMesh ) scene.add( mesh );
+					if ( ! w.noMesh ) {
+
+						mesh.zLayer = 0;
+						scene.add( mesh );
+
+					}
 
 				}
 
@@ -288,6 +293,7 @@
 				ballsMesh = new THREE.InstancedMesh( ballGeometry, ballMaterial, ballCount );
 				ballsMesh.castShadow = true;
 				ballsMesh.receiveShadow = true;
+				ballsMesh.zLayer = 0;
 				scene.add( ballsMesh );
 
 				const colors = [

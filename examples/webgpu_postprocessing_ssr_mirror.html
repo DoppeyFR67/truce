@@ -94,6 +94,7 @@
 				} );
 
 				model.position.y = 0.1;
+				model.zLayer = 0;
 				scene.add( model );
 
 			} );
@@ -109,6 +110,7 @@
 			const floor = new THREE.Mesh( floorGeometry, floorMaterial );
 			floor.rotation.x = - Math.PI / 2;
 			floor.position.y = - 0.8;
+			floor.zLayer = 0;
 			scene.add( floor );
 
 			//

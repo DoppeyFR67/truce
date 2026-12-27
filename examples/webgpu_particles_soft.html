@@ -83,6 +83,7 @@
 					mesh.rotation.y = Math.PI;
 					mesh.scale.multiplyScalar( 0.005 );
 			
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );
@@ -90,6 +91,7 @@
 				const groundMaterial = new THREE.MeshStandardNodeMaterial( { color: 0x444444, roughness: 1 } );
 				const ground = new THREE.Mesh( new THREE.PlaneGeometry( 100, 100 ), groundMaterial );
 				ground.rotation.x = - Math.PI / 2;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// smoke texture
@@ -144,6 +146,7 @@
 				const smoke = new THREE.Sprite( smokeMaterial );
 				smoke.count = 50;
 				smoke.frustumCulled = false;
+				smoke.zLayer = 0;
 				scene.add( smoke );
 
 				// renderer

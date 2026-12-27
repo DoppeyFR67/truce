@@ -203,6 +203,7 @@
 						const mesh = new THREE.Mesh( geometry, material );
 						mesh.position.set( x * 2, y * 2, 0 );
 						faceMeshes.push( mesh );
+						mesh.zLayer = 0;
 						scene.add( mesh );
 
 					}

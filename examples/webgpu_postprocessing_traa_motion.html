@@ -79,6 +79,7 @@
 				const road = new THREE.Mesh( new THREE.PlaneGeometry( 400, LENGTH ), new THREE.MeshBasicMaterial( { color: 0x404448 } ) );
 				road.rotation.x = - Math.PI / 2;
 				road.position.z = - LENGTH / 2;
+				road.zLayer = 0;
 				scene.add( road );
 
 				const count = LENGTH / 10 * 2;
@@ -106,6 +107,8 @@
 
 				}
 
+				posts.zLayer = 0;
+				marks.zLayer = 0;
 				scene.add( posts, marks );
 
 				// the car that moves
@@ -118,6 +121,7 @@
 				car.position.z = - 300;
 				car.getObjectByName( 'body' ).material = new THREE.MeshPhysicalMaterial( { color: 0xc80903, metalness: 0.6, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03 } );
 				car.getObjectByName( 'glass' ).material = new THREE.MeshStandardMaterial( { color: 0x101418, metalness: 1, roughness: 0.05 } );
+				car.zLayer = 0;
 				scene.add( car );
 
 				const shadow = new THREE.Mesh( new THREE.PlaneGeometry( 2.62, 5.2 ), new THREE.MeshBasicMaterial( {

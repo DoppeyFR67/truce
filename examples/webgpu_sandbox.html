@@ -103,6 +103,7 @@
 
 				box = new THREE.Mesh( geometryBox, materialBox );
 				box.position.set( - 1, 1, 0 );
+				box.zLayer = 0;
 				scene.add( box );
 
 				// displace example
@@ -119,6 +120,7 @@
 
 				const sphere = new THREE.Mesh( geometrySphere, materialSphere );
 				sphere.position.set( - 3, - 1, 0 );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				// data texture
@@ -130,6 +132,7 @@
 
 				const plane = new THREE.Mesh( geometryPlane, materialPlane );
 				plane.position.set( - 1, - 1, 0 );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				// compressed texture
@@ -143,6 +146,7 @@
 				const geo = flipY( new THREE.PlaneGeometry() );
 				const planeCompressed = new THREE.Mesh( geo, materialCompressed );
 				planeCompressed.position.set( - 3, 1, 0 );
+				planeCompressed.zLayer = 0;
 				scene.add( planeCompressed );
 
 				// points
@@ -163,6 +167,7 @@
 
 				const pointCloud = new THREE.Points( geometryPoints, materialPoints );
 				pointCloud.position.set( 1, - 1, 0 );
+				pointCloud.zLayer = 0;
 				scene.add( pointCloud );
 
 				// lines
@@ -182,6 +187,7 @@
 
 				const line = new THREE.Line( geometryLine, materialLine );
 				line.position.set( 1, 1, 0 );
+				line.zLayer = 0;
 				scene.add( line );
 
 				// morph targets
@@ -215,6 +221,7 @@
 
 				morphMesh = new THREE.Mesh( geometryMorph, materialMorph );
 				morphMesh.position.set( 3, 1, 0 );
+				morphMesh.zLayer = 0;
 				scene.add( morphMesh );
 
 				window.addEventListener( 'resize', onWindowResize );

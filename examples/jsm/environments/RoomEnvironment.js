@@ -52,6 +52,7 @@ class RoomEnvironment extends Scene {
 		const room = new Mesh( geometry, roomMaterial );
 		room.position.set( - 0.757, 13.219, 0.717 );
 		room.scale.set( 31.713, 28.305, 28.591 );
+		room.zLayer = 0;
 		this.add( room );
 
 		const boxes = new InstancedMesh( geometry, boxMaterial, 6 );
@@ -99,6 +100,7 @@ class RoomEnvironment extends Scene {
 		transform.updateMatrix();
 		boxes.setMatrixAt( 5, transform.matrix );
 
+		boxes.zLayer = 0;
 		this.add( boxes );
 
 
@@ -106,36 +108,42 @@ class RoomEnvironment extends Scene {
 		const light1 = new Mesh( geometry, createAreaLightMaterial( 50 ) );
 		light1.position.set( - 16.116, 14.37, 8.208 );
 		light1.scale.set( 0.1, 2.428, 2.739 );
+		light1.zLayer = 0;
 		this.add( light1 );
 
 		// -x left
 		const light2 = new Mesh( geometry, createAreaLightMaterial( 50 ) );
 		light2.position.set( - 16.109, 18.021, - 8.207 );
 		light2.scale.set( 0.1, 2.425, 2.751 );
+		light2.zLayer = 0;
 		this.add( light2 );
 
 		// +x
 		const light3 = new Mesh( geometry, createAreaLightMaterial( 17 ) );
 		light3.position.set( 14.904, 12.198, - 1.832 );
 		light3.scale.set( 0.15, 4.265, 6.331 );
+		light3.zLayer = 0;
 		this.add( light3 );
 
 		// +z
 		const light4 = new Mesh( geometry, createAreaLightMaterial( 43 ) );
 		light4.position.set( - 0.462, 8.89, 14.520 );
 		light4.scale.set( 4.38, 5.441, 0.088 );
+		light4.zLayer = 0;
 		this.add( light4 );
 
 		// -z
 		const light5 = new Mesh( geometry, createAreaLightMaterial( 20 ) );
 		light5.position.set( 3.235, 11.486, - 12.541 );
 		light5.scale.set( 2.5, 2.0, 0.1 );
+		light5.zLayer = 0;
 		this.add( light5 );
 
 		// +y
 		const light6 = new Mesh( geometry, createAreaLightMaterial( 100 ) );
 		light6.position.set( 0.0, 20.0, 0.0 );
 		light6.scale.set( 1.0, 0.1, 1.0 );
+		light6.zLayer = 0;
 		this.add( light6 );
 
 	}

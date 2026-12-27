@@ -68,6 +68,7 @@
 
 				const loader = new GLTFLoader();
 				const gltf = await loader.loadAsync( 'models/gltf/godrays_demo.glb' );
+				gltf.scene.zLayer = 0;
 				scene.add( gltf.scene );
 
 				const pillars = gltf.scene.getObjectByName( 'concrete' );
@@ -89,6 +90,7 @@
 				} );
 				const lightSphere = new THREE.Mesh( new THREE.SphereGeometry( 0.5, 16, 16 ), lightSphereMaterial );
 				lightSphere.position.copy( lightPos );
+				lightSphere.zLayer = 0;
 				scene.add( lightSphere );
 
 				scene.add( new THREE.AmbientLight( 0xcccccc, 0.4 ) );
@@ -215,25 +217,30 @@
 				const backdropLeft = new THREE.Mesh( backdropGeometry, backdropMaterial );
 				backdropLeft.position.set( - backdropDistance, 100, 0 );
 				backdropLeft.rotateY( Math.PI / 2 );
+				backdropLeft.zLayer = 0;
 				scene.add( backdropLeft );
 			
 				const backdropRight = new THREE.Mesh( backdropGeometry, backdropMaterial );
 				backdropRight.position.set( backdropDistance, 100, 0 );
 				backdropRight.rotateY( Math.PI / 2 );
+				backdropRight.zLayer = 0;
 				scene.add( backdropRight );
 			
 				const backdropFront = new THREE.Mesh( backdropGeometry, backdropMaterial );
 				backdropFront.position.set( 0, 100, - backdropDistance );
+				backdropFront.zLayer = 0;
 				scene.add( backdropFront );
 			
 				const backdropBack = new THREE.Mesh( backdropGeometry, backdropMaterial );
 				backdropBack.position.set( 0, 100, backdropDistance );
+				backdropBack.zLayer = 0;
 				scene.add( backdropBack );
 			
 				const backdropTop = new THREE.Mesh( backdropGeometry, backdropMaterial );
 				backdropTop.position.set( 0, 200, 0 );
 				backdropTop.rotateX( Math.PI / 2 );
 				backdropTop.scale.set( 3, 6, 1 );
+				backdropTop.zLayer = 0;
 				scene.add( backdropTop );
 
 			}

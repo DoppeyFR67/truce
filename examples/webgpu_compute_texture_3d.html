@@ -103,6 +103,7 @@
 					new THREE.SphereGeometry( 10 ),
 					new THREE.MeshBasicNodeMaterial( { map: skyMap, side: THREE.BackSide } )
 				);
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				// Texture
@@ -202,6 +203,7 @@
 				material.name = 'transparentRaymarchingMaterial';
 
 				mesh = new THREE.Mesh( new THREE.BoxGeometry( 10, 10, 10 ), material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				mesh.rotation.y = Math.PI / 2;

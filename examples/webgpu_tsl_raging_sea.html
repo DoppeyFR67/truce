@@ -144,6 +144,7 @@
 				const geometry = new THREE.PlaneGeometry( 2, 2, 256, 256 );
 				geometry.rotateX( - Math.PI * 0.5 );
 				const mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// renderer

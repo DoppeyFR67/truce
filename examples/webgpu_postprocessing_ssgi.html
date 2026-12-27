@@ -149,6 +149,7 @@
 				leftWall.rotation.y = Math.PI * 0.5;
 				leftWall.position.set( - 10, 7.5, 0 );
 				leftWall.receiveShadow = true;
+				leftWall.zLayer = 0;
 				scene.add( leftWall );
 
 				// Right wall - green
@@ -158,6 +159,7 @@
 				rightWall.rotation.y = Math.PI * - 0.5;
 				rightWall.position.set( 10, 7.5, 0 );
 				rightWall.receiveShadow = true;
+				rightWall.zLayer = 0;
 				scene.add( rightWall );
 
 				// White walls and boxes
@@ -168,6 +170,7 @@
 				floor.scale.set( 20, 20, 1 );
 				floor.rotation.x = Math.PI * - .5;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// Back wall
@@ -176,6 +179,7 @@
 				backWall.rotation.z = Math.PI * - 0.5;
 				backWall.position.set( 0, 7.5, - 10 );
 				backWall.receiveShadow = true;
+				backWall.zLayer = 0;
 				scene.add( backWall );
 
 				// Ceiling
@@ -184,6 +188,7 @@
 				ceiling.rotation.x = Math.PI * 0.5;
 				ceiling.position.set( 0, 15, 0 );
 				ceiling.receiveShadow = true;
+				ceiling.zLayer = 0;
 				scene.add( ceiling );
 
 				// Boxes
@@ -193,6 +198,7 @@
 				tallBox.position.set( - 3, 3.5, - 2 );
 				tallBox.castShadow = true;
 				tallBox.receiveShadow = true;
+				tallBox.zLayer = 0;
 				scene.add( tallBox );
 
 				const shortBoxGeometry = new THREE.BoxGeometry( 4, 4, 4 );
@@ -201,6 +207,7 @@
 				shortBox.position.set( 4, 2, 4 );
 				shortBox.castShadow = true;
 				shortBox.receiveShadow = true;
+				shortBox.zLayer = 0;
 				scene.add( shortBox );
 
 				// Light source geometry
@@ -208,6 +215,7 @@
 				const lightSourceMaterial = new THREE.MeshBasicMaterial();
 				const lightSource = new THREE.Mesh( lightSourceGeometry, lightSourceMaterial );
 				lightSource.position.y = 15;
+				lightSource.zLayer = 0;
 				scene.add( lightSource );
 
 				// Point light

@@ -205,7 +205,9 @@
 				const dynamicParticles = particle();
 				const staticParticles = particle( true );
 
+				dynamicParticles.zLayer = 0;
 				scene.add( dynamicParticles );
+				staticParticles.zLayer = 0;
 				scene.add( staticParticles );
 
 				// floor geometry
@@ -222,6 +224,7 @@
 
 				plane.material.opacityNode = positionLocal.xz.mul( .05 ).distance( 0 ).saturate().oneMinus();
 
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				// tree
@@ -264,7 +267,10 @@
 				teapotTree.name = 'Teapot Pass';
 				teapotTree.position.y = 18;
 
-				scene.add( tree() );
+				const object2 = tree();
+				object2.zLayer = 0;
+				scene.add( object2 );
+				teapotTree.zLayer = 0;
 				scene.add( teapotTree );
 
 				//

@@ -109,6 +109,7 @@
 					const action = mixer.clipAction( gltf.animations[ 0 ] );
 					action.play();
 
+					model.zLayer = 0;
 					scene.add( model );
 
 				} );
@@ -150,6 +151,7 @@
 					( ( count / column ) * scale ) * - .5
 				);
 
+				objects.zLayer = 0;
 				scene.add( objects );
 
 				// water
@@ -187,6 +189,7 @@
 
 				const water = new THREE.Mesh( new THREE.BoxGeometry( 50, .001, 50 ), waterMaterial );
 				water.position.set( 0, 0, 0 );
+				water.zLayer = 0;
 				scene.add( water );
 
 				// floor
@@ -194,6 +197,7 @@
 				floor = new THREE.Mesh( new THREE.CylinderGeometry( 1.1, 1.1, 10 ), new THREE.MeshStandardNodeMaterial( { colorNode: iceColorNode } ) );
 				floor.position.set( 0, - 5, 0 );
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// caustics

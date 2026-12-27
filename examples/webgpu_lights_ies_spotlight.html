@@ -76,6 +76,7 @@
 				spotLight.userData.helper = new THREE.SpotLightHelper( spotLight );
 				scene.add( spotLight );
 				scene.add( spotLight.target );
+				spotLight.userData.helper.zLayer = 0;
 				scene.add( spotLight.userData.helper );
 
 				//
@@ -90,6 +91,7 @@
 				spotLight2.userData.helper = new THREE.SpotLightHelper( spotLight2 );
 				scene.add( spotLight2 );
 				scene.add( spotLight2.target );
+				spotLight2.userData.helper.zLayer = 0;
 				scene.add( spotLight2.userData.helper );
 
 				//
@@ -104,6 +106,7 @@
 				spotLight3.userData.helper = new THREE.SpotLightHelper( spotLight3 );
 				scene.add( spotLight3 );
 				scene.add( spotLight3.target );
+				spotLight3.userData.helper.zLayer = 0;
 				scene.add( spotLight3.userData.helper );
 
 				//
@@ -118,6 +121,7 @@
 				spotLight4.userData.helper = new THREE.SpotLightHelper( spotLight4 );
 				scene.add( spotLight4 );
 				scene.add( spotLight4.target );
+				spotLight4.userData.helper.zLayer = 0;
 				scene.add( spotLight4.userData.helper );
 
 				//
@@ -133,6 +137,7 @@
 				const mesh = new THREE.Mesh( geometry, material );
 				mesh.rotation.x = - Math.PI * 0.5;
 				mesh.receiveShadow = true;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				const geometry2 = new THREE.BoxGeometry( 2, 2, 2 );
@@ -141,6 +146,7 @@
 				const mesh2 = new THREE.Mesh( geometry2, material );
 				mesh2.position.y = 1;
 				mesh2.castShadow = true;
+				mesh2.zLayer = 0;
 				scene.add( mesh2 );
 
 				//

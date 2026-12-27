@@ -165,6 +165,7 @@ class FullScreenQuad {
 	 */
 	render( renderer ) {
 
+		this._mesh.zLayer = 0;
 		renderer.render( this._mesh, _camera );
 
 	}

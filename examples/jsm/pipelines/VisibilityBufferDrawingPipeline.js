@@ -841,6 +841,7 @@ class VisibilityBufferBatch extends MeshletBatch {
 		};
 
 		this.resolveMesh = new Mesh( _resolveGeometry, createResolveMaterial( resolveVertex, ownedByBox ) );
+		this.resolveMesh.zLayer = 0;
 		this.resolveMesh.frustumCulled = false;
 		this.resolveMesh.receiveShadow = receiveShadow;
 

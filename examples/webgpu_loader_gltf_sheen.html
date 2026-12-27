@@ -72,6 +72,7 @@
 					.setPath( 'models/gltf/' )
 					.load( 'SheenChair.glb', function ( gltf ) {
 
+						gltf.scene.zLayer = 0;
 						scene.add( gltf.scene );
 
 						const object = gltf.scene.getObjectByName( 'SheenChair_fabric' );

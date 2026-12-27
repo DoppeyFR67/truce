@@ -84,6 +84,7 @@
 						const teapotMaterial = new THREE.MeshStandardMaterial( { color: 0x333333, roughness: 0.2, metalness: 0.8 } );
 						const teapot = new THREE.Mesh( teapotGeometry, teapotMaterial );
 						teapot.position.y = - 0.15;
+						teapot.zLayer = 0;
 						scene.add( teapot );
 
 					} );
@@ -91,6 +92,7 @@
 				// light group
 				lightGroup = new THREE.Group();
 				lightGroup.position.y = - 0.15;
+				lightGroup.zLayer = 0;
 				scene.add( lightGroup );
 
 				const numLights = 8;
@@ -120,6 +122,7 @@
 				// planes group
 				planesGroup = new THREE.Group();
 				planesGroup.position.y = - 0.15;
+				planesGroup.zLayer = 0;
 				scene.add( planesGroup );
 
 				const planeGeometry = new THREE.PlaneGeometry( 0.4, 0.4 );
@@ -206,6 +209,7 @@
 
 				const resolveMesh = new THREE.QuadMesh( resolveMaterial );
 				resolveMesh.layers.set( RESOLVE_LAYER );
+				resolveMesh.zLayer = 0;
 				scene.add( resolveMesh );
 
 				const resolvedPass = pass( scene, camera );

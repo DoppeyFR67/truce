@@ -160,7 +160,9 @@
 
 				};
 
-				scene.add( createDisplayMesh( prefixSumModule._storageBuffers.unvectorizedOutputBuffer ) );
+				const displayMesh = createDisplayMesh( prefixSumModule._storageBuffers.unvectorizedOutputBuffer );
+				displayMesh.zLayer = 0;
+				scene.add( displayMesh );
 
 				const animate = () => {
 

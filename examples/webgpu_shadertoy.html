@@ -272,6 +272,7 @@
 				material.colorNode = TSL.oscSine( TSL.time.mul( .3 ) ).mix( shaderToy1Node, shaderToy2Node );
 
 				const quad = new THREE.Mesh( geometry, material );
+				quad.zLayer = 0;
 				scene.add( quad );
 
 				//

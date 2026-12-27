@@ -69,14 +69,18 @@
 				capsule3 = new THREE.Mesh( geometry, material );
 				capsule3.position.x = 2;
 
+				capsule1.zLayer = 0;
 				scene.add( capsule1 );
+				capsule2.zLayer = 0;
 				scene.add( capsule2 );
+				capsule3.zLayer = 0;
 				scene.add( capsule3 );
 
 				raycaster = new THREE.Raycaster( new THREE.Vector3( - 4, 0, 0 ), new THREE.Vector3( 1, 0, 0 ) );
 				raycaster.near = 1;
 				raycaster.far = 8;
 				raycasterHelper = new RaycasterHelper( raycaster );
+				raycasterHelper.zLayer = 0;
 				scene.add( raycasterHelper );
 
 				//

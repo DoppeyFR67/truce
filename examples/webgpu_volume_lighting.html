@@ -156,18 +156,21 @@
 				volumetricMesh.position.y = 2;
 				volumetricMesh.layers.disableAll();
 				volumetricMesh.layers.enable( LAYER_VOLUMETRIC_LIGHTING );
+				volumetricMesh.zLayer = 0;
 				scene.add( volumetricMesh );
 
 				// Objects
 
 				teapot = new THREE.Mesh( new TeapotGeometry( .8, 18 ), new THREE.MeshStandardMaterial( { color: 0xffffff, side: THREE.DoubleSide } ) );
 				teapot.castShadow = true;
+				teapot.zLayer = 0;
 				scene.add( teapot );
 
 				const floor = new THREE.Mesh( new THREE.PlaneGeometry( 100, 100 ), new THREE.MeshStandardMaterial( { color: 0xffffff } ) );
 				floor.rotation.x = - Math.PI / 2;
 				floor.position.y = - 3;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// Lights

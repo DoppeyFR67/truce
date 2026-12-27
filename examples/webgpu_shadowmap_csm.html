@@ -141,6 +141,7 @@
 
 				csmHelper = new CSMHelper( csm );
 				csmHelper.visible = false;
+				csmHelper.zLayer = 0;
 				scene.add( csmHelper );
 
 				const floorMaterial = new THREE.MeshPhongMaterial( { color: '#252a34' } );
@@ -149,6 +150,7 @@
 				floor.rotation.x = - Math.PI / 2;
 				floor.castShadow = true;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				const material1 = new THREE.MeshPhongMaterial( { color: '#08d9d6' } );
@@ -162,6 +164,7 @@
 					const cube1 = new THREE.Mesh( geometry, i % 2 === 0 ? material1 : material2 );
 					cube1.castShadow = true;
 					cube1.receiveShadow = true;
+					cube1.zLayer = 0;
 					scene.add( cube1 );
 					cube1.position.set( - i * 25, 20, 30 );
 					cube1.scale.y = Math.random() * 2 + 6;
@@ -169,6 +172,7 @@
 					const cube2 = new THREE.Mesh( geometry, i % 2 === 0 ? material2 : material1 );
 					cube2.castShadow = true;
 					cube2.receiveShadow = true;
+					cube2.zLayer = 0;
 					scene.add( cube2 );
 					cube2.position.set( - i * 25, 20, - 30 );
 					cube2.scale.y = Math.random() * 2 + 6;

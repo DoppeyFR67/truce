@@ -80,6 +80,7 @@
 					const light = new THREE.PointLight( hexColor, 0.1, 1 );
 					light.add( mesh );
 
+					light.zLayer = 0;
 					scene.add( light );
 
 					return light;
@@ -118,6 +119,7 @@
 				//
 
 				const pointCloud = new THREE.Points( geometryPoints, materialPoints );
+				pointCloud.zLayer = 0;
 				scene.add( pointCloud );
 
 				//

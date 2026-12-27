@@ -312,6 +312,7 @@
 				waterMesh.matrixAutoUpdate = false;
 				waterMesh.updateMatrix();
 
+				waterMesh.zLayer = 0;
 				scene.add( waterMesh );
 
 				// Pool border
@@ -319,6 +320,7 @@
  				borderGeom.rotateX( Math.PI * 0.5 );
  				borderGeom.rotateY( Math.PI * 0.25 );
  				poolBorder = new THREE.Mesh( borderGeom, new THREE.MeshStandardMaterial( { color: 0x908877, roughness: 0.2 } ) );
+ 				poolBorder.zLayer = 0;
  				scene.add( poolBorder );
 
 				// THREE.Mesh just for mouse raycasting
@@ -327,6 +329,7 @@
 				meshRay.rotation.x = - Math.PI / 2;
 				meshRay.matrixAutoUpdate = false;
 				meshRay.updateMatrix();
+				meshRay.zLayer = 0;
 				scene.add( meshRay );
 
 				// Initialize sphere mesh instance position and velocity.
@@ -459,6 +462,7 @@
 				} )();
 
 				const duckMesh = new THREE.InstancedMesh( duckModel.geometry, duckModel.material, NUM_DUCKS );
+				duckMesh.zLayer = 0;
 				scene.add( duckMesh );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true, requiredLimits: { maxStorageBuffersInVertexStage: 2 } } );

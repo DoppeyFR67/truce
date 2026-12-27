@@ -199,6 +199,7 @@
 
 				const rainParticles = new THREE.Mesh( new THREE.PlaneGeometry( .1, 2 ), rainMaterial );
 				rainParticles.count = instanceCount;
+				rainParticles.zLayer = 0;
 				scene.add( rainParticles );
 
 				// ripple
@@ -238,6 +239,7 @@
 
 				const rippleParticles = new THREE.Mesh( rippleGeometry, rippleMaterial );
 				rippleParticles.count = instanceCount;
+				rippleParticles.zLayer = 0;
 				scene.add( rippleParticles );
 
 				// floor geometry
@@ -246,6 +248,7 @@
 				floorGeometry.rotateX( - Math.PI / 2 );
 
 				const plane = new THREE.Mesh( floorGeometry, new THREE.MeshBasicMaterial( { color: 0x050505 } ) );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				//
@@ -255,6 +258,7 @@
 				collisionBox.position.y = 12;
 				collisionBox.scale.x = 3.5;
 				collisionBox.layers.enable( 1 );
+				collisionBox.zLayer = 0;
 				scene.add( collisionBox );
 
 				//
@@ -270,6 +274,7 @@
 					monkey.position.y = 4.5;
 					monkey.layers.enable( 1 ); // add to collision layer
 
+					monkey.zLayer = 0;
 					scene.add( monkey );
 
 				} );

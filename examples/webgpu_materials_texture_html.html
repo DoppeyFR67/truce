@@ -138,6 +138,7 @@
 				material.map = new THREE.HTMLTexture( element );
 
 				mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// Interaction

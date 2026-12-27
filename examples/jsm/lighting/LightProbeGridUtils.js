@@ -73,6 +73,7 @@ function replaceSunLights( scene ) {
 		bakeLight.target.position.copy( center );
 		bakeLight.position.copy( center ).addScaledVector( _sunDirection, radius * 2 );
 
+		bakeLight.zLayer = 0;
 		scene.add( bakeLight, bakeLight.target );
 		bakeLight.target.updateMatrixWorld();
 		bakeLight.updateMatrixWorld();

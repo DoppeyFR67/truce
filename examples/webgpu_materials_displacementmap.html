@@ -214,6 +214,7 @@
 
 					mesh = new THREE.Mesh( geometry, material );
 					mesh.scale.multiplyScalar( 25 );
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );

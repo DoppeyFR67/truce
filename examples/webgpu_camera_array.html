@@ -79,6 +79,7 @@
 				const background = new THREE.Mesh( geometryBackground, materialBackground );
 				background.receiveShadow = true;
 				background.position.set( 0, 0, - 1 );
+				background.zLayer = 0;
 				scene.add( background );
 
 				const geometryCylinder = new THREE.CylinderGeometry( 0.5, 0.5, 1, 32 );
@@ -87,6 +88,7 @@
 				mesh = new THREE.Mesh( geometryCylinder, materialCylinder );
 				mesh.castShadow = true;
 				mesh.receiveShadow = true;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				renderer = new THREE.WebGPURenderer( /*{ forceWebGL: true }*/ );

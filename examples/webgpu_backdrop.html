@@ -79,6 +79,7 @@
 					const action = mixer.clipAction( gltf.animations[ 0 ] );
 					action.play();
 
+					object.zLayer = 0;
 					scene.add( object );
 
 				} );
@@ -88,6 +89,7 @@
 				const geometry = new THREE.SphereGeometry( .3, 32, 16 );
 
 				portals = new THREE.Group();
+				portals.zLayer = 0;
 				scene.add( portals );
 
 				function addBackdropSphere( backdropNode, backdropAlphaNode = null ) {

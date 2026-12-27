@@ -73,6 +73,7 @@
 				);
 				shadowPlane.rotation.x = - Math.PI / 2;
 				shadowPlane.receiveShadow = true;
+				shadowPlane.zLayer = 0;
 				scene.add( shadowPlane );
 
 				const floorCollider = new THREE.Mesh(
@@ -82,6 +83,7 @@
 				floorCollider.position.y = - 2.5;
 				floorCollider.userData.physics = { mass: 0 };
 				floorCollider.visible = false;
+				floorCollider.zLayer = 0;
 				scene.add( floorCollider );
 
 				//
@@ -99,6 +101,7 @@
 				boxes.castShadow = true;
 				boxes.receiveShadow = true;
 				boxes.userData.physics = { mass: 1 };
+				boxes.zLayer = 0;
 				scene.add( boxes );
 
 				for ( let i = 0; i < boxes.count; i ++ ) {
@@ -117,6 +120,7 @@
 				spheres.castShadow = true;
 				spheres.receiveShadow = true;
 				spheres.userData.physics = { mass: 1 };
+				spheres.zLayer = 0;
 				scene.add( spheres );
 
 				for ( let i = 0; i < spheres.count; i ++ ) {

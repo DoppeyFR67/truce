@@ -195,11 +195,13 @@
 				flame1.center.set( 0.5, 0 );
 				flame1.scale.x = 0.5; // optional
 				flame1.position.x = - 0.5;
+				flame1.zLayer = 0;
 				scene.add( flame1 );
 
 				const flame2 = new THREE.Sprite( flame2Material );
 				flame2.center.set( 0.5, 0 );
 				flame2.position.x = 0.5;
+				flame2.zLayer = 0;
 				scene.add( flame2 );
 
 				// renderer

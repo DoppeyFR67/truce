@@ -217,6 +217,7 @@
 					const light = new THREE.PointLight( fireLight.color, 0 );
 					light.position.set( x, 0.9, z );
 					light.layers.set( LAYER_SMOKE ); // only for the smoke
+					light.zLayer = 0;
 					scene.add( light );
 
 					fireLights.push( light );
@@ -227,6 +228,7 @@
 
 				campfire = new THREE.Group();
 				campfire.add( fireLight );
+				campfire.zLayer = 0;
 				scene.add( campfire );
 
 				createFire();
@@ -408,6 +410,7 @@
 
 				const sky = new THREE.Mesh( new THREE.BoxGeometry( 60, 60, 60 ), material );
 				sky.renderOrder = - 1;
+				sky.zLayer = 0;
 				scene.add( sky );
 
 			}
@@ -636,6 +639,7 @@
 
 					const fire = smoke.clone();
 					fire.position.set( x, 0, z );
+					fire.zLayer = 0;
 					scene.add( fire );
 
 					fires.push( fire );
@@ -666,6 +670,7 @@
 
 					const group = new THREE.Group();
 					group.add( createPoints( fire, 0x8fa3b8 ), createPoints( fire.children[ 0 ], 0xff8a3c ) );
+					group.zLayer = 0;
 					scene.add( group );
 
 					points.push( group );
@@ -803,6 +808,7 @@
 				streaks.count = SPARKS;
 				streaks.frustumCulled = false;
 				streaks.renderOrder = 1;
+				streaks.zLayer = 0;
 				scene.add( streaks );
 
 			}
@@ -954,6 +960,7 @@
 				mesh.position.copy( tip );
 				mesh.lookAt( spotLight.target.position );
 				mesh.layers.set( LAYER_HAZE );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				return mesh;
@@ -1023,6 +1030,7 @@
 					stone.rotation.y = seed * 2.4;
 					stone.castShadow = true;
 					stone.receiveShadow = true;
+					stone.zLayer = 0;
 					parent.add( stone );
 
 				};
@@ -1097,6 +1105,7 @@
 
 					const fireplace = new THREE.Group();
 					fireplace.rotation.y = variant * 2.2 + 1;
+					fireplace.zLayer = 0;
 					scene.add( fireplace );
 					fireplaces.push( fireplace );
 
@@ -1158,6 +1167,7 @@
 				material.emissiveNode = uniform( light.color ).mul( uniform( 0 ).onRenderUpdate( () => light.intensity ) );
 
 				light.add( new THREE.Mesh( new THREE.SphereGeometry( 0.045, 24, 16 ), material ) );
+				light.zLayer = 0;
 				scene.add( light );
 
 				return light;
@@ -1176,6 +1186,7 @@
 				const post = new THREE.Group();
 				post.position.set( light.position.x, 0, light.position.z );
 				post.lookAt( light.target.position.x, 0, light.target.position.z ); // the arm points to the fire
+				post.zLayer = 0;
 				scene.add( post );
 
 				const add = ( geometry, material, parent, x, y, z ) => {
@@ -1184,6 +1195,7 @@
 					mesh.position.set( x, y, z );
 					mesh.castShadow = true;
 					mesh.receiveShadow = true;
+					mesh.zLayer = 0;
 					parent.add( mesh );
 
 					return mesh;
@@ -1212,6 +1224,7 @@
 				const head = new THREE.Group();
 				head.position.copy( light.position );
 				head.lookAt( light.target.position );
+				head.zLayer = 0;
 				scene.add( head );
 
 				const profile = [[ 0, - 0.34 ], [ 0.08, - 0.34 ], [ 0.1, - 0.28 ], [ 0.13, - 0.2 ], [ 0.19, - 0.08 ], [ 0.2, LAMP_DEPTH ], [ LAMP_RADIUS, LAMP_DEPTH ], [ 0.175, - 0.06 ]];
@@ -1327,6 +1340,7 @@
 				const ground = new THREE.Mesh( new THREE.CircleGeometry( 60, 64 ), groundMaterial );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// blades of grass, in tiles that are culled and get fewer but wider blades in the distance
@@ -1378,6 +1392,7 @@
 						tile.count = GRASS_BLADES;
 						tile.receiveShadow = true;
 						tile.userData.firstBlade = grass.length * GRASS_BLADES;
+						tile.zLayer = 0;
 						scene.add( tile );
 
 						grass.push( tile );

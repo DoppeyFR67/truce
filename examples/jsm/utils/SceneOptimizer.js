@@ -312,6 +312,7 @@ class SceneOptimizer {
 
 			if ( referenceMesh.parent ) {
 
+				batchedMesh.zLayer = referenceMesh.zLayer;
 				referenceMesh.parent.add( batchedMesh );
 
 			}

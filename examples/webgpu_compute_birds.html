@@ -158,6 +158,7 @@
 				const mesh = new THREE.Mesh( geometry, material );
 				mesh.rotation.z = 0.75;
 				mesh.scale.setScalar( 1200 );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//
@@ -429,6 +430,7 @@
 
 				} )().compute( BIRDS ).setName( 'Birds Position' );
 
+				birdMesh.zLayer = 0;
 				scene.add( birdMesh );
 
 				container.style.touchAction = 'none';

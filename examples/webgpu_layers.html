@@ -78,6 +78,7 @@
 					const particles = new THREE.Mesh( geometry, getMaterial( count, colors[ i ], sprite ) );
 					particles.layers.set( i );
 					particles.count = count;
+					particles.zLayer = 0;
 					scene.add( particles );
 
 				}

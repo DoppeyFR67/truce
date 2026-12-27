@@ -97,6 +97,7 @@
 				} );
 
 				sphere = new THREE.Mesh( new THREE.IcosahedronGeometry( 15, 8 ), material );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				const material1 = new THREE.MeshStandardNodeMaterial( {
@@ -113,9 +114,11 @@
 				} );
 
 				cube = new THREE.Mesh( new THREE.BoxGeometry( 15, 15, 15 ), material1 );
+				cube.zLayer = 0;
 				scene.add( cube );
 
 				torus = new THREE.Mesh( new THREE.TorusKnotGeometry( 8, 3, 128, 16 ), material2 );
+				torus.zLayer = 0;
 				scene.add( torus );
 
 				//

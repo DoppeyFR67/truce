@@ -172,6 +172,7 @@
 				particleMesh.instanceMatrix.setUsage( THREE.DynamicDrawUsage );
 				particleMesh.frustumCulled = false;
 
+				particleMesh.zLayer = 0;
 				scene.add( particleMesh );
 
 				// Links between particles
@@ -211,6 +212,7 @@
 
 				const linksMesh = new THREE.Mesh( linksGeom, linksMaterial );
 				linksMesh.frustumCulled = false;
+				linksMesh.zLayer = 0;
 				scene.add( linksMesh );
 
 				// compute nodes
@@ -352,6 +354,7 @@
 				backgroundMaterial.colorNode = color( 0x0 );
 
 				const backgroundMesh = new THREE.Mesh( backgroundGeom, backgroundMaterial );
+				backgroundMesh.zLayer = 0;
 				scene.add( backgroundMesh );
 
 				// light for the background

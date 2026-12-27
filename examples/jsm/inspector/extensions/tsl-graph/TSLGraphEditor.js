@@ -225,6 +225,7 @@ class TSLGraphEditor extends Extension {
 						removeBoundingBox();
 
 						boundingBox = new BoxHelper( object, 0xffff00 );
+						boundingBox.zLayer = 0;
 						scene.add( boundingBox );
 
 						graphMaterial = material;

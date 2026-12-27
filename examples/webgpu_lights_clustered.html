@@ -94,6 +94,7 @@
 					new THREE.PlaneGeometry( 1000, 1000 ).rotateX( - Math.PI / 2 ),
 					new THREE.MeshPhongNodeMaterial( { color: 0x2a2a2a, shininess: 80 } )
 				);
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// four big spheres in the middle for the surrounding lights to play across
@@ -112,6 +113,7 @@
 
 					const bigSphere = new THREE.Mesh( bigGeometry, bigMaterial );
 					bigSphere.position.copy( position );
+					bigSphere.zLayer = 0;
 					scene.add( bigSphere );
 
 				}
@@ -127,6 +129,7 @@
 
 				spheresMesh = new THREE.InstancedMesh( new THREE.SphereGeometry( RADIUS, 32, 16 ), material, maxCount );
 				spheresMesh.instanceMatrix.setUsage( THREE.DynamicDrawUsage );
+				spheresMesh.zLayer = 0;
 				scene.add( spheresMesh );
 
 				const color = new THREE.Color();

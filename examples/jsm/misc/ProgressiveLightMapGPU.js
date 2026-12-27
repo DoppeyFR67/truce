@@ -91,6 +91,7 @@ class ProgressiveLightMap {
 			// If this object is a light, simply add it to the internal scene
 			if ( object.isLight ) {
 
+				object.zLayer ??= 0;
 				this._scene.attach( object ); continue;
 
 			}
@@ -198,6 +199,8 @@ class ProgressiveLightMap {
 		for ( let l = 0; l < this._lightMapContainers.length; l ++ ) {
 
 			this._lightMapContainers[ l ].object.oldScene = this._lightMapContainers[ l ].object.parent;
+			this._lightMapContainers[ l ].object.oldZLayer = this._lightMapContainers[ l ].object.zLayer;
+			this._lightMapContainers[ l ].object.zLayer ??= 0;
 			this._scene.attach( this._lightMapContainers[ l ].object );
 
 		}
@@ -229,6 +232,7 @@ class ProgressiveLightMap {
 			this._lightMapContainers[ l ].object.frustumCulled = this._lightMapContainers[ l ].object.oldFrustumCulled;
 			this._lightMapContainers[ l ].object.material = this._lightMapContainers[ l ].basicMat;
 			this._lightMapContainers[ l ].object.oldScene.attach( this._lightMapContainers[ l ].object );
+			this._lightMapContainers[ l ].object.zLayer = this._lightMapContainers[ l ].object.oldZLayer;
 
 		}
 
@@ -264,6 +268,7 @@ class ProgressiveLightMap {
 			this._labelMesh = new Mesh( labelGeometry, labelMaterial );
 			this._labelMesh.position.y = 250;
 
+			this._labelMesh.zLayer = 0;
 			this._lightMapContainers[ 0 ].object.parent.add( this._labelMesh );
 
 		}
@@ -313,6 +318,7 @@ class ProgressiveLightMap {
 		this._blurringPlane.frustumCulled = false;
 		this._blurringPlane.renderOrder = 0;
 		this._blurringPlane.material.depthWrite = false;
+		this._blurringPlane.zLayer = 0;
 		this._scene.add( this._blurringPlane );
 
 	}

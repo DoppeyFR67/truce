@@ -80,6 +80,7 @@
 
 				gltf = ( await new GLTFLoader().setDRACOLoader( dracoLoader ).loadAsync( './models/gltf/duck.glb' ) ).scene;
 				gltf.scale.setScalar( .5 );
+				gltf.zLayer = 0;
 				scene.add( gltf );
 
 				const causticMap = new THREE.TextureLoader().load( './textures/opengameart/Caustic_Free.jpg' );
@@ -157,6 +158,7 @@
 				glass.position.y = .1;
 				glass.castShadow = true;
 				glass.visible = false;
+				glass.zLayer = 0;
 				scene.add( glass );
 
 				// ground
@@ -171,6 +173,7 @@
 				const ground = new THREE.Mesh( geometry, material );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// renderer

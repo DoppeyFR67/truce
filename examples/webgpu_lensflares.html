@@ -93,6 +93,7 @@
 					mesh.matrixAutoUpdate = false;
 					mesh.updateMatrix();
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				}
@@ -123,6 +124,7 @@
 					const light = new THREE.PointLight( 0xffffff, 1.5, 2000, 0 );
 					light.color.setHSL( h, s, l );
 					light.position.set( x, y, z );
+					light.zLayer = 0;
 					scene.add( light );
 
 					const lensflare = new LensflareMesh();

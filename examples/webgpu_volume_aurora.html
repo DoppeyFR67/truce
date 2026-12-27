@@ -79,6 +79,7 @@
 				const stars = new THREE.Sprite( starMaterial );
 				stars.count = 4000;
 				stars.frustumCulled = false;
+				stars.zLayer = 0;
 				scene.add( stars );
 
 				// Aurora
@@ -134,6 +135,7 @@
 				// The aurora has its own scene, rendered at a lower resolution
 
 				const auroraScene = new THREE.Scene();
+				aurora.zLayer = 0;
 				auroraScene.add( aurora );
 
 				// Mountains
@@ -145,7 +147,9 @@
 
 				mountainMaterial.colorNode = mix( mix( color( 0x010306 ), color( 0x1c5a50 ), snow ), horizonColor, haze );
 
-				scene.add( new THREE.Mesh( createMountains(), mountainMaterial ) );
+				const mesh = new THREE.Mesh( createMountains(), mountainMaterial );
+				mesh.zLayer = 0;
+				scene.add( mesh );
 
 				// Lake
 
@@ -165,12 +169,14 @@
 
 				const lake = new THREE.Mesh( new THREE.PlaneGeometry( 1000, 1000 ), lakeMaterial );
 				lake.rotation.x = - Math.PI / 2;
+				lake.zLayer = 0;
 				scene.add( lake );
 
 				// Only the camera of the reflection sees the aurora in the scene
 
 				const auroraReflection = aurora.clone();
 				auroraReflection.layers.set( LAYER_REFLECTION );
+				auroraReflection.zLayer = 0;
 				scene.add( auroraReflection );
 
 				reflection.reflector.getVirtualCamera( camera ).layers.enable( LAYER_REFLECTION );

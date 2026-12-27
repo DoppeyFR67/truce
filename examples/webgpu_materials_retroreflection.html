@@ -134,7 +134,9 @@
 				// sky: faint city glow at the horizon fading to a dark zenith
 				const skyMaterial = new THREE.MeshBasicNodeMaterial( { side: THREE.BackSide } );
 				skyMaterial.colorNode = mix( color( 0x05070c ), color( 0x2a3148 ), positionLocal.normalize().y.abs().oneMinus().pow( 4 ) );
-				environment.add( new THREE.Mesh( new THREE.SphereGeometry( 10 ), skyMaterial ) );
+				const mesh = new THREE.Mesh( new THREE.SphereGeometry( 10 ), skyMaterial );
+				mesh.zLayer = 0;
+				environment.add( mesh );
 
 				// distant buildings with sparse lit windows
 				const buildingMaterial = new THREE.MeshBasicNodeMaterial();
@@ -153,6 +155,7 @@
 					const building = new THREE.Mesh( new THREE.BoxGeometry( 2, height, 1 ), buildingMaterial );
 					building.position.set( Math.cos( angle ) * 9, height / 2 - 0.5, Math.sin( angle ) * 9 );
 					building.lookAt( 0, height / 2 - 0.5, 0 );
+					building.zLayer = 0;
 					environment.add( building );
 
 				}
@@ -169,6 +172,7 @@
 					const angle = ( i / 6 ) * Math.PI * 2 + 0.7;
 					const lamp = new THREE.Mesh( new THREE.SphereGeometry( 0.35 ), i % 3 === 2 ? coolLampMaterial : warmLampMaterial );
 					lamp.position.set( Math.cos( angle ) * 8, 2.5 + ( i % 3 ), Math.sin( angle ) * 8 );
+					lamp.zLayer = 0;
 					environment.add( lamp );
 
 				}
@@ -178,6 +182,7 @@
 				moonMaterial.color.setRGB( 2.5, 3, 4 );
 				const moon = new THREE.Mesh( new THREE.SphereGeometry( 0.6 ), moonMaterial );
 				moon.position.set( 4, 7, - 5 );
+				moon.zLayer = 0;
 				environment.add( moon );
 
 				return environment;
@@ -233,6 +238,7 @@
 
 				const floor = new THREE.Mesh( new THREE.PlaneGeometry( 40, 40 ), material );
 				floor.rotation.x = - Math.PI / 2;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 			}
@@ -262,6 +268,7 @@
 					const cone = createCone( orangeMaterial, bandMaterial );
 					const angle = ( i / count ) * Math.PI * 2;
 					cone.position.set( Math.cos( angle ) * radius, 0, Math.sin( angle ) * radius );
+					cone.zLayer = 0;
 					scene.add( cone );
 
 				}

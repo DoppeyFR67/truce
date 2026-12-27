@@ -94,6 +94,7 @@
 				sun = new THREE.Vector3();
 				envScene = new THREE.Scene();
 				sky.showSunDisc.value = false;
+				sky.zLayer = 0;
 				envScene.add( sky );
 
 				// custom fog. an animated, two-octave triNoise3D haze that settles into
@@ -247,7 +248,9 @@
 				terrainGroup = terrain.build();
 				forestGroup = forest.build( terrain );
 
+				terrainGroup.zLayer = 0;
 				scene.add( terrainGroup );
+				forestGroup.zLayer = 0;
 				scene.add( forestGroup );
 
 				if ( sunLight ) sunLight.shadow.needsUpdate = true; // rebuilt geometry ⇒ re-render the shadow map ( skipped on the first build, before the light exists; updateSun covers it )

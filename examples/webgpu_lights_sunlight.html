@@ -107,6 +107,7 @@
 
 				if ( renderTarget !== undefined ) renderTarget.dispose();
 
+				sky.zLayer = 0;
 				sceneEnv.add( sky );
 				renderTarget = pmremGenerator.fromScene( sceneEnv );
 				scene.add( sky );
@@ -148,6 +149,7 @@
 
 				sky = new SkyMesh();
 				sky.scale.setScalar( 9000 );
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				sky.mieCoefficient.value = 0.0075;
@@ -169,6 +171,7 @@
 				const ground = new THREE.Mesh( new THREE.PlaneGeometry( 10000, 10000 ), new THREE.MeshStandardMaterial( { color: 0xa39f8e } ) );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				const dummy = new THREE.Object3D();
@@ -179,6 +182,7 @@
 				const posts = new THREE.InstancedMesh( new THREE.BoxGeometry( 1, 10, 1 ), new THREE.MeshStandardMaterial( { color: 0x475161 } ), 120 );
 				posts.castShadow = true;
 				posts.receiveShadow = true;
+				posts.zLayer = 0;
 				scene.add( posts );
 
 				for ( let i = 0; i < 60; i ++ ) {
@@ -198,6 +202,7 @@
 				const towers = new THREE.InstancedMesh( new THREE.BoxGeometry( 10, 1, 10 ), new THREE.MeshStandardMaterial(), 60 );
 				towers.castShadow = true;
 				towers.receiveShadow = true;
+				towers.zLayer = 0;
 				scene.add( towers );
 
 				const towerColors = [ new THREE.Color( 0x08d9d6 ), new THREE.Color( 0xff2e63 ) ];

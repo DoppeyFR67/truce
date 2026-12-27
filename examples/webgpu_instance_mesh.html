@@ -75,6 +75,7 @@
 					mesh = new THREE.InstancedMesh( geometry, material, count );
 					mesh.instanceMatrix.setUsage( THREE.DynamicDrawUsage );
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 					//

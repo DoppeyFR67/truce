@@ -134,6 +134,7 @@
 					metalness: 0.1
 				} );
 				mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// Sculptor
@@ -283,6 +284,7 @@
 				cursorGroup.renderOrder = 1;
 				cursorRing.renderOrder = 1;
 				cursorDot.renderOrder = 1;
+				cursorGroup.zLayer = 0;
 				scene.add( cursorGroup );
 
 				renderer.domElement.addEventListener( 'pointermove', updateCursor );

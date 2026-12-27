@@ -123,6 +123,7 @@
 				scene.add( projectorLight );
 
 				lightHelper = new THREE.SpotLightHelper( projectorLight );
+				lightHelper.zLayer = 0;
 				scene.add( lightHelper );
 
 				//
@@ -134,6 +135,7 @@
 				mesh.position.set( 0, - 1, 0 );
 				mesh.rotation.x = - Math.PI / 2;
 				mesh.receiveShadow = true;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// Models
@@ -150,6 +152,7 @@
 					mesh.position.y = 0.8;
 					mesh.castShadow = true;
 					mesh.receiveShadow = true;
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );

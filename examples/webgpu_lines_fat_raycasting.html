@@ -138,7 +138,9 @@
 				sphereOnLine.visible = false;
 				sphereInter.renderOrder = 10;
 				sphereOnLine.renderOrder = 10;
+				sphereInter.zLayer = 0;
 				scene.add( sphereInter );
+				sphereOnLine.zLayer = 0;
 				scene.add( sphereOnLine );
 
 				// Position and THREE.Color Data
@@ -181,21 +183,25 @@
 				segments = new LineSegments2( segmentsGeometry, matLine );
 				segments.computeLineDistances();
 				segments.scale.set( 1, 1, 1 );
+				segments.zLayer = 0;
 				scene.add( segments );
 
 				thresholdSegments = new LineSegments2( segmentsGeometry, matThresholdLine );
 				thresholdSegments.computeLineDistances();
 				thresholdSegments.scale.set( 1, 1, 1 );
+				thresholdSegments.zLayer = 0;
 				scene.add( thresholdSegments );
 
 				line = new Line2( lineGeometry, matLine );
 				line.computeLineDistances();
 				line.scale.set( 1, 1, 1 );
+				line.zLayer = 0;
 				scene.add( line );
 
 				thresholdLine = new Line2( lineGeometry, matThresholdLine );
 				thresholdLine.computeLineDistances();
 				thresholdLine.scale.set( 1, 1, 1 );
+				thresholdLine.zLayer = 0;
 				scene.add( thresholdLine );
 
 				const geo = new THREE.BufferGeometry();

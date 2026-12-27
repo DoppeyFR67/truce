@@ -148,7 +148,9 @@
 				const material = new THREE.MeshStandardNodeMaterial( { roughness: 0.9 } );
 				material.colorNode = mix( mix( grass, rock, smoothstep( 0.85, 0.7, normalLocal.y ) ), snow, smoothstep( 150, 220, positionLocal.y ) );
 
-				scene.add( new THREE.Mesh( geometry, material ) );
+				const mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
+				scene.add( mesh );
 
 				document.getElementById( 'triangleCount' ).innerText = new Intl.NumberFormat().format( geometry.index.count / 3 );
 

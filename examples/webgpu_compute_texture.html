@@ -104,6 +104,7 @@
 				material.colorNode = texture( storageTexture );
 
 				const plane = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), material );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true } );

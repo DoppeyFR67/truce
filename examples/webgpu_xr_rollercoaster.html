@@ -91,6 +91,7 @@
 			scene.add( light );
 
 			const train = new THREE.Object3D();
+			train.zLayer = 0;
 			scene.add( train );
 
 			const camera = new THREE.PerspectiveCamera( 50, window.innerWidth / window.innerHeight, 0.1, 500 );
@@ -125,6 +126,7 @@
 			} );
 
 			mesh = new THREE.Mesh( geometry, material );
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			geometry = new TreesGeometry( mesh );
@@ -132,11 +134,13 @@
 				side: THREE.DoubleSide, vertexColors: true
 			} );
 			mesh = new THREE.Mesh( geometry, material );
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			geometry = new SkyGeometry();
 			material = new THREE.MeshBasicMaterial( { color: 0xffffff } );
 			mesh = new THREE.Mesh( geometry, material );
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			//
@@ -182,12 +186,14 @@
 				vertexColors: true
 			} );
 			mesh = new THREE.Mesh( geometry, material );
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			geometry = new RollerCoasterLiftersGeometry( curve, 100 );
 			material = new THREE.MeshPhongMaterial();
 			mesh = new THREE.Mesh( geometry, material );
 			mesh.position.y = 0.1;
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			geometry = new RollerCoasterShadowGeometry( curve, 500 );
@@ -196,6 +202,7 @@
 			} );
 			mesh = new THREE.Mesh( geometry, material );
 			mesh.position.y = 0.1;
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			const funfairs = [];
@@ -209,6 +216,7 @@
 			mesh = new THREE.Mesh( geometry, material );
 			mesh.position.set( - 80, 10, - 70 );
 			mesh.rotation.x = Math.PI / 2;
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			funfairs.push( mesh );
@@ -219,6 +227,7 @@
 			} );
 			mesh = new THREE.Mesh( geometry, material );
 			mesh.position.set( 50, 2, 30 );
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			funfairs.push( mesh );

@@ -143,6 +143,7 @@
 					wall.rotation.y = rotation;
 					wall.castShadow = true;
 					wall.receiveShadow = true;
+					wall.zLayer = 0;
 					scene.add( wall );
 
 				}
@@ -168,6 +169,7 @@
 				const ground = new THREE.Mesh( new THREE.CircleGeometry( 50, 64 ), new THREE.MeshToonNodeMaterial( { color: '#c4d0dd', gradientMap } ) );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// character
@@ -188,6 +190,7 @@
 
 					} );
 
+					model.zLayer = 0;
 					scene.add( model );
 
 					mixer = new THREE.AnimationMixer( model );

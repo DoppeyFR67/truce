@@ -167,6 +167,7 @@
 					new THREE.MeshBasicMaterial( { color: 0xff0000, depthTest: false } )
 				);
 				hitMarker.visible = false;
+				hitMarker.zLayer = 0;
 				scene.add( hitMarker );
 
 				await loadSplatSource( getSourceKeyByName( params.source ) );
@@ -226,6 +227,7 @@
 
 				if ( source.rotation !== undefined ) splatRoot.rotation.copy( source.rotation );
 
+				splatRoot.zLayer = 0;
 				scene.add( splatRoot );
 
 				fitCameraToSplats( splats, source );

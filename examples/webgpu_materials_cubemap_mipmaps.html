@@ -132,6 +132,7 @@
 
 					let mesh = new THREE.Mesh( sphere, material );
 					mesh.position.set( 100, 0, 0 );
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 
@@ -148,6 +149,7 @@
 
 					mesh = new THREE.Mesh( sphere, material );
 					mesh.position.set( - 100, 0, 0 );
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );

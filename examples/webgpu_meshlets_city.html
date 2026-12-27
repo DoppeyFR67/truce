@@ -438,6 +438,7 @@
 				// re-bake the sky ( without the sun disc ) into the environment map for IBL
 
 				sky.showSunDisc.value = false;
+				sky.zLayer = 0;
 				envScene.add( sky );
 				envRenderTarget = pmremGenerator.fromScene( envScene, 0, 0.1, 100, { renderTarget: envRenderTarget } );
 				scene.environment = envRenderTarget.texture;
@@ -588,6 +589,7 @@
 
 				}
 
+				tilesGroup.zLayer = 0;
 				scene.add( tilesGroup );
 
 				updateProps();
@@ -604,6 +606,7 @@
 
 				ground = new THREE.Mesh( groundGeometry, ground ? ground.material : createRoadMaterial( city.layout ) );
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				cityBounds = new THREE.Box3(

@@ -54,6 +54,7 @@
 				cameraRig = new THREE.Group();
 				cameraRig.position.z = 4;
 				cameraRig.add( camera );
+				cameraRig.zLayer = 0;
 				scene.add( cameraRig );
 
 				// lights
@@ -82,6 +83,7 @@
 				);
 				floor.rotation.x = - Math.PI / 2;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				const platform = new THREE.Mesh(
@@ -91,6 +93,7 @@
 				platform.position.y = 0.15;
 				platform.castShadow = true;
 				platform.receiveShadow = true;
+				platform.zLayer = 0;
 				scene.add( platform );
 
 				// shadow casters
@@ -102,6 +105,7 @@
 				torusKnot.position.y = 1.35;
 				torusKnot.castShadow = true;
 				torusKnot.receiveShadow = true;
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				box = new THREE.Mesh(
@@ -112,6 +116,7 @@
 				box.rotation.set( 0.2, 0.4, 0.1 );
 				box.castShadow = true;
 				box.receiveShadow = true;
+				box.zLayer = 0;
 				scene.add( box );
 
 				icosahedron = new THREE.Mesh(
@@ -121,6 +126,7 @@
 				icosahedron.position.set( 1.8, 0.7, 0.1 );
 				icosahedron.castShadow = true;
 				icosahedron.receiveShadow = true;
+				icosahedron.zLayer = 0;
 				scene.add( icosahedron );
 
 				cone = new THREE.Mesh(
@@ -130,6 +136,7 @@
 				cone.position.set( 0, 0.55, - 2 );
 				cone.castShadow = true;
 				cone.receiveShadow = true;
+				cone.zLayer = 0;
 				scene.add( cone );
 
 				// transmission
@@ -152,6 +159,7 @@
 				glass.position.set( 0.9, 1.15, 1.2 );
 				glass.castShadow = true;
 				glass.receiveShadow = true;
+				glass.zLayer = 0;
 				scene.add( glass );
 
 				// renderer

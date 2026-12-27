@@ -93,6 +93,7 @@
 
 				// Create main group
 				mainGroup = new THREE.Group();
+				mainGroup.zLayer = 0;
 				scene.add( mainGroup );
 
 				// Create shapes
@@ -101,6 +102,7 @@
 				// Add a grid for reference
 				const gridHelper = new THREE.GridHelper( 40, 20, 0x444444, 0x222222 );
 				gridHelper.position.y = - 10;
+				gridHelper.zLayer = 0;
 				scene.add( gridHelper );
 
 				// post processing

@@ -129,6 +129,7 @@
 					new THREE.PlaneGeometry( 130, LENGTH + 30 ).rotateX( - Math.PI / 2 ),
 					road
 				);
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				const buildings = [];
@@ -143,6 +144,8 @@
 				const spotLights = new THREE.Group();
 				pointLights.name = 'Point lights';
 				spotLights.name = 'Spot lights';
+				pointLights.zLayer = 0;
+				spotLights.zLayer = 0;
 				scene.add( pointLights, spotLights );
 
 				// Open cones approximate scattering, with soft silhouettes and fading ends.
@@ -162,6 +165,7 @@
 				spotHelpers = new THREE.Group();
 				helpers.name = 'Light helpers';
 				helpers.add( pointHelpers, spotHelpers );
+				helpers.zLayer = 0;
 				scene.add( helpers );
 
 				for ( let side = - 1; side <= 1; side += 2 ) {
@@ -312,6 +316,7 @@
 					mesh.name = 'Traffic';
 					mesh.instanceMatrix.setUsage( THREE.DynamicDrawUsage );
 					mesh.frustumCulled = false;
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				}
@@ -352,6 +357,7 @@
 					}
 
 					trams.push( tram );
+					tram.zLayer = 0;
 					scene.add( tram );
 
 				}
@@ -462,6 +468,7 @@
 
 				}
 
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 			}

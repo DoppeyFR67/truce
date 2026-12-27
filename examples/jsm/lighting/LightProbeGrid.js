@@ -715,6 +715,7 @@ class LightProbeGrid extends Light {
 		// The direct pass adds the grid unlit, so all passes share the lights and their shaders.
 		bounceGrid.intensity = pass === 0 ? 0 : this.intensity;
 		bounceGrid.priority = this.priority;
+		bounceGrid.zLayer = 0;
 		scene.add( bounceGrid );
 
 	}

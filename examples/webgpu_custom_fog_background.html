@@ -103,6 +103,7 @@
 						const loader = new GLTFLoader().setPath( 'models/gltf/DamagedHelmet/glTF/' );
 						loader.load( 'DamagedHelmet.gltf', function ( gltf ) {
 
+							gltf.scene.zLayer = 0;
 							scene.add( gltf.scene );
 
 						} );

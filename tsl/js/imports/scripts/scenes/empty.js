@@ -30,6 +30,7 @@ export function refresh() {
 	scene.clear();
 
 	scene.add( reflection.target );
+	floor.zLayer = 0;
 	scene.add( floor );
 
 	scene.fogNode = null;

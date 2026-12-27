@@ -105,6 +105,7 @@
 				const smokeInstancedSprite = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), smokeNodeMaterial );
 				smokeInstancedSprite.scale.setScalar( 400 );
 				smokeInstancedSprite.count = 2000;
+				smokeInstancedSprite.zLayer = 0;
 				scene.add( smokeInstancedSprite );
 
 				//
@@ -126,6 +127,7 @@
 				fireInstancedSprite.count = fireCount;
 				fireInstancedSprite.position.y = - 100;
 				fireInstancedSprite.renderOrder = 1;
+				fireInstancedSprite.zLayer = 0;
 				scene.add( fireInstancedSprite );
 
 				// indirect draw ( optional )
@@ -147,6 +149,7 @@
 
 				const helper = new THREE.GridHelper( 3000, 40, 0x444444, 0x444444 );
 				helper.position.y = - 75;
+				helper.zLayer = 0;
 				scene.add( helper );
 
 				//

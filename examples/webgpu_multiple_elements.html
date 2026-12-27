@@ -149,7 +149,9 @@
 
 					} );
 
-					scene.add( new THREE.Mesh( geometry, material ) );
+					const mesh = new THREE.Mesh( geometry, material );
+					mesh.zLayer = 0;
+					scene.add( mesh );
 
 					scene.add( new THREE.HemisphereLight( 0xaaaaaa, 0x444444, 3 ) );
 

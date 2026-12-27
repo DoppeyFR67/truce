@@ -123,6 +123,7 @@
 					mesh.rotation.x = - Math.PI / 2;
 					carModel.add( mesh );
 
+					carModel.zLayer = 0;
 					scene.add( carModel );
 
 				} );
@@ -154,6 +155,7 @@
 
 				const skybox = new THREE.Mesh( geometry, material );
 				skybox.scale.setScalar( params.radius );
+				skybox.zLayer = 0;
 				scene.add( skybox );
 
 				//

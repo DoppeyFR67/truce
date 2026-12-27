@@ -131,6 +131,7 @@
 
 				const ground = new THREE.Mesh( geometry, material );
 				ground.rotateX( - Math.PI / 2 );
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// renderer

@@ -80,6 +80,7 @@
 				material.colorNode = cubeTextureNode.mul( oscPos );
 
 				mesh = new THREE.InstancedMesh( geometry, material, count );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				const matrix = new THREE.Matrix4();

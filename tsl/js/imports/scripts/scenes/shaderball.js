@@ -76,6 +76,7 @@ export async function init() {
 	floor.rotation.x = - Math.PI / 2;
 	floor.renderOrder = - 1;
 	floor.receiveShadow = true;
+	floor.zLayer = 0;
 	scene.add( floor );
 
 	// Key SpotLight with Shadows (placed front/left to cast shadow to back/right)
@@ -125,6 +126,7 @@ export async function init() {
 		}
 
 	} );
+	prefab.zLayer = 0;
 	scene.add( prefab );
 
 	calibrationMesh = prefab.getObjectByName( 'Calibration_Mesh' );

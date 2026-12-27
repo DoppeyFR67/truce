@@ -143,6 +143,7 @@
 				const plane = new THREE.Mesh( new THREE.CircleGeometry( 40 ), createGroudMaterial() );
 				plane.rotation.x = - Math.PI / 2;
 				plane.renderOrder = - 1;
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				//
@@ -183,6 +184,7 @@
 
 				const model = prefab.clone();
 				model.position.copy( position );
+				model.zLayer = 0;
 				scene.add( model );
 
 				//

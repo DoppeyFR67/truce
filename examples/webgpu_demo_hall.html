@@ -766,6 +766,7 @@
 			function renderCaustics() {
 
 				renderer.setRenderTarget( causticsMap );
+				caustics.zLayer = 0;
 				renderer.render( caustics, camera );
 				renderer.setRenderTarget( null );
 
@@ -1086,6 +1087,7 @@
 				mesh.position.set( ( minX + maxX ) / 2, ( minY + maxY ) / 2, ( minZ + maxZ ) / 2 );
 				mesh.castShadow = cast;
 				mesh.receiveShadow = receive;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				if ( collide ) colliders.push( [ minX, minZ, maxX, maxZ ] );
@@ -1153,6 +1155,7 @@
 						const lamp = new THREE.Mesh( lampGeometry, lampMaterial );
 						lamp.position.set( side * ( cx - 0.005 ), - 0.9, z );
 						lamp.rotation.y = - side * Math.PI / 2;
+						lamp.zLayer = 0;
 						scene.add( lamp );
 
 					}
@@ -1195,6 +1198,7 @@
 
 				}
 
+				ladder.zLayer = 0;
 				scene.add( ladder );
 
 				// West wall: solid.
@@ -1287,6 +1291,7 @@
 						column.position.set( x, ( H - 0.8 - 0.15 ) / 2, z );
 						column.castShadow = true;
 						column.receiveShadow = true;
+						column.zLayer = 0;
 						scene.add( column );
 
 						colliders.push( [ x - 0.65, z - 0.65, x + 0.65, z + 0.65 ] );
@@ -1296,6 +1301,7 @@
 						const fixture = new THREE.Mesh( uplightGeometry, led );
 						fixture.rotation.x = - Math.PI / 2;
 						fixture.position.set( x - Math.sign( x ) * 0.52, 0.003, z );
+						fixture.zLayer = 0;
 						scene.add( fixture );
 
 					}
@@ -1331,6 +1337,7 @@
 				const ring = new THREE.Mesh( ringGeometry(), ringSteel );
 				ring.position.set( 0, RING.y, - L + 0.1 );
 				ring.castShadow = ring.receiveShadow = true;
+				ring.zLayer = 0;
 				scene.add( ring );
 
 			}
@@ -1433,6 +1440,7 @@
 				towel.castShadow = true;
 				group.add( towel );
 
+				group.zLayer = 0;
 				scene.add( group );
 				colliders.push( [ x - 0.4, z - 1.0, x + 0.4, z + 1.0 ] );
 
@@ -2041,12 +2049,14 @@
 					const vessel = new THREE.Mesh( pot, ceramic );
 					vessel.position.set( x, 0, z );
 					vessel.castShadow = vessel.receiveShadow = true;
+					vessel.zLayer = 0;
 					scene.add( vessel );
 
 					const dressing = new THREE.Mesh( soilGeometry( random ), earth );
 					dressing.position.set( x, 0, z );
 					dressing.rotation.y = z;
 					dressing.receiveShadow = true;
+					dressing.zLayer = 0;
 					scene.add( dressing );
 
 					colliders.push( [ x - 0.45, z - 0.45, x + 0.45, z + 0.45 ] );
@@ -2055,6 +2065,7 @@
 
 				const leaves = new THREE.Mesh( builder.build(), leafMaterial() );
 				leaves.castShadow = leaves.receiveShadow = true;
+				leaves.zLayer = 0;
 				scene.add( leaves );
 
 				viewOnly.add( leaves.material ).add( earth );
@@ -2499,10 +2510,12 @@
 
 				const trunks = new THREE.Mesh( wood.build(), bark );
 				trunks.receiveShadow = true;
+				trunks.zLayer = 0;
 				scene.add( trunks );
 
 				const foliage = new THREE.Mesh( foliageGeometry( crowns ), foliageMaterial() );
 				foliage.renderOrder = 1; // after the walls, which hide most of it
+				foliage.zLayer = 0;
 				scene.add( foliage );
 				viewOnly.add( foliage.material );
 
@@ -2518,6 +2531,7 @@
 					crown.position.copy( position );
 					crown.scale.copy( radii );
 					crown.receiveShadow = true;
+					crown.zLayer = 0;
 					scene.add( crown );
 
 				}
@@ -2655,6 +2669,7 @@
 				hazeMesh.position.y = ( HALL.height + WATER_Y ) / 2;
 				hazeMesh.receiveShadow = true;
 				hazeMesh.layers.set( LAYER_HAZE );
+				hazeMesh.zLayer = 0;
 				scene.add( hazeMesh );
 
 			}
@@ -2671,6 +2686,7 @@
 				water.receiveShadow = true;
 				water.castShadow = true;
 				water.layers.set( LAYER_WATER );
+				water.zLayer = 0;
 				scene.add( water );
 
 				// The deck shares its mirror, around the grate.
@@ -2685,6 +2701,7 @@
 					film.rotation.x = - Math.PI / 2;
 					film.position.y = y;
 					film.layers.set( LAYER_WATER );
+					film.zLayer = 0;
 					scene.add( film );
 
 				};
@@ -2815,6 +2832,7 @@
 
 				// The haze volume, alone, at its pass format.
 				renderer.setRenderTarget( target );
+				hazeMesh.zLayer = 0;
 				const haze = renderer.compileAsync( hazeMesh, camera, scene );
 				renderer.setRenderTarget( null );
 
@@ -2992,6 +3010,7 @@
 					merged.renderOrder = renderOrder;
 					merged.visible = visible;
 					merged.matrixAutoUpdate = false;
+					merged.zLayer = 0;
 					scene.add( merged );
 
 					for ( const mesh of meshes ) {

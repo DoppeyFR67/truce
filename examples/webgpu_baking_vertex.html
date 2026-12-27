@@ -494,6 +494,7 @@
 				// torus knot
 
 				torusKnot = new THREE.Mesh( new THREE.BufferGeometry(), new THREE.MeshBasicMaterial( { vertexColors: true } ) );
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				// room, lit by its ceiling
@@ -507,6 +508,7 @@
 				const boxGeometry = new THREE.BoxGeometry( 3, 3, 3, 16, 16, 16 ); // enough vertices to hold the light
 
 				const box = new THREE.Mesh( boxGeometry, materials );
+				box.zLayer = 0;
 				scene.add( box );
 
 				//

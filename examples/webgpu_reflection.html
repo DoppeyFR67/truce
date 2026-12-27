@@ -102,6 +102,7 @@
 				const treeMesh = createTreeMesh();
 				treeMesh.castShadow = true;
 				treeMesh.receiveShadow = true;
+				treeMesh.zLayer = 0;
 				scene.add( treeMesh );
 
 				// floor
@@ -122,6 +123,7 @@
 
 				const floor = new THREE.Mesh( new THREE.BoxGeometry( 50, .001, 50 ), floorMaterial );
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// renderer

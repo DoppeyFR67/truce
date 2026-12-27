@@ -136,7 +136,9 @@
 				meshCanvas2.rotation.x = - Math.PI / 2;
 				meshCanvas2.scale.set( 1000, 1000, 1000 );
 
+				meshCanvas1.zLayer = 0;
 				scene1.add( meshCanvas1 );
+				meshCanvas2.zLayer = 0;
 				scene2.add( meshCanvas2 );
 
 				// PAINTING
@@ -167,12 +169,14 @@
 					zmesh.scale.x = image.width / 100;
 					zmesh.scale.y = image.height / 100;
 
+					zmesh.zLayer = 0;
 					zscene.add( zmesh );
 
 					const meshFrame = new THREE.Mesh( geometry, new THREE.MeshBasicMaterial( { color: 0x000000 } ) );
 					meshFrame.position.z = - 10.0;
 					meshFrame.scale.x = 1.1 * image.width / 100;
 					meshFrame.scale.y = 1.1 * image.height / 100;
+					meshFrame.zLayer = 0;
 					zscene.add( meshFrame );
 
 					const meshShadow = new THREE.Mesh( geometry, new THREE.MeshBasicMaterial( { color: 0x000000, opacity: 0.75, transparent: true } ) );
@@ -181,6 +185,7 @@
 					meshShadow.rotation.x = - Math.PI / 2;
 					meshShadow.scale.x = 1.1 * image.width / 100;
 					meshShadow.scale.y = 1.1 * image.height / 100;
+					meshShadow.zLayer = 0;
 					zscene.add( meshShadow );
 
 					const floorHeight = - 1.117 * image.height / 2;

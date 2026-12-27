@@ -455,6 +455,7 @@
 
 				pointLight = new THREE.PointLight( 0x4aa8ff, 30 );
 				pointLight.add( new THREE.Mesh( new THREE.SphereGeometry( 0.08 ), new THREE.MeshBasicNodeMaterial( { color: 0xbfe2ff } ) ) );
+				pointLight.zLayer = 0;
 				scene.add( pointLight );
 
 				createFloor();
@@ -718,6 +719,7 @@
 				const floor = new THREE.Mesh( new THREE.CircleGeometry( 60, 64 ), material );
 				floor.rotation.x = - Math.PI / 2;
 				floor.receiveShadow = true;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 			}
@@ -739,6 +741,7 @@
 					const group = new THREE.Group();
 					group.position.x = ( i % COLUMNS - ( COLUMNS - 1 ) / 2 ) * SPACING;
 					group.position.z = ( Math.floor( i / COLUMNS ) - ( rows - 1 ) / 2 ) * SPACING;
+					group.zLayer = 0;
 					scene.add( group );
 
 					const pedestal = new THREE.Mesh( pedestalGeometry, pedestalMaterial );

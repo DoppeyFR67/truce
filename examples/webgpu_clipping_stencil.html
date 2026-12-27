@@ -134,12 +134,14 @@
 				planeHelpers.forEach( ph => {
 
 					ph.visible = false;
+					ph.zLayer = 0;
 					scene.add( ph );
 
 				} );
 
 				const geometry = new THREE.TorusKnotGeometry( 0.4, 0.15, 220, 60 );
 				object = new THREE.Group();
+				object.zLayer = 0;
 				scene.add( object );
 
 				// Set up clip plane rendering
@@ -183,6 +185,7 @@
 					poGroup.add( po );
 
 					planeObjects.push( po );
+					poGroup.zLayer = 0;
 					scene.add( poGroup );
 
 				}
@@ -216,6 +219,7 @@
 				ground.rotation.x = - Math.PI / 2; // rotates X/Y to X/Z
 				ground.position.y = - 1;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// Renderer

@@ -121,6 +121,7 @@
 
 							// wait until the model can be added to the scene without blocking due to shader compilation
 
+							model.zLayer = 0;
 							await renderer.compileAsync( model, camera, scene );
 
 							scene.add( model );

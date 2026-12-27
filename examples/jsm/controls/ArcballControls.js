@@ -429,6 +429,7 @@ class ArcballControls extends Controls {
 
 		if ( this.scene != null ) {
 
+			this._gizmos.zLayer = 0;
 			this.scene.add( this._gizmos );
 
 		}
@@ -1792,6 +1793,7 @@ class ArcballControls extends Controls {
 				this._grid.quaternion.copy( this.object.quaternion );
 				this._grid.rotateX( Math.PI * 0.5 );
 
+				this._grid.zLayer = 0;
 				this.scene.add( this._grid );
 
 			}

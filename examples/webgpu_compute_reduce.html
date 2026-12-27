@@ -1236,6 +1236,7 @@
 				( leftSideDisplay ? leftMaterial : rightMaterial ).needsUpdate = true;
 
 				const plane = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), ( leftSideDisplay ? leftMaterial : rightMaterial ) );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				const animate = () => {

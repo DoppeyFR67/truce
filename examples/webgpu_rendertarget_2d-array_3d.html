@@ -187,6 +187,7 @@
 							vec3( diffuseColor.r.mul( attribute( 'uvw' ).z.mul( diffuseColor.r ) ) ),
 							diffuseColor.r.mul( diffuseColor.a )
 						);
+						helper3D.zLayer = 0;
 						views[ 1 ].scene.add( helper3D );
 
 						const fbo3D = new THREE.RenderTarget3D( size.width, size.height, size.depth, {
@@ -200,6 +201,7 @@
 							vec3( diffuseColor.r ),
 							diffuseColor.r
 						);
+						fbo3DHelper.zLayer = 0;
 						views[ 3 ].scene.add( fbo3DHelper );
 
 
@@ -220,6 +222,7 @@
 							vec3( diffuseColor.r.mul( attribute( 'uvw' ).z.div( size.depth ).mul( diffuseColor.r ) ) ),
 							diffuseColor.r.mul( diffuseColor.a )
 						);
+						helperArray.zLayer = 0;
 						views[ 0 ].scene.add( helperArray );
 
 						// Setup render targets
@@ -239,6 +242,7 @@
 							vec3( diffuseColor.r ),
 							diffuseColor.r
 						);
+						fboArrayHelper.zLayer = 0;
 						views[ 2 ].scene.add( fboArrayHelper );
 
 

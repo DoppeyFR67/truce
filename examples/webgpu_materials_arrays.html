@@ -124,6 +124,7 @@
 				);
 				table.position.y = - 0.25;
 				table.receiveShadow = true;
+				table.zLayer = 0;
 				scene.add( table );
 
 				// grid
@@ -148,6 +149,7 @@
 			
 					mesh.position.y = - new THREE.Box3().setFromObject( mesh, true ).min.y - 0.01;
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				}

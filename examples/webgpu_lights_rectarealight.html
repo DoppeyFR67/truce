@@ -83,20 +83,28 @@
 				rectLight3.position.set( 5, 6, 5 );
 				scene.add( rectLight3 );
 
-				scene.add( new RectAreaLightHelper( rectLight1 ) );
-				scene.add( new RectAreaLightHelper( rectLight2 ) );
-				scene.add( new RectAreaLightHelper( rectLight3 ) );
+				const rectAreaLightHelper = new RectAreaLightHelper( rectLight1 );
+				rectAreaLightHelper.zLayer = 0;
+				scene.add( rectAreaLightHelper );
+				const rectAreaLightHelper2 = new RectAreaLightHelper( rectLight2 );
+				rectAreaLightHelper2.zLayer = 0;
+				scene.add( rectAreaLightHelper2 );
+				const rectAreaLightHelper3 = new RectAreaLightHelper( rectLight3 );
+				rectAreaLightHelper3.zLayer = 0;
+				scene.add( rectAreaLightHelper3 );
 
 				const geoFloor = new THREE.BoxGeometry( 2000, 0.1, 2000 );
 				const matStdFloor = new THREE.MeshStandardNodeMaterial( { color: 0x444444 } );
 				matStdFloor.roughnessNode = checker( uv().mul( 400 ) );
 				const mshStdFloor = new THREE.Mesh( geoFloor, matStdFloor );
+				mshStdFloor.zLayer = 0;
 				scene.add( mshStdFloor );
 
 				const geoKnot = new THREE.TorusKnotGeometry( 1.5, 0.5, 200, 16 );
 				const matKnot = new THREE.MeshStandardMaterial( { color: 0xffffff, roughness: 0, metalness: 0 } );
 				const meshKnot = new THREE.Mesh( geoKnot, matKnot );
 				meshKnot.position.set( 0, 5.5, 0 );
+				meshKnot.zLayer = 0;
 				scene.add( meshKnot );
 
 				const controls = new OrbitControls( camera, renderer.domElement );

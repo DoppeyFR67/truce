@@ -317,6 +317,7 @@ class LightMapper {
 			proxy.frustumCulled = false;
 			proxy.receiveShadow = object.receiveShadow;
 
+			proxy.zLayer = 0;
 			this._scene.add( proxy );
 			this._objects.push( object );
 
@@ -484,6 +485,7 @@ class LightMapper {
 		proxy.matrixAutoUpdate = false;
 		proxy.frustumCulled = false;
 
+		proxy.zLayer = 0;
 		this._guideScene.add( proxy );
 		this._guidesNeedUpdate = true;
 

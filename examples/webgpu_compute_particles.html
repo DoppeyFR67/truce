@@ -140,17 +140,20 @@
 				const particles = new THREE.Sprite( material );
 				particles.count = particleCount;
 				particles.frustumCulled = false;
+				particles.zLayer = 0;
 				scene.add( particles );
 
 				//
 
 				const helper = new THREE.GridHelper( 90, 45, 0x303030, 0x303030 );
+				helper.zLayer = 0;
 				scene.add( helper );
 
 				const geometry = new THREE.PlaneGeometry( 200, 200 );
 				geometry.rotateX( - Math.PI / 2 );
 
 				const plane = new THREE.Mesh( geometry, new THREE.MeshBasicMaterial( { visible: false } ) );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				const raycaster = new THREE.Raycaster();

@@ -108,11 +108,13 @@
 				scene.add( dirLight );
 
 				tsmHelper = new TileShadowNodeHelper( tsm );
+				tsmHelper.zLayer = 0;
 				scene.add( tsmHelper );
 
 
 				dirGroup = new THREE.Group();
 				dirGroup.add( dirLight );
+				dirGroup.zLayer = 0;
 				scene.add( dirGroup );
 
 				// Create the ground with enhanced texture
@@ -136,6 +138,7 @@
 				const ground = new THREE.Mesh( planeGeometry, planeMaterial );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// Spread various objects across the scene
@@ -211,6 +214,7 @@
 
 				columnInstancedMesh.castShadow = true;
 				columnInstancedMesh.receiveShadow = true;
+				columnInstancedMesh.zLayer = 0;
 				scene.add( columnInstancedMesh );
 
 				// 2. Add a central feature - the torus knot (kept as regular mesh for animation)
@@ -226,6 +230,7 @@
 				torusKnot.position.y = 5;
 				torusKnot.castShadow = true;
 				torusKnot.receiveShadow = true;
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				// 3. Cubes using instanced mesh
@@ -264,6 +269,7 @@
 
 					instance.castShadow = true;
 					instance.receiveShadow = true;
+					instance.zLayer = 0;
 					scene.add( instance );
 
 				} );
@@ -296,6 +302,7 @@
 
 				sphereInstancedMesh.castShadow = true;
 				sphereInstancedMesh.receiveShadow = true;
+				sphereInstancedMesh.zLayer = 0;
 				scene.add( sphereInstancedMesh );
 
 				// 5. Trees using instanced mesh for trunks and tops separately
@@ -346,6 +353,7 @@
 
 				}
 
+				treeBatchedMesh.zLayer = 0;
 				scene.add( treeBatchedMesh );
 
 
@@ -382,6 +390,7 @@
 
 				torusInstancedMesh.castShadow = true;
 				torusInstancedMesh.receiveShadow = true;
+				torusInstancedMesh.zLayer = 0;
 				scene.add( torusInstancedMesh );
 
 			}

@@ -95,9 +95,11 @@
 				}
 
 				pointLight = createLight( 0x0088ff );
+				pointLight.zLayer = 0;
 				scene.add( pointLight );
 
 				pointLight2 = createLight( 0xff8888 );
+				pointLight2.zLayer = 0;
 				scene.add( pointLight2 );
 				//
 
@@ -113,6 +115,7 @@
 				const mesh = new THREE.Mesh( geometry, material );
 				mesh.position.y = 10;
 				mesh.receiveShadow = true;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//

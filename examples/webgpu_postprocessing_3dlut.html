@@ -124,6 +124,7 @@
 					( gltf ) => {
 
         				gltf.scene.getObjectByName( 'baked' ).material.map.anisotropy = 8;
+						gltf.scene.zLayer = 0;
 						scene.add( gltf.scene );
 
 					}
@@ -199,6 +200,7 @@
 
 				const smoke = new THREE.Mesh( smokeGeometry, smokeMaterial );
 				smoke.position.y = 1.83;
+				smoke.zLayer = 0;
 				scene.add( smoke );
 
 				// renderer

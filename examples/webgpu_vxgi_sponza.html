@@ -84,6 +84,7 @@
 				sky.rayleigh.value = 2;
 				sky.mieCoefficient.value = 0.025;
 				sky.mieDirectionalG.value = 0.8;
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				renderer = new THREE.WebGPURenderer();
@@ -133,6 +134,7 @@
 
 				}
 
+				model.zLayer = 0;
 				scene.add( model );
 
 				_box.setFromObject( model );

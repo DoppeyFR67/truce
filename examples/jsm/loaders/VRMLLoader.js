@@ -588,7 +588,12 @@ class VRMLLoader extends Loader {
 				const node = nodes[ i ];
 				const object = getNode( node );
 
-				if ( object instanceof Object3D ) scene.add( object );
+				if ( object instanceof Object3D ) {
+
+					object.zLayer = 0;
+					scene.add( object );
+
+				}
 
 				if ( node.name === 'WorldInfo' ) scene.userData.worldInfo = object;
 

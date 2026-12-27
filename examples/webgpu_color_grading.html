@@ -64,6 +64,7 @@
 
 				const sphere = new THREE.Mesh( geometry, new THREE.MeshStandardMaterial( { color, roughness: index / 6 + 0.15 } ) );
 				sphere.position.set( ( index - 2 ) * 1.45, 0.65, 0 );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 			}
@@ -89,6 +90,7 @@
 			chartTexture.colorSpace = THREE.SRGBColorSpace;
 			const chartMesh = new THREE.Mesh( new THREE.PlaneGeometry( 6.8, 2.55 ), new THREE.MeshBasicMaterial( { map: chartTexture } ) );
 			chartMesh.position.set( 0, 2.6, - 1.7 );
+			chartMesh.zLayer = 0;
 			scene.add( chartMesh );
 
 			const scenePass = pass( scene, camera );

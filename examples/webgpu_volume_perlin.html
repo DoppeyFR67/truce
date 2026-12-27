@@ -179,6 +179,7 @@
 				material.transparent = true;
 
 				mesh = new THREE.Mesh( new THREE.BoxGeometry( 1, 1, 1 ), material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//

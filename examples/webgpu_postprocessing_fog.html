@@ -147,6 +147,7 @@
 				ground.position.set( 0, - 1, 0 );
 				ground.rotation.x = - Math.PI / 2;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// Load Stanford Lucy model
@@ -161,6 +162,7 @@
 					lucyMesh.position.y = 0.8;
 					lucyMesh.castShadow = true;
 					lucyMesh.receiveShadow = true;
+					lucyMesh.zLayer = 0;
 					scene.add( lucyMesh );
 
 				} );

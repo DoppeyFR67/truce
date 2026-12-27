@@ -90,6 +90,7 @@
 				material.colorNode = vec4( colorFinal, alpha );
 
 				const mesh = new THREE.InstancedMesh( new THREE.PlaneGeometry( 1, 1 ), material, 20000 );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// renderer

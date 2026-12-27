@@ -110,7 +110,9 @@
 				sphere.position.z = - 1;
 				sphere.occlusionTest = true;
 
+				plane.zLayer = 0;
 				scene.add( plane );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				// renderer

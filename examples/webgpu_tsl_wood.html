@@ -184,6 +184,7 @@
 				base = new THREE.Group();
 				base.rotation.set( 0, 0, - Math.PI / 2 );
 				base.position.set( 0, 0, 0.548 );
+				base.zLayer = 0;
 				scene.add( base );
 
 				const text_mat = new THREE.MeshStandardNodeMaterial();
@@ -198,6 +199,7 @@
 
 				// Create and add the grid plane
 				const plane = createGridPlane();
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				await new HDRLoader()

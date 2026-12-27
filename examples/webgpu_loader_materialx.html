@@ -195,6 +195,7 @@
 				const plane = new THREE.Mesh( new THREE.CircleGeometry( 40 ), material );
 				plane.rotation.x = - Math.PI / 2;
 				plane.renderOrder = - 1;
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				//
@@ -346,6 +347,7 @@
 
 				}
 
+				model.zLayer = 0;
 				await renderer.compileAsync( model, camera, scene );
 				scene.add( model );
 

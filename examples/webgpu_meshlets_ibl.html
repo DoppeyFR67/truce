@@ -183,6 +183,7 @@
 
 				helmets = new THREE.InstancedMesh( geometry, shadedMaterial, instanceCount );
 				helmets.frustumCulled = false; // culled per instance by the pipeline
+				helmets.zLayer = 0;
 				scene.add( helmets );
 
 				updateGrid();

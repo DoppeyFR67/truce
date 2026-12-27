@@ -96,6 +96,7 @@
 
 				floor = new THREE.Mesh( floorGeometry, floorMaterial );
 				floor.rotation.x = - Math.PI / 2;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// walls
@@ -111,6 +112,7 @@
 
 					const wall = new THREE.Mesh( wallGeometry, wallMaterial );
 					wall.position.set( i - 5, 2.5, - 4 );
+					wall.zLayer = 0;
 					scene.add( wall );
 
 				}
@@ -132,6 +134,7 @@
 
 					const sphere = new THREE.Mesh( sphereGeometry, sphereMaterial );
 					sphere.position.set( ( i - 1 ) * 2.5, 1.1, 0 );
+					sphere.zLayer = 0;
 					scene.add( sphere );
 
 					spheres.push( sphere );
@@ -149,6 +152,7 @@
 				} );
 
 				torusKnot = new THREE.Mesh( torusKnotGeometry, torusKnotMaterial );
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				//

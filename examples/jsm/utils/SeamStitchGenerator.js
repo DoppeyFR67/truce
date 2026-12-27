@@ -392,6 +392,7 @@ class SeamStitchGenerator {
 
 		const points = new Points( geometry, material );
 		points.frustumCulled = false;
+		points.zLayer = 0;
 		solver.scene.add( points );
 
 	}

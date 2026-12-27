@@ -127,6 +127,7 @@
 				const loader = new GLTFLoader().setPath( 'models/gltf/DamagedHelmet/glTF/' );
 				const gltf = await loader.loadAsync( 'DamagedHelmet.gltf' );
 
+				gltf.scene.zLayer = 0;
 				scene.add( gltf.scene );
 
 				const sphereGeometry = new THREE.SphereGeometry( .5, 64, 32 );
@@ -137,7 +138,9 @@
 				const sphereLeftView = new THREE.Mesh( sphereGeometry, new THREE.MeshStandardMaterial( { roughness: 1, metalness: 1 } ) );
 				sphereLeftView.position.x -= 2;
 
+				sphereLeftView.zLayer = 0;
 				scene.add( sphereLeftView );
+				sphereRightView.zLayer = 0;
 				scene.add( sphereRightView );
 
 				// renderer and controls

@@ -193,6 +193,7 @@
 				const terrain = new THREE.Mesh( geometry, material );
 				terrain.receiveShadow = true;
 				terrain.castShadow = true;
+				terrain.zLayer = 0;
 				scene.add( terrain );
 
 				// water
@@ -208,6 +209,7 @@
 				);
 				water.rotation.x = - Math.PI * 0.5;
 				water.position.y = - 0.1;
+				water.zLayer = 0;
 				scene.add( water );
 
 				// drag
@@ -223,6 +225,7 @@
 				drag.object = new THREE.Mesh( new THREE.PlaneGeometry( 10, 10, 1, 1 ), new THREE.MeshBasicMaterial() );
 				drag.object.rotation.x = - Math.PI * 0.5;
 				drag.object.visible = false;
+				drag.object.zLayer = 0;
 				scene.add( drag.object );
 
 				drag.getIntersect = () => {

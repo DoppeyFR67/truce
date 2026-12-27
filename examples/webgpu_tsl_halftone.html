@@ -209,6 +209,7 @@
 					defaultMaterial
 				);
 				torusKnot.position.x = 3;
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				const sphere = new THREE.Mesh(
@@ -216,6 +217,7 @@
 					defaultMaterial
 				);
 				sphere.position.x = - 3;
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				const gltfLoader = new GLTFLoader();
@@ -233,6 +235,7 @@
 
 						} );
 
+						model.zLayer = 0;
 						scene.add( model );
 
 					}

@@ -697,6 +697,7 @@
 				volumetricMesh = new THREE.Mesh( new THREE.BoxGeometry( VOLUME_WORLD_SIZE_X, VOLUME_WORLD_SIZE_Y, VOLUME_WORLD_SIZE_Z ), volumetricMaterial );
 				volumetricMesh.position.y = VOLUME_WORLD_SIZE_Y / 2 + 0.4;
 				volumetricMesh.receiveShadow = true;
+				volumetricMesh.zLayer = 0;
 				scene.add( volumetricMesh );
 
 				const shadowMaterial = new THREE.VolumeNodeMaterial();
@@ -717,6 +718,7 @@
 				const volumetricShadowMesh = new THREE.Mesh( new THREE.BoxGeometry( VOLUME_WORLD_SIZE_X, VOLUME_WORLD_SIZE_Y, VOLUME_WORLD_SIZE_Z ), shadowMaterial );
 				volumetricShadowMesh.position.y = VOLUME_WORLD_SIZE_Y / 2 + 0.4;
 				volumetricShadowMesh.castShadow = true;
+				volumetricShadowMesh.zLayer = 0;
 				scene.add( volumetricShadowMesh );
 
 				// Floor
@@ -725,6 +727,7 @@
 				floorPlane.rotation.x = - Math.PI / 2;
 				floorPlane.position.y = - VOLUME_WORLD_SIZE_Y / 2 + 0.4 + VOLUME_WORLD_SIZE_Y / 2 + 0.4;
 				floorPlane.receiveShadow = true;
+				floorPlane.zLayer = 0;
 				scene.add( floorPlane );
 
 				// Teapot - opaque object inside the smoke, to visualize volumetric transparency / occlusion
@@ -737,6 +740,7 @@
 				teapot.receiveShadow = true;
 				teapot.position.set( 0, floorPlane.position.y - teapotMinY, 0 );
 				teapot.visible = true;
+				teapot.zLayer = 0;
 				scene.add( teapot );
 
 				prevTeapotPos.copy( teapot.position );

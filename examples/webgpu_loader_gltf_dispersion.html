@@ -77,6 +77,7 @@
 				const loader = new GLTFLoader();
 				const gltf = await loader.loadAsync( 'models/gltf/DispersionTest.glb' );
 
+				gltf.scene.zLayer = 0;
 				scene.add( gltf.scene );
 
 				const controls = new OrbitControls( camera, renderer.domElement );

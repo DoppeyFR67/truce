@@ -125,10 +125,12 @@
 
 				spotLight.lightHelper = new THREE.SpotLightHelper( spotLight );
 				spotLight.lightHelper.visible = false;
+				spotLight.lightHelper.zLayer = 0;
 				scene.add( spotLight.lightHelper );
 
 				spotLight.shadowCameraHelper = new THREE.CameraHelper( spotLight.shadow.camera ); // colored lines
 				spotLight.shadowCameraHelper.visible = false;
+				spotLight.shadowCameraHelper.zLayer = 0;
 				scene.add( spotLight.shadowCameraHelper );
 
 				//
@@ -140,6 +142,7 @@
 				mesh.position.set( 0, - 1, 0 );
 				mesh.rotation.x = - Math.PI / 2;
 				mesh.receiveShadow = true;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				// Model
@@ -156,6 +159,7 @@
 					mesh.position.y = 0.8;
 					mesh.castShadow = true;
 					mesh.receiveShadow = true;
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );

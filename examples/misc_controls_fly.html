@@ -112,6 +112,7 @@
 				meshPlanet = new THREE.Mesh( geometry, materialNormalMap );
 				meshPlanet.rotation.y = 0;
 				meshPlanet.rotation.z = tilt;
+				meshPlanet.zLayer = 0;
 				scene.add( meshPlanet );
 
 				// clouds
@@ -127,6 +128,7 @@
 				meshClouds = new THREE.Mesh( geometry, materialClouds );
 				meshClouds.scale.set( cloudsScale, cloudsScale, cloudsScale );
 				meshClouds.rotation.z = tilt;
+				meshClouds.zLayer = 0;
 				scene.add( meshClouds );
 
 				// moon
@@ -141,6 +143,7 @@
 				meshMoon = new THREE.Mesh( geometry, materialMoon );
 				meshMoon.position.set( radius * 5, 0, 0 );
 				meshMoon.scale.set( moonScale, moonScale, moonScale );
+				meshMoon.zLayer = 0;
 				scene.add( meshMoon );
 
 				// stars
@@ -195,6 +198,7 @@
 					stars.matrixAutoUpdate = false;
 					stars.updateMatrix();
 
+					stars.zLayer = 0;
 					scene.add( stars );
 
 				}

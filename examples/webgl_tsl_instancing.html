@@ -176,6 +176,7 @@
 
 			}
 
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 			//
@@ -209,7 +210,9 @@
 
 			const mergedGeometry = BufferGeometryUtils.mergeGeometries( geometries );
 
-			scene.add( new THREE.Mesh( mergedGeometry, material ) );
+			const mesh2 = new THREE.Mesh( mergedGeometry, material );
+			mesh2.zLayer = 0;
+			scene.add( mesh2 );
 
 			//
 
@@ -233,6 +236,7 @@
 				const mesh = new THREE.Mesh( geometry, material );
 				mesh.applyMatrix4( matrix );
 
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 			}

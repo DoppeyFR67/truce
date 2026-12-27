@@ -64,6 +64,7 @@
 				scene.background = new THREE.Color( 0x000000 );
 
 				object = new THREE.Object3D();
+				object.zLayer = 0;
 				scene.add( object );
 
 				const geometry = new THREE.SphereGeometry( 1, 4, 4 );

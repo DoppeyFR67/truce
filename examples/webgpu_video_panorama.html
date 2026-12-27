@@ -83,6 +83,7 @@
 				const material = new THREE.MeshBasicMaterial( { map: texture } );
 
 				const mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true } );

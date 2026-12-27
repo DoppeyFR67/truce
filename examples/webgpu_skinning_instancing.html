@@ -78,6 +78,7 @@
 				geometry.rotateX( - Math.PI / 2 );
 
 				const plane = new THREE.Mesh( geometry, new THREE.MeshBasicMaterial( { color: 0x000000, visible: true } ) );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				const loader = new GLTFLoader();
@@ -130,6 +131,7 @@
 
 					} );
 
+					object.zLayer = 0;
 					scene.add( object );
 
 				} );

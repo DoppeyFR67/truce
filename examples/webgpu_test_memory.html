@@ -121,6 +121,7 @@
 				plane.rotation.x = - Math.PI / 2;
 				plane.position.y = - 100;
 				plane.receiveShadow = true;
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				// Inspector UI
@@ -277,6 +278,7 @@
 					mesh = new THREE.Mesh( geometry, material );
 					mesh.castShadow = true;
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 					if ( outlineNode ) {

@@ -148,6 +148,7 @@
 
 			const brushMesh = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), brushMat );
 			brushMesh.scale.set( 300, 300, 1 ); // ~300px default brush size
+			brushMesh.zLayer = 0;
 			brushScene.add( brushMesh );
 
 			function onPointerMove( e ) {

@@ -141,6 +141,7 @@
 
 				dirGroup = new THREE.Group();
 				dirGroup.add( dirLight );
+				dirGroup.zLayer = 0;
 				scene.add( dirGroup );
 
 				// Geometry
@@ -157,6 +158,7 @@
 				torusKnot.position.y = 3;
 				torusKnot.castShadow = true;
 				torusKnot.receiveShadow = true;
+				torusKnot.zLayer = 0;
 				scene.add( torusKnot );
 
 				const cylinderGeometry = new THREE.CylinderGeometry( 0.75, 0.75, 7, 32 );
@@ -173,9 +175,13 @@
 				const pillar4 = pillar1.clone();
 				pillar4.position.set( - 8, 3.5, - 8 );
 
+				pillar1.zLayer = 0;
 				scene.add( pillar1 );
+				pillar2.zLayer = 0;
 				scene.add( pillar2 );
+				pillar3.zLayer = 0;
 				scene.add( pillar3 );
+				pillar4.zLayer = 0;
 				scene.add( pillar4 );
 
 				const planeGeometry = new THREE.PlaneGeometry( 200, 200 );
@@ -190,6 +196,7 @@
 				ground.scale.multiplyScalar( 3 );
 				ground.castShadow = true;
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 			}

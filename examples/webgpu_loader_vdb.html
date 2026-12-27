@@ -194,6 +194,7 @@
 				mesh.matrixAutoUpdate = false;
 				mesh.matrix.copy( density.transform ).multiply( new THREE.Matrix4().makeTranslation( center ).scale( size ) );
 				mesh.updateMatrixWorld( true );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				const box = new THREE.Box3().setFromObject( mesh );

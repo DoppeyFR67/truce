@@ -99,6 +99,7 @@
 				const mesh = new THREE.Mesh( geometry, material );
 				mesh.name = name + ' HDR';
 				mesh.position.x = x;
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				addLabel( name, x, 0.85 );

@@ -94,6 +94,7 @@
 				const floorMaterial = new THREE.MeshStandardMaterial( { color: 0x444444, roughness: 0.8 } );
 				const floor = new THREE.Mesh( floorGeometry, floorMaterial );
 				floor.rotation.x = - Math.PI / 2;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// Shared geometries
@@ -148,6 +149,7 @@
 						0
 					);
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				}
@@ -157,6 +159,7 @@
 				const centerMaterial = new THREE.MeshStandardMaterial( { color: 0xffffff, roughness: 0.1, metalness: 0.9 } );
 				const centerSphere = new THREE.Mesh( new THREE.SphereGeometry( 2, 128, 128 ), centerMaterial );
 				centerSphere.position.y = 2;
+				centerSphere.zLayer = 0;
 				scene.add( centerSphere );
 
 				// Ambient light
@@ -260,6 +263,7 @@
 				);
 				light.add( sphere );
 
+				light.zLayer = 0;
 				scene.add( light );
 				pointLights.push( light );
 

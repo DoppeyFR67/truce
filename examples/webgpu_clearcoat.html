@@ -58,6 +58,7 @@
 				scene = new THREE.Scene();
 
 				group = new THREE.Group();
+				group.zLayer = 0;
 				scene.add( group );
 
 				new HDRCubeTextureLoader()
@@ -175,6 +176,7 @@
 					new THREE.SphereGeometry( .05, 8, 8 ),
 					new THREE.MeshBasicMaterial( { color: 0xffffff } )
 				);
+				particleLight.zLayer = 0;
 				scene.add( particleLight );
 
 				particleLight.add( new THREE.PointLight( 0xffffff, 30 ) );

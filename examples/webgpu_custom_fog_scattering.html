@@ -154,6 +154,7 @@
 					const mesh = new THREE.InstancedMesh( geometry, treeMaterial, list.length );
 					for ( let k = 0; k < list.length; k ++ ) mesh.setMatrixAt( k, list[ k ] );
 					mesh.instanceMatrix.needsUpdate = true;
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 				} );
@@ -166,6 +167,7 @@
 					hero.position.set( x, 0, z );
 					hero.rotation.y = ry;
 					hero.scale.setScalar( s );
+					hero.zLayer = 0;
 					scene.add( hero );
 
 				} );
@@ -174,6 +176,7 @@
 
 				const groundMaterial = new THREE.MeshBasicMaterial( { color: 0x000000 } );
 				const ground = new THREE.Mesh( new THREE.PlaneGeometry( 600, 600 ).rotateX( - Math.PI / 2 ), groundMaterial );
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// renderer

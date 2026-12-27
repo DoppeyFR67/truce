@@ -173,6 +173,7 @@
 
 				const floor = new THREE.Mesh( new THREE.PlaneGeometry( 2, 2 ), floorMaterial );
 				floor.rotation.x = - Math.PI * 0.5;
+				floor.zLayer = 0;
 				scene.add( floor );
 
 				// tornado cylinder geometry
@@ -229,6 +230,7 @@
 
 				const emissive = new THREE.Mesh( cylinderGeometry, emissiveMaterial );
 				emissive.scale.set( 1, 1, 1 );
+				emissive.zLayer = 0;
 				scene.add( emissive );
 
 				// tornado dark cylinder
@@ -277,6 +279,7 @@
 
 				const dark = new THREE.Mesh( cylinderGeometry, darkMaterial );
 				dark.scale.set( 1, 1, 1 );
+				dark.zLayer = 0;
 				scene.add( dark );
 
 				// renderer

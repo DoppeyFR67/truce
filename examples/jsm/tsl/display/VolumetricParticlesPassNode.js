@@ -284,6 +284,7 @@ class VolumetricParticlesPassNode extends PassNode {
 		this._setupRenderTarget( renderer );
 
 		renderer.setRenderTarget( this.renderTarget );
+		this._quads.zLayer = 0;
 		promises.push( renderer.compileAsync( this._quads, camera, scene, options ) );
 
 		renderer.setRenderTarget( currentRenderTarget );
@@ -343,6 +344,7 @@ class VolumetricParticlesPassNode extends PassNode {
 
 		scene.background = null;
 		scene.backgroundNode = null;
+		this._quads.zLayer = 0;
 		scene.add( this._quads );
 
 		renderer.setRenderObjectFunction( this._renderVolume );
@@ -2291,6 +2293,7 @@ function addMesh( parent, geometry, material ) {
 	mesh.frustumCulled = false;
 	mesh.layers.enableAll(); // the camera can be limited to a layer
 
+	mesh.zLayer = 0;
 	parent.add( mesh );
 
 	return mesh;

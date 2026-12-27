@@ -69,6 +69,7 @@ class ShadowMapViewer {
 		const plane = new PlaneGeometry( frame.width, frame.height );
 		const mesh = new Mesh( plane, material );
 
+		mesh.zLayer = 0;
 		scene.add( mesh );
 
 		//Label for light's name
@@ -96,6 +97,7 @@ class ShadowMapViewer {
 			const labelPlane = new PlaneGeometry( labelCanvas.width, labelCanvas.height );
 			labelMesh = new Mesh( labelPlane, labelMaterial );
 
+			labelMesh.zLayer = 0;
 			scene.add( labelMesh );
 
 		}

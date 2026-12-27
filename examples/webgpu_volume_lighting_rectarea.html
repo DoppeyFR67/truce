@@ -156,6 +156,7 @@
 				volumetricMesh.position.y = 20;
 				volumetricMesh.layers.disableAll();
 				volumetricMesh.layers.enable( LAYER_VOLUMETRIC_LIGHTING );
+				volumetricMesh.zLayer = 0;
 				scene.add( volumetricMesh );
 
 				// Objects
@@ -189,7 +190,9 @@
 					const frontSide = new THREE.Mesh( geometry, frontMaterial );
 					frontSide.position.set( 0, 0, .01 );
 
+					backSide.zLayer = 0;
 					rectLight.add( backSide );
+					frontSide.zLayer = 0;
 					rectLight.add( frontSide );
 
 				};
@@ -204,12 +207,14 @@
 				const matStdFloor = new THREE.MeshStandardNodeMaterial( { color: 0x444444 } );
 				matStdFloor.roughnessNode = checker( uv().mul( 400 ) );
 				const mshStdFloor = new THREE.Mesh( geoFloor, matStdFloor );
+				mshStdFloor.zLayer = 0;
 				scene.add( mshStdFloor );
 
 				const geoKnot = new THREE.TorusKnotGeometry( 1.5, 0.5, 200, 16 );
 				const matKnot = new THREE.MeshStandardMaterial( { color: 0xffffff, roughness: 0, metalness: 0 } );
 				const meshKnot = new THREE.Mesh( geoKnot, matKnot );
 				meshKnot.position.set( 0, 5.5, 0 );
+				meshKnot.zLayer = 0;
 				scene.add( meshKnot );
 
 				const controls = new OrbitControls( camera, renderer.domElement );

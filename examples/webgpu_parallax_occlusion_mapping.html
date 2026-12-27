@@ -164,6 +164,7 @@
 
 			const plane = new THREE.PlaneGeometry( size, size );
 			const wall = new THREE.Mesh( plane );
+			wall.zLayer = 0;
 			scene.add( wall );
 
 			// Rings wobble through the relief to show how each technique intersects other objects.
@@ -177,6 +178,7 @@
 
 			}
 
+			rings.zLayer = 0;
 			scene.add( rings );
 
 			function updateHeight() {

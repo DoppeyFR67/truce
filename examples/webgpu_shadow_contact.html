@@ -95,6 +95,7 @@
 					mesh.position.y = 0.1;
 					mesh.position.x = Math.cos( angle ) / 2.0;
 					mesh.position.z = Math.sin( angle ) / 2.0;
+					mesh.zLayer = 0;
 					scene.add( mesh );
 					meshes.push( mesh );
 
@@ -102,6 +103,7 @@
 
 				shadowGroup = new THREE.Group();
 				shadowGroup.position.y = uPlaneY.value;
+				shadowGroup.zLayer = 0;
 				scene.add( shadowGroup );
 
 				renderTarget = new THREE.RenderTarget( 512, 512, { depthBuffer: true } );
@@ -206,8 +208,12 @@
 
 				gui.add( params, 'showWireframe' ).onChange( () => {
 
-					if ( params.showWireframe ) scene.add( cameraHelper );
-					else scene.remove( cameraHelper );
+					if ( params.showWireframe ) {
+
+						cameraHelper.zLayer = 0;
+						scene.add( cameraHelper );
+
+					} else scene.remove( cameraHelper );
 
 				} );
 

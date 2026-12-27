@@ -124,6 +124,7 @@
 				const color = geometry.type === 'BoxGeometry' ? 0x0000ff : 0xff0000;
 				const material = new THREE.MeshPhongNodeMaterial( { color: color, flatShading: true } );
 				const mesh = generateInstancedMesh( geometry, material, 500 );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				this.scene = scene;

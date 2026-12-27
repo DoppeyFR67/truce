@@ -222,6 +222,7 @@ class ViewHelper extends Object3D {
 		renderer.getViewport( _viewport );
 		renderer.setViewport( x, y, _dim, _dim );
 
+		this.zLayer = 0;
 		renderer.render( this, this._orthoCamera );
 
 		renderer.setViewport( _viewport.x, _viewport.y, _viewport.z, _viewport.w );

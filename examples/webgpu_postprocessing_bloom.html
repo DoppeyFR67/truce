@@ -81,6 +81,7 @@
 				const gltf = await loader.loadAsync( 'models/gltf/PrimaryIonDrive.glb' );
 
 				const model = gltf.scene;
+				model.zLayer = 0;
 				scene.add( model );
 
 				mixer = new THREE.AnimationMixer( model );

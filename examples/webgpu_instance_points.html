@@ -149,6 +149,7 @@
 
 				const instancedPoints = new THREE.Sprite( material );
 				instancedPoints.count = divisions;
+				instancedPoints.zLayer = 0;
 				scene.add( instancedPoints );
 
 				// Renderer / Controls

@@ -89,6 +89,7 @@
 				//
 
 				const plane = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), material );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				const renderer = new THREE.WebGPURenderer( { antialias: false, forceWebGL: forceWebGL } );
@@ -145,6 +146,7 @@
 					new THREE.MeshStandardNodeMaterial( { color: 0xff0000 } )
 				);
 				box.rotation.set( Math.PI / 4, Math.PI / 4, 0 );
+				box.zLayer = 0;
 				rtScene.add( box );
 
 				renderer.setRenderTarget( rt );

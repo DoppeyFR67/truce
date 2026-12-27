@@ -101,6 +101,7 @@
 				wireframe = new Wireframe( geometry, matLine );
 				wireframe.computeLineDistances();
 				wireframe.scale.set( 1, 1, 1 );
+				wireframe.zLayer = 0;
 				scene.add( wireframe );
 
 				// Line ( THREE.WireframeGeometry, THREE.LineBasicMaterial ) - rendered with gl.LINE
@@ -113,6 +114,7 @@
 				wireframe1 = new THREE.LineSegments( geo, matLineBasic );
 				wireframe1.computeLineDistances();
 				wireframe1.visible = false;
+				wireframe1.zLayer = 0;
 				scene.add( wireframe1 );
 
 				//

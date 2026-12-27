@@ -98,6 +98,7 @@
 
 				ground.receiveShadow = true;
 
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				const loader = new GLTFLoader();
@@ -131,6 +132,7 @@
 			
 					}
 
+					mesh.zLayer = 0;
 					scene.add( mesh );
 
 					mixer = new THREE.AnimationMixer( glb.scene );

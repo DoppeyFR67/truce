@@ -180,6 +180,7 @@
 
 					// wait until the model can be added to the scene without blocking due to shader compilation
 
+					currentModel.zLayer = 0;
 					await renderer.compileAsync( currentModel, camera, scene );
 
 					if ( loadId !== currentLoadId ) return;

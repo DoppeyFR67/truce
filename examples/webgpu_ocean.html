@@ -115,12 +115,14 @@
 
 				water.rotation.x = - Math.PI / 2;
 
+				water.zLayer = 0;
 				scene.add( water );
 
 				// Skybox
 
 				sky = new SkyMesh();
 				sky.scale.setScalar( 10000 );
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				sky.rayleigh.value = 2;
@@ -169,6 +171,7 @@
 				const material = new THREE.MeshStandardMaterial( { roughness: 0 } );
 
 				mesh = new THREE.Mesh( geometry, material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//

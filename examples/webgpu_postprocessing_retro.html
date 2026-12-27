@@ -207,6 +207,7 @@
 
 						}
 
+						currentModel.zLayer = 0;
 						scene.add( currentModel );
 
 					} );
@@ -298,6 +299,7 @@
 
 				const smoke = new THREE.Mesh( smokeGeometry, smokeMaterial );
 				smoke.position.y = 1.83;
+				smoke.zLayer = 0;
 				scene.add( smoke );
 
 				// renderer

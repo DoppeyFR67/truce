@@ -57,6 +57,7 @@
 				// Add Sky
 				sky = new SkyMesh();
 				sky.scale.setScalar( 450000 );
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				sun = new THREE.Vector3();
@@ -197,6 +198,7 @@
 					new THREE.SphereGeometry( 400, 64, 32 ),
 					new THREE.MeshBasicNodeMaterial( { envMap: cubeRenderTarget.texture } )
 				);
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				renderer = new THREE.WebGPURenderer();

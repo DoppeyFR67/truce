@@ -148,6 +148,7 @@
 				material = new THREE.MeshBasicMaterial( { color: 0xffffff, map: pongTexture } );
 
 				const plane = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), material );
+				plane.zLayer = 0;
 				scene.add( plane );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true } );

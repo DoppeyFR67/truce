@@ -97,6 +97,7 @@
 				sky.mieDirectionalG.value = 0.8;
 				sky.cloudSpeed.value = 0; // keep the clouds static, like the WebGL version
 				sky.showSunDisc.value = false; // the sun is represented by the light
+				sky.zLayer = 0;
 				scene.add( sky );
 
 				renderer = new THREE.WebGPURenderer( { antialias: true } );
@@ -152,6 +153,7 @@
 
 				}
 
+				model.zLayer = 0;
 				scene.add( model );
 
 				sunLight = new SunLight( 0xfff2dc, 100.0 );
@@ -227,6 +229,7 @@
 						probesHelper.dispose();
 						probesHelper = new LightProbeGridHelper( probes, value );
 						probesHelper.visible = params.showProbes;
+						probesHelper.zLayer = 0;
 						scene.add( probesHelper );
 
 					}
@@ -288,6 +291,7 @@
 
 				probesHelper = new LightProbeGridHelper( probes, params.probeSize );
 				probesHelper.visible = params.showProbes;
+				probesHelper.zLayer = 0;
 				scene.add( probesHelper );
 
 				resetProbeBake();

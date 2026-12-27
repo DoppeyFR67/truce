@@ -392,6 +392,7 @@
 				vertexWireframeObject = new THREE.Mesh( new THREE.PlaneGeometry( 0.01, 0.01 ), vertexWireframeMaterial );
 				vertexWireframeObject.frustumCulled = false;
 				vertexWireframeObject.count = verletVertices.length;
+				vertexWireframeObject.zLayer = 0;
 				scene.add( vertexWireframeObject );
 
 
@@ -415,6 +416,7 @@
 				springWireframeObject = new THREE.Line( springWireframeGeometry, springWireframeMaterial );
 				springWireframeObject.frustumCulled = false;
 				springWireframeObject.count = verletSprings.length;
+				springWireframeObject.zLayer = 0;
 				scene.add( springWireframeObject );
 
 			}
@@ -424,6 +426,7 @@
 				const geometry = new THREE.IcosahedronGeometry( sphereRadius * 0.95, 4 );
 				const material = new THREE.MeshStandardNodeMaterial();
 				sphere = new THREE.Mesh( geometry, material );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 			}
@@ -511,6 +514,7 @@
 
 				clothMesh = new THREE.Mesh( geometry, clothMaterial );
 				clothMesh.frustumCulled = false;
+				clothMesh.zLayer = 0;
 				scene.add( clothMesh );
 
 			}

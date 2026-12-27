@@ -39,7 +39,9 @@ class ColorEnvironment extends Scene {
 		const geometry = new SphereGeometry( 1, 16, 16 );
 		const material = new MeshBasicMaterial( { color: color, side: BackSide } );
 
-		this.add( new Mesh( geometry, material ) );
+		const mesh = new Mesh( geometry, material );
+		mesh.zLayer = 0;
+		this.add( mesh );
 
 	}
 

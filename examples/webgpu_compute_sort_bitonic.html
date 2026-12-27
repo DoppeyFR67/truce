@@ -333,7 +333,9 @@
 					}
 				);
 
-				scene.add( createDisplayMesh2( currentElementsStorage, bitonicSortModule.infoStorage ) );
+				const displayMesh2 = createDisplayMesh2( currentElementsStorage, bitonicSortModule.infoStorage );
+				displayMesh2.zLayer = 0;
+				scene.add( displayMesh2 );
 
 				// Initialize each value in the elements buffer.
 				const computeInit = computeInitFn().compute( size ).setName( 'Bitonic Sort / Initialize' );
@@ -540,7 +542,9 @@
 				const computeResetBuffers = computeResetBuffersFn().compute( size ).setName( 'Bitonic Sort / Reset Buffers' );
 				const computeResetAlgo = computeResetAlgoFn().compute( 1 ).setName( 'Bitonic Sort / Reset Step' );
 
-				scene.add( createDisplayMesh( currentElementsStorage, infoStorage, nextBlockHeightRead ) );
+				const displayMesh = createDisplayMesh( currentElementsStorage, infoStorage, nextBlockHeightRead );
+				displayMesh.zLayer = 0;
+				scene.add( displayMesh );
 
 				const renderer = new THREE.WebGPURenderer( { antialias: false } );
 				renderer.setPixelRatio( window.devicePixelRatio );

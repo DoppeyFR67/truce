@@ -88,6 +88,7 @@
 				material.fragmentNode = vec4( 0, 0, 0, 1 );
 
 				const mesh = new THREE.Mesh( new THREE.PlaneGeometry( 1, 1 ), material );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 				//

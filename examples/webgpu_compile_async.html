@@ -133,6 +133,7 @@
 				const sphereGeometry = new THREE.SphereGeometry( 0.5, 32, 32 );
 				const sphereMaterial = new THREE.MeshNormalMaterial();
 				sphere = new THREE.Mesh( sphereGeometry, sphereMaterial );
+				sphere.zLayer = 0;
 				scene.add( sphere );
 
 				// Renderer
@@ -244,6 +245,7 @@
 					// Start tracking BEFORE compile to measure longest frame during compile
 					shouldStartTracking = true;
 
+					meshGroup.zLayer = 0;
 					await renderer.compileAsync( meshGroup, camera, scene );
 
 					// Add all meshes at once (already compiled - should render instantly)
@@ -254,6 +256,7 @@
 
 					// Add all meshes at once - renderer compiles on-demand
 					// Meshes appear progressively as they compile
+					meshGroup.zLayer = 0;
 					scene.add( meshGroup );
 
 					// Start tracking on next animate() frame

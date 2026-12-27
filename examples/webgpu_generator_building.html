@@ -137,6 +137,7 @@
 					new THREE.ShadowMaterial( { color: 0x000000, opacity: 0.35 } )
 				);
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				material = createSkyscraperMaterial( baseColor );
@@ -179,6 +180,7 @@
 				}, material );
 				building = generator.build();
 				building.castShadow = building.receiveShadow = true;
+				building.zLayer = 0;
 				scene.add( building );
 
 				fitShadowCamera();
@@ -211,6 +213,7 @@
 				// re-bake the sky ( without the sun disc ) into the environment map for IBL
 
 				sky.showSunDisc.value = false;
+				sky.zLayer = 0;
 				envScene.add( sky );
 				const env = pmremGenerator.fromScene( envScene ).texture;
 				if ( scene.environment ) scene.environment.dispose();

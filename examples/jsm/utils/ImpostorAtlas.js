@@ -612,6 +612,7 @@ class ImpostorAtlas {
 			mesh.matrix.multiplyMatrices( _inverse, child.matrixWorld );
 			mesh.frustumCulled = false;
 
+			mesh.zLayer = 0;
 			scene.add( mesh );
 
 		} );

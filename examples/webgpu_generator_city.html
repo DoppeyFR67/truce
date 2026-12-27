@@ -122,6 +122,7 @@
 				const floorD = city.layout.cityD + 2 * city.layout.street;
 				const ground = new THREE.Mesh( new THREE.PlaneGeometry( floorW, floorD ).rotateX( - Math.PI / 2 ), createRoadMaterial( city.layout ) );
 				ground.receiveShadow = true;
+				ground.zLayer = 0;
 				scene.add( ground );
 
 				// everything a shadow can touch fits this box: the ground plane up to just
@@ -267,6 +268,7 @@
 				// would force every material to recompile its shader
 
 				sky.showSunDisc.value = false;
+				sky.zLayer = 0;
 				envScene.add( sky );
 				envRenderTarget = pmremGenerator.fromScene( envScene, 0, 0.1, 100, { renderTarget: envRenderTarget } );
 				scene.environment = envRenderTarget.texture;
@@ -281,6 +283,7 @@
 
 				city.parameters.seed = parameters.seed;
 				cityGroup = city.build( materials );
+				cityGroup.zLayer = 0;
 				scene.add( cityGroup );
 
 				probeBaker.voxelizeBoxes( [ ...city.towers, roadBox ] );
@@ -298,6 +301,7 @@
 				if ( probesHelper === undefined ) {
 
 					probesHelper = new LightProbeGridHelper( probes, 0.75 );
+					probesHelper.zLayer = 0;
 					scene.add( probesHelper );
 
 				}

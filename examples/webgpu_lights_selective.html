@@ -87,6 +87,7 @@
 					light.power = power;
 					light.add( mesh );
 
+					light.zLayer = 0;
 					scene.add( light );
 
 					return light;
@@ -112,18 +113,21 @@
 				leftObject.material.roughnessNode = texture( alphaTexture );
 				leftObject.material.metalness = 0;
 				leftObject.position.x = - 3;
+				leftObject.zLayer = 0;
 				scene.add( leftObject );
 
 				const centerObject = new THREE.Mesh( geometryTeapot, new THREE.MeshStandardNodeMaterial( { color: 0x555555 } ) );
 				centerObject.material.normalNode = normalMap( texture( normalMapTexture ) );
 				centerObject.material.metalness = .5;
 				centerObject.material.roughness = .5;
+				centerObject.zLayer = 0;
 				scene.add( centerObject );
 
 				const rightObject = new THREE.Mesh( geometryTeapot, new THREE.MeshStandardNodeMaterial( { color: 0x555555 } ) );
 				rightObject.material.lightsNode = blueLightsNode;
 				rightObject.material.metalnessNode = texture( alphaTexture );
 				rightObject.position.x = 3;
+				rightObject.zLayer = 0;
 				scene.add( rightObject );
 
 				leftObject.rotation.y = centerObject.rotation.y = rightObject.rotation.y = Math.PI * - 0.5;

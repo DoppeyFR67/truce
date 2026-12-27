@@ -86,6 +86,7 @@
 
 						const mesh = gltf.scene.children[ 0 ];
 
+						mesh.zLayer = 0;
 						scene.add( mesh );
 
 						mixer = new THREE.AnimationMixer( mesh );

@@ -156,6 +156,7 @@
 					new THREE.LineBasicMaterial( { color: 0x808080 } )
 				);
 				room.geometry.translate( 0, 3, 0 );
+				room.zLayer = 0;
 				scene.add( room );
 
 				scene.add( new THREE.HemisphereLight( 0x606060, 0x404040 ) );
@@ -251,6 +252,7 @@
 				function onSelectEnd( ) {
 
 					horseLayer.visible = true;
+					rollercoasterLayer.zLayer ??= 0;
 					scene.attach( rollercoasterLayer );
 					guiGroup.children[ 0 ].dispatchEvent( { type: 'mouseup', data: { x: 0, y: 0 }, target: guiGroup } );
 					this.userData.isSelecting = false;
@@ -272,6 +274,7 @@
 					this.remove( this.children[ 0 ] );
 
 				} );
+				controller1.zLayer = 0;
 				scene.add( controller1 );
 
 				controller2 = renderer.xr.getController( 1 );
@@ -289,6 +292,7 @@
 					this.remove( this.children[ 0 ] );
 
 				} );
+				controller2.zLayer = 0;
 				scene.add( controller2 );
 
 				// The XRControllerModelFactory will automatically fetch controller models
@@ -300,10 +304,12 @@
 
 				controllerGrip1 = renderer.xr.getControllerGrip( 0 );
 				controllerGrip1.add( controllerModelFactory.createControllerModel( controllerGrip1 ) );
+				controllerGrip1.zLayer = 0;
 				scene.add( controllerGrip1 );
 
 				controllerGrip2 = renderer.xr.getControllerGrip( 1 );
 				controllerGrip2.add( controllerModelFactory.createControllerModel( controllerGrip2 ) );
+				controllerGrip2.zLayer = 0;
 				scene.add( controllerGrip2 );
 
 				//
@@ -312,6 +318,7 @@
 
 				// set up rollercoaster
 				rollercoasterLayer = renderer.xr.createCylinderLayer( 1, Math.PI / 2, 2, new THREE.Vector3( 0, 1.5, - 0.5 ), new THREE.Quaternion(), 1500, 1000, renderRollercoaster );
+				rollercoasterLayer.zLayer = 0;
 				scene.add( rollercoasterLayer );
 
 				rcscene = new THREE.Scene();
@@ -322,6 +329,7 @@
 				rclight.position.set( 1, 1, 1 );
 				rcscene.add( rclight );
 
+				train.zLayer = 0;
 				rcscene.add( train );
 
 				rccamera = new THREE.PerspectiveCamera( 50, 1, 0.1, 500 );
@@ -356,6 +364,7 @@
 				} );
 
 				let rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				rcgeometry = new TreesGeometry( rcmesh );
@@ -363,11 +372,13 @@
 					side: THREE.DoubleSide, vertexColors: true
 				} );
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				rcgeometry = new SkyGeometry();
 				rcmaterial = new THREE.MeshBasicMaterial( { color: 0xffffff } );
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				//
@@ -377,12 +388,14 @@
 					vertexColors: true
 				} );
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				rcgeometry = new RollerCoasterLiftersGeometry( curve, 100 );
 				rcmaterial = new THREE.MeshPhongMaterial();
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
 				rcmesh.position.y = 0.1;
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				rcgeometry = new RollerCoasterShadowGeometry( curve, 500 );
@@ -391,6 +404,7 @@
 				} );
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
 				rcmesh.position.y = 0.1;
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				//
@@ -402,6 +416,7 @@
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
 				rcmesh.position.set( - 80, 10, - 70 );
 				rcmesh.rotation.x = Math.PI / 2;
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				funfairs.push( rcmesh );
@@ -412,12 +427,14 @@
 				} );
 				rcmesh = new THREE.Mesh( rcgeometry, rcmaterial );
 				rcmesh.position.set( 50, 2, 30 );
+				rcmesh.zLayer = 0;
 				rcscene.add( rcmesh );
 
 				funfairs.push( rcmesh );
 
 				// set up horse animation
 				horseLayer = renderer.xr.createQuadLayer( 1, 1, new THREE.Vector3( - 1.5, 1.5, - 1.5 ), new THREE.Quaternion(), 800, 800, renderQuad );
+				horseLayer.zLayer = 0;
 				scene.add( horseLayer );
 
 				horseLayer.geometry = new THREE.CircleGeometry( .5, 64 );
@@ -444,6 +461,7 @@
 
 					horseMesh = gltf.scene.children[ 0 ];
 					horseMesh.scale.set( 1.5, 1.5, 1.5 );
+					horseMesh.zLayer = 0;
 					horseScene.add( horseMesh );
 
 					horseMixer = new THREE.AnimationMixer( horseMesh );
@@ -475,6 +493,7 @@
 				gui.domElement.style.visibility = 'hidden';
 
 				guiGroup = new InteractiveGroup();
+				guiGroup.zLayer = 0;
 				guiScene.add( guiGroup );
 
 				const mesh = new HTMLMesh( gui.domElement );
@@ -483,6 +502,7 @@
 				const bbox = new THREE.Box3().setFromObject( guiScene );
 
 				guiLayer = renderer.xr.createQuadLayer( 1.2, .8, new THREE.Vector3( 1.5, 1.5, - 1.5 ), new THREE.Quaternion(), 1280, 800, renderGui );
+				guiLayer.zLayer = 0;
 				scene.add( guiLayer );
 
 				guiCamera.left = bbox.min.x;

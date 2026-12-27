@@ -3235,6 +3235,7 @@ class MeshletBatch {
 		material.allowOverride = false;
 
 		const mesh = new Mesh( this.createPulledGeometry( drawAttribute, drawOffset ), material );
+		mesh.zLayer = 0;
 		mesh.frustumCulled = false;
 
 		return mesh;
@@ -3295,6 +3296,7 @@ class MeshletBatch {
 		drawMaterial.contextNode = depthPrepass ? contextNode( pulled.context, { invariant: true } ) : pulled.context;
 
 		const mesh = new Mesh( geometry, drawMaterial );
+		mesh.zLayer = 0;
 		mesh.frustumCulled = false;
 		mesh.receiveShadow = receiveShadow;
 
@@ -3313,6 +3315,7 @@ class MeshletBatch {
 			depthMaterial.contextNode = contextNode( pulled.context, { invariant: true } );
 
 			const depthMesh = new Mesh( geometry, depthMaterial );
+			depthMesh.zLayer = 0;
 			depthMesh.frustumCulled = false;
 			depthMesh.renderOrder = - 1;
 
@@ -3940,6 +3943,7 @@ class MeshletImpostorBatch extends MeshletBatch {
 		drawMaterial.contextNode = context;
 
 		const mesh = new Mesh( this.createPulledGeometry( this.culling.argsAttribute, this.getArgsOffset( 0 ) ), drawMaterial );
+		mesh.zLayer = 0;
 		mesh.frustumCulled = false;
 		mesh.receiveShadow = receiveShadow;
 		mesh.castShadow = shadow;

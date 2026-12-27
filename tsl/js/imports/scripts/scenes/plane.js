@@ -30,6 +30,7 @@ export function refresh() {
 	scene.clear();
 
 	scene.add( reflection.target );
+	floor.zLayer = 0;
 	scene.add( floor );
 
 	scene.fogNode = null;
@@ -41,6 +42,7 @@ export function refresh() {
 
 		plane.material.dispose();
 		plane.material = new THREE.MeshBasicNodeMaterial( { side: THREE.DoubleSide } );
+		plane.zLayer = 0;
 		scene.add( plane );
 
 	}
