@@ -98,7 +98,7 @@ class TileShadowNodeHelper extends Group {
 
 			} )();
 
-			display.material.outputNode = Fn( () => {
+			display.material.outputNode = Fn( ( { renderer } ) => {
 
 				// Ensure shadowMap and depthTexture are available
 				if ( ! this.tileShadowNode.shadowMap || ! this.tileShadowNode.shadowMap.depthTexture ) {
@@ -110,7 +110,7 @@ class TileShadowNodeHelper extends Group {
 				const sampledDepth = texture( this.tileShadowNode.shadowMap.depthTexture )
 					.sample( uv().flipY() )
 					.depth( int( i ) ) // Sample correct layer
-					.compare( 0.9 ); // Example comparison value
+					.compare( renderer.reversedDepthBuffer ? 0.1 : 0.9 ); // Example comparison value
 
 				// Simple tint based on index for visual distinction
 				const r = float( 0.5 + ( i % 3 ) * 0.16 );

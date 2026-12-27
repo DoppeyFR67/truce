@@ -10,7 +10,7 @@ import {
 	DepthTexture,
 	Vector2
 } from 'three/webgpu';
-import { uv, uniform, textureLoad } from 'three/tsl';
+import { Fn, uv, uniform, textureLoad } from 'three/tsl';
 
 /**
  * This is a helper for visualising a given light's shadow map.
@@ -64,7 +64,7 @@ class ShadowMapViewer {
 		const textureDimension = uniform( new Vector2() );
 
 		const shadowMapUniform = textureLoad( new DepthTexture(), uv().flipY().mul( textureDimension ) );
-		material.fragmentNode = shadowMapUniform.x.oneMinus();
+		material.fragmentNode = Fn( ( { renderer } ) => renderer.reversedDepthBuffer ? shadowMapUniform.x : shadowMapUniform.x.oneMinus() )();
 
 		const plane = new PlaneGeometry( frame.width, frame.height );
 		const mesh = new Mesh( plane, material );
