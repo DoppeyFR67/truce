@@ -225,7 +225,7 @@ class DirectRenderPipeline extends RenderPipeline {
 				const renderer = builder.renderer;
 				const renderTarget = renderer.getRenderTarget();
 
-				if ( renderer.isOutputTarget === false && renderTarget?._hasExternalTextures !== true ) return materialOutputNode;
+				if ( renderer.isOutputTarget === false && renderTarget.isPostProcessingRenderTarget !== true && renderTarget._hasExternalTextures !== true ) return materialOutputNode;
 
 				output.assign( materialOutputNode );
 

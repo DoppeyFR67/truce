@@ -253,6 +253,16 @@ class Renderer {
 		this.reversedDepthBuffer = true;
 
 		/**
+		 * Whether a render pipeline draws a full-screen quad that already converts the output,
+		 * so it writes straight to the canvas.
+		 *
+		 * @private
+		 * @type {boolean}
+		 * @default false
+		 */
+		this._convertsOutputInline = false;
+
+		/**
 		 * Defines the output color space of the renderer.
 		 *
 		 * @type {string}
@@ -2104,8 +2114,7 @@ class Renderer {
 
 		//
 
-		// a full-screen quad has no use for depth, so it skips a framebuffer target that would only provide that
-		const frameBufferTarget = useFrameBufferTarget && ( scene.isQuadMesh !== true || this._needsOutputConversion ) ? this._getFrameBufferTarget() : null;
+		const frameBufferTarget = useFrameBufferTarget ? this._getFrameBufferTarget() : null;
 
 		// preserve render tree
 
@@ -3071,7 +3080,7 @@ class Renderer {
 	get needsFrameBufferTarget() {
 
 		// the depth buffer of a WebGL canvas is fixed point
-		const useFloatDepth = this.backend.isWebGLBackend === true && this.depth === true && this._renderTarget === null && this._outputRenderTarget === null;
+		const useFloatDepth = this.backend.isWebGLBackend === true && this.depth === true && this._renderTarget === null && this._outputRenderTarget === null && this._convertsOutputInline === false;
 
 		return this._needsOutputConversion || useFloatDepth;
 

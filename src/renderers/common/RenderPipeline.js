@@ -150,6 +150,7 @@ class RenderPipeline {
 		const outputColorSpace = renderer.outputColorSpace;
 		const dithering = renderer.dithering;
 
+		renderer._convertsOutputInline = renderer._needsOutputConversion;
 		renderer.toneMapping = NoToneMapping;
 		renderer.outputColorSpace = ColorManagement.workingColorSpace;
 		renderer.dithering = false;
@@ -165,6 +166,7 @@ class RenderPipeline {
 
 		//
 
+		renderer._convertsOutputInline = false;
 		renderer.toneMapping = toneMapping;
 		renderer.outputColorSpace = outputColorSpace;
 		renderer.dithering = dithering;

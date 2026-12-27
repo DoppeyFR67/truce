@@ -1292,7 +1292,6 @@ class XRManager extends EventDispatcher {
 				let depthType = null;
 				let glDepthFormat = null;
 
-				const attributes = gl.getContextAttributes();
 				await renderer.backend.makeXRCompatible();
 
 				if ( renderer.depth ) {
@@ -1338,7 +1337,7 @@ class XRManager extends EventDispatcher {
 						colorSpace: renderer.outputColorSpace,
 						depthTexture: depthTexture,
 						stencilBuffer: renderer.stencil,
-						samples: attributes.antialias ? 4 : 0,
+						samples: renderer.samples > 0 && renderer._needsOutputConversion === false ? 4 : 0,
 						resolveDepthBuffer: ( glProjLayer.ignoreDepthValues === false ),
 						resolveStencilBuffer: ( glProjLayer.ignoreDepthValues === false ),
 						storeMultisampledColorBuffer: false,
@@ -1383,7 +1382,7 @@ class XRManager extends EventDispatcher {
 				await renderer.backend.makeXRCompatible();
 
 				const layerInit = {
-					antialias: renderer.currentSamples > 0,
+					antialias: renderer.samples > 0 && renderer._needsOutputConversion === false,
 					alpha: true,
 					depth: renderer.depth,
 					stencil: renderer.stencil,
