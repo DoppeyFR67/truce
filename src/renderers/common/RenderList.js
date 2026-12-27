@@ -1,4 +1,5 @@
 import { DoubleSide } from '../../constants.js';
+import { getZLayer } from '../../core/Object3D.js';
 
 const _emptyArray = /*@__PURE__*/ Object.freeze( [] );
 
@@ -24,6 +25,10 @@ function painterSortStable( a, b ) {
 	} else if ( a.z !== b.z ) {
 
 		return a.z - b.z;
+
+	} else if ( a.zLayer !== b.zLayer ) {
+
+		return a.zLayer - b.zLayer;
 
 	} else {
 
@@ -55,6 +60,10 @@ function reversePainterSortStable( a, b ) {
 	} else if ( a.z !== b.z ) {
 
 		return b.z - a.z;
+
+	} else if ( a.zLayer !== b.zLayer ) {
+
+		return a.zLayer - b.zLayer;
 
 	} else {
 
@@ -268,6 +277,7 @@ class RenderList {
 				groupOrder: groupOrder,
 				renderOrder: object.renderOrder,
 				z: z,
+				zLayer: getZLayer( object ),
 				group: group,
 				clippingContext: clippingContext
 			};
@@ -283,6 +293,7 @@ class RenderList {
 			renderItem.groupOrder = groupOrder;
 			renderItem.renderOrder = object.renderOrder;
 			renderItem.z = z;
+			renderItem.zLayer = getZLayer( object );
 			renderItem.group = group;
 			renderItem.clippingContext = clippingContext;
 
@@ -467,6 +478,7 @@ function resetRenderItem( renderItem ) {
 	renderItem.groupOrder = null;
 	renderItem.renderOrder = null;
 	renderItem.z = null;
+	renderItem.zLayer = null;
 	renderItem.group = null;
 	renderItem.clippingContext = null;
 

@@ -351,6 +351,25 @@ export default QUnit.module( 'Renderers', () => {
 
 			} );
 
+			layerTest( 'Transparent surfaces blend from the lower to the higher layer', async ( assert, renderer, { scene, getColor } ) => {
+
+				const poster = createMesh( 'poster', 0x00ff00, 1 );
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+
+				for ( const { material } of [ poster, wall ] ) {
+
+					material.transparent = true;
+					material.opacity = 0.5;
+
+				}
+
+				scene.add( poster, wall );
+
+				const [ red, green ] = await getColor();
+				assert.ok( Math.abs( red - 64 ) < 3 && Math.abs( green - 128 ) < 3, `The poster covers the wall: ${ red }, ${ green }` );
+
+			} );
+
 			layerTest( 'Does not move the shadow', async ( assert, renderer, { scene, getColor } ) => {
 
 				const floor = new Mesh( plane, new MeshLambertMaterial( { color: 0x00ff00 } ) );
