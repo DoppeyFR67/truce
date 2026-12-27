@@ -1,0 +1,133 @@
+// Usage: node test/truce/measure.js <folder of an unmodified three.js build>
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import puppeteer from 'puppeteer';
+
+const here = import.meta.dirname;
+if ( ! process.argv[ 2 ] ) throw new Error( 'Pass the folder of an unmodified three.js build to compare against' );
+
+const roots = { truce: resolve( here, '../../build' ), three: resolve( process.argv[ 2 ] ) };
+
+const server = http.createServer( async ( request, response ) => {
+
+	const [ , root, file ] = request.url.match( /^\/(truce|three)\/([\w.]+)$/ ) ?? [];
+
+	try {
+
+		const body = await readFile( root ? join( roots[ root ], file ) : join( here, 'page.html' ) );
+		response.writeHead( 200, { 'content-type': root ? 'text/javascript' : 'text/html' } ).end( body );
+
+	} catch {
+
+		response.writeHead( 404 ).end();
+
+	}
+
+} );
+
+await new Promise( ( done ) => server.listen( 0, '127.0.0.1', done ) );
+
+const browser = await puppeteer.launch( { headless: true, args: [ '--enable-unsafe-webgpu', '--use-angle=metal' ] } );
+
+async function measure( input ) {
+
+	const page = await browser.newPage();
+	const messages = new Set();
+	page.on( 'pageerror', ( error ) => messages.add( error.message ) );
+	page.on( 'console', ( message ) => [ 'error', 'warn' ].includes( message.type() ) && messages.add( message.text() ) );
+	await page.goto( `http://127.0.0.1:${ server.address().port }/` );
+	await page.waitForFunction( 'window.ready', { timeout: 15000 } );
+
+	try {
+
+		return { ...await page.evaluate( ( input ) => window.measure( input ), input ), messages: [ ...messages ].join( ' | ' ).slice( 0, 100 ) };
+
+	} catch ( error ) {
+
+		return { failed: [ error.message.split( '\n' )[ 0 ], ...messages ].join( ' | ' ).slice( 0, 400 ) };
+
+	} finally {
+
+		await page.close();
+
+	}
+
+}
+
+const percent = ( value ) => ( value * 100 ).toFixed( 2 ) + ' %';
+const backends = [[ 'webgpu', false ], [ 'webgl2', true ]];
+
+async function compare( title, cases ) {
+
+	const rows = {};
+
+	for ( const [ label, input ] of cases ) for ( const [ backend, forceWebGL ] of backends ) {
+
+		const row = rows[ `${ label } (${ backend })` ] = {};
+
+		for ( const build of [ 'three', 'truce' ] ) {
+
+			const { failed, wrong, flicker, messages } = await measure( { build, ...input, options: { ...input.options, forceWebGL } } );
+			row[ build ] = failed ?? `${ percent( wrong ) } wrong, ${ percent( flicker ) } flicker${ messages && ' ! ' + messages }`;
+
+		}
+
+	}
+
+	console.log( `\n${ title }` );
+	console.table( rows );
+
+}
+
+// The smallest gap in metres, in powers of ten, at which no pixel shows the wrong surface.
+async function envelope( near ) {
+
+	const rows = {};
+
+	for ( const distance of [ 10, 1000, 100000 ] ) for ( const build of [ 'three', 'truce' ] ) {
+
+		let safe = 'none';
+
+		for ( let gap = distance / 10; gap >= distance * 1e-7; gap /= 10 ) {
+
+			const { failed, wrong } = await measure( { build, scene: 'far', params: { distance, gap, near, far: 1e6 }, frames: 3 } );
+			if ( failed ) throw new Error( failed );
+			if ( wrong > 0 ) break;
+			safe = Number( gap.toPrecision( 1 ) );
+
+		}
+
+		( rows[ `${ distance } m away` ] ??= {} )[ build ] = safe;
+
+	}
+
+	console.log( `\nSmallest safe gap in metres, near = ${ near }, far = 1e6, webgpu` );
+	console.table( rows );
+
+}
+
+try {
+
+	await compare( 'Two planes 1 m apart, 20 km away', [
+		[ 'canvas', { scene: 'far' } ],
+		[ 'canvas, antialias', { scene: 'far', options: { antialias: true } } ],
+		[ 'own DepthTexture', { scene: 'far', via: 'target' } ],
+		[ 'pass()', { scene: 'far', via: 'pass' } ]
+	] );
+
+	await compare( 'Poster exactly on a wall', [
+		[ 'two meshes', { scene: 'touching' } ],
+		[ 'two meshes, polygonOffset', { scene: 'touching', params: { offset: true } } ],
+		[ 'two meshes, polygonOffset, 1 km', { scene: 'touching', params: { offset: true, distance: 1000 } } ]
+	] );
+
+	await envelope( 0.1 );
+	await envelope( 0.001 );
+
+} finally {
+
+	await browser.close();
+	server.close();
+
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style>body{margin:0;background:#000}</style>
+<script type="module">
+const SIZE = 512;
+
+// Every scene paints the surface that must win green and the one behind it red.
+// A red pixel inside the green footprint is a lost depth contest.
+window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12 } ) => {
+
+	const THREE = await import( `/${ build }/three.webgpu.js` );
+	const renderer = new THREE.WebGPURenderer( { antialias: false, ...options } );
+	renderer.setSize( SIZE, SIZE );
+	document.body.replaceChildren( renderer.domElement );
+	await renderer.init();
+
+	const { scene, camera, move } = SCENES[ name ]( THREE, params );
+	const read = OUTPUTS[ via ]( THREE, renderer, scene, camera );
+
+	let red = 0, green = 0, flicker = 0, previous = null;
+
+	for ( let f = 0; f < frames; f ++ ) {
+
+		// pass() renders once per animation frame, so every sample needs its own.
+		await new Promise( requestAnimationFrame );
+		move( f );
+		const data = await read();
+		const winner = new Uint8Array( SIZE * SIZE );
+
+		for ( let i = 0; i < winner.length; i ++ ) {
+
+			const r = data[ i * 4 ], g = data[ i * 4 + 1 ];
+			winner[ i ] = g > 128 ? 1 : r > 128 ? 2 : 0;
+			if ( winner[ i ] === 1 ) green ++;
+			if ( winner[ i ] === 2 ) red ++;
+			if ( previous && winner[ i ] && previous[ i ] && winner[ i ] !== previous[ i ] ) flicker ++;
+
+		}
+
+		previous = winner;
+
+	}
+
+	const backend = renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2';
+	const covered = red + green;
+	if ( covered === 0 ) throw new Error( `${ name } on ${ backend } drew nothing, so there is nothing to measure` );
+	renderer.dispose();
+
+	return { backend, covered, wrong: red / covered, flicker: flicker / covered };
+
+};
+
+const OUTPUTS = {
+
+	canvas( THREE, renderer, scene, camera ) {
+
+		const probe = new OffscreenCanvas( SIZE, SIZE ).getContext( '2d', { willReadFrequently: true } );
+
+		return () => {
+
+			renderer.render( scene, camera );
+			probe.drawImage( renderer.domElement, 0, 0 );
+			return probe.getImageData( 0, 0, SIZE, SIZE ).data;
+
+		};
+
+	},
+
+	// A render target whose depth texture the user made, with the default integer type.
+	target( THREE, renderer, scene, camera ) {
+
+		const target = new THREE.RenderTarget( SIZE, SIZE, { depthTexture: new THREE.DepthTexture( SIZE, SIZE ) } );
+
+		return () => {
+
+			renderer.setRenderTarget( target );
+			renderer.render( scene, camera );
+			renderer.setRenderTarget( null );
+			return renderer.readRenderTargetPixelsAsync( target, 0, 0, SIZE, SIZE );
+
+		};
+
+	},
+
+	pass( THREE, renderer, scene, camera ) {
+
+		const pipeline = new THREE.RenderPipeline( renderer, THREE.TSL.pass( scene, camera ) );
+		return OUTPUTS.canvas( THREE, { domElement: renderer.domElement, render: () => pipeline.render() } );
+
+	}
+
+};
+
+const SCENES = {
+
+	// Two parallel tilted planes that fill the view, `gap` metres apart along the view axis.
+	far( THREE, { distance = 20000, gap = 1, near = 0.001, far = 100000 } ) {
+
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera( 50, 1, near, far );
+		const front = quad( THREE, distance * 0.6, 0x00ff00 );
+		const back = quad( THREE, distance * 0.6, 0xff0000 );
+		front.position.z = - distance;
+		back.position.z = - distance - gap;
+		front.rotation.x = back.rotation.x = - 0.6;
+		// Drawn last, the back plane takes every tie, so a lost bit of depth cannot hide behind a lucky draw order.
+		back.renderOrder = 1;
+		scene.add( front, back );
+		const step = distance / 50000;
+
+		return { scene, camera, move: ( f ) => camera.position.set( f * step, f * step * 0.6, f * step * 0.3 ) };
+
+	},
+
+	// A poster lying exactly on a wall. Different tessellation, so depth is interpolated differently.
+	touching( THREE, { distance = 3, offset = false } ) {
+
+		const { pivot, wall, ...rest } = wallScene( THREE, distance );
+		const poster = quad( THREE, distance * 0.6, 0x00ff00, 7 );
+		if ( offset ) Object.assign( poster.material, { polygonOffset: true, polygonOffsetFactor: - 1, polygonOffsetUnits: - 1 } );
+		pivot.add( poster );
+
+		return rest;
+
+	}
+
+};
+
+function wallScene( THREE, distance ) {
+
+	const scene = new THREE.Scene();
+	const camera = new THREE.PerspectiveCamera( 50, 1, 0.1, distance * 10 );
+	const pivot = new THREE.Group();
+	const wall = quad( THREE, distance * 0.6, 0xff0000, 1 );
+	pivot.add( wall );
+	pivot.rotation.set( 0.4, 0.7, 0.2 );
+	scene.add( pivot );
+	const step = distance / 270;
+
+	return { scene, camera, pivot, wall, move: ( f ) => camera.position.set( f * step, f * step * 0.6, distance + f * step * 0.3 ) };
+
+}
+
+function quad( THREE, size, color, segments = 1 ) {
+
+	return new THREE.Mesh( new THREE.PlaneGeometry( size, size, segments, segments ), new THREE.MeshBasicMaterial( { color } ) );
+
+}
+
+window.ready = true;
+</script>
