@@ -124,11 +124,13 @@ const sections = await Promise.all( [
 	compare( 'Two planes 1 m apart, 20 km away', [
 		[ 'canvas', { scene: 'far' } ],
 		[ 'canvas, antialias', { scene: 'far', options: { antialias: true } } ],
+		[ 'canvas, linear output', { scene: 'far', linear: true } ],
 		[ 'own DepthTexture', { scene: 'far', via: 'target' } ],
 		[ 'pass()', { scene: 'far', via: 'pass' } ]
 	] ),
 	compare( 'The same without EXT_clip_control', [
 		[ 'canvas', { scene: 'far', clipControl: false } ],
+		[ 'canvas, linear output', { scene: 'far', linear: true, clipControl: false } ],
 		[ 'own DepthTexture', { scene: 'far', via: 'target', clipControl: false } ],
 		[ 'pass()', { scene: 'far', via: 'pass', clipControl: false } ]
 	] ),

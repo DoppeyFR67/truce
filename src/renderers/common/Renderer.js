@@ -2104,7 +2104,8 @@ class Renderer {
 
 		//
 
-		const frameBufferTarget = useFrameBufferTarget ? this._getFrameBufferTarget() : null;
+		// a full-screen quad has no use for depth, so it skips a framebuffer target that would only provide that
+		const frameBufferTarget = useFrameBufferTarget && ( scene.isQuadMesh !== true || this._needsOutputConversion ) ? this._getFrameBufferTarget() : null;
 
 		// preserve render tree
 
@@ -3061,12 +3062,28 @@ class Renderer {
 	}
 
 	/**
-	 * Returns `true` if a framebuffer target is needed to perform tone mapping, color space conversion or dithering.
+	 * Returns `true` if a framebuffer target is needed to perform tone mapping, color space conversion or dithering,
+	 * or to get a 32 bit float depth buffer with the WebGL backend.
 	 * If this is the case, the renderer allocates an internal render target for that purpose.
 	 *
 	 * @type {boolean}
 	 */
 	get needsFrameBufferTarget() {
+
+		// the depth buffer of a WebGL canvas is fixed point
+		const useFloatDepth = this.backend.isWebGLBackend === true && this.depth === true && this._renderTarget === null && this._outputRenderTarget === null;
+
+		return this._needsOutputConversion || useFloatDepth;
+
+	}
+
+	/**
+	 * Whether the output needs tone mapping, color space conversion or dithering.
+	 *
+	 * @private
+	 * @type {boolean}
+	 */
+	get _needsOutputConversion() {
 
 		const useToneMapping = this.currentToneMapping !== NoToneMapping;
 		const useColorSpace = this.currentColorSpace !== ColorManagement.workingColorSpace;

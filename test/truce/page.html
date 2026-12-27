@@ -6,7 +6,7 @@ const SIZE = 512;
 
 // Every scene paints the surface that must win green and the one behind it red.
 // A red pixel inside the green footprint is a lost depth contest.
-window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12, clipControl = true } ) => {
+window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12, clipControl = true, linear = false } ) => {
 
 	if ( clipControl === false ) {
 
@@ -31,6 +31,7 @@ window.measure = async ( { build, scene: name, options = {}, via = 'canvas', par
 	renderer.setSize( SIZE, SIZE );
 	document.body.replaceChildren( renderer.domElement );
 	await renderer.init();
+	if ( linear ) renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 
 	const { scene, camera, move } = SCENES[ name ]( THREE, params );
 	const read = OUTPUTS[ via ]( THREE, renderer, scene, camera );
