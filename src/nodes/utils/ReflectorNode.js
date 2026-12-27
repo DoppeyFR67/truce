@@ -529,6 +529,7 @@ class ReflectorBaseNode extends Node {
 		//
 
 		virtualCamera.coordinateSystem = camera.coordinateSystem;
+		virtualCamera._reversedDepth = camera.reversedDepth; // otherwise the first render rebuilds the projection matrix and drops the changes below
 		virtualCamera.position.copy( _view );
 		virtualCamera.up.set( 0, 1, 0 );
 		virtualCamera.up.applyMatrix4( _rotationMatrix );
@@ -558,7 +559,8 @@ class ReflectorBaseNode extends Node {
 		_q.x = ( Math.sign( clipPlane.x ) + projectionMatrix.elements[ 8 ] ) / projectionMatrix.elements[ 0 ];
 		_q.y = ( Math.sign( clipPlane.y ) + projectionMatrix.elements[ 9 ] ) / projectionMatrix.elements[ 5 ];
 		_q.z = - 1.0;
-		_q.w = ( 1.0 + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ];
+		// view depth of the far corner: its clip space z is w with standard depth and 0 with reversed depth
+		_q.w = ( ( renderer.reversedDepthBuffer ? 0.0 : 1.0 ) + projectionMatrix.elements[ 10 ] ) / projectionMatrix.elements[ 14 ];
 
 		// Calculate the scaled plane vector
 		clipPlane.multiplyScalar( 1.0 / clipPlane.dot( _q ) );
@@ -566,10 +568,22 @@ class ReflectorBaseNode extends Node {
 		const clipBias = 0;
 
 		// Replacing the third row of the projection matrix
-		projectionMatrix.elements[ 2 ] = clipPlane.x;
-		projectionMatrix.elements[ 6 ] = clipPlane.y;
-		projectionMatrix.elements[ 10 ] = ( renderer.coordinateSystem === WebGPUCoordinateSystem ) ? ( clipPlane.z - clipBias ) : ( clipPlane.z + 1.0 - clipBias );
-		projectionMatrix.elements[ 14 ] = clipPlane.w;
+		if ( renderer.reversedDepthBuffer ) {
+
+			// the near plane is z = w, so the row is the w row ( 0, 0, - 1, 0 ) minus the clip plane, in both coordinate systems
+			projectionMatrix.elements[ 2 ] = - clipPlane.x;
+			projectionMatrix.elements[ 6 ] = - clipPlane.y;
+			projectionMatrix.elements[ 10 ] = - clipPlane.z - 1.0 + clipBias;
+			projectionMatrix.elements[ 14 ] = - clipPlane.w;
+
+		} else {
+
+			projectionMatrix.elements[ 2 ] = clipPlane.x;
+			projectionMatrix.elements[ 6 ] = clipPlane.y;
+			projectionMatrix.elements[ 10 ] = ( renderer.coordinateSystem === WebGPUCoordinateSystem ) ? ( clipPlane.z - clipBias ) : ( clipPlane.z + 1.0 - clipBias );
+			projectionMatrix.elements[ 14 ] = clipPlane.w;
+
+		}
 
 		//
 

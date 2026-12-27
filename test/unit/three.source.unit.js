@@ -283,6 +283,8 @@ import './src/nodes/lighting/EnvironmentNode.tests.js';
 
 //src/objects
 import './src/objects/DecalRendering.tests.js';
+//src/nodes/utils
+import './src/nodes/utils/ReflectorNode.tests.js';
 
 //src/nodes/tsl
 import './src/nodes/tsl/TSLCore.tests.js';
