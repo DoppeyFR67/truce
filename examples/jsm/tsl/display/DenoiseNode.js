@@ -1,5 +1,5 @@
 import { FloatType, HalfFloatType, Matrix4, Node, NodeMaterial, NodeUpdateType, QuadMesh, RendererUtils, RenderTarget, RGFormat, Vector2 } from 'three/webgpu';
-import { Fn, If, Loop, abs, atan, convertToTexture, dot, exp, float, floor, getNormalFromDepth, getViewPosition, isBackgroundDepth, ivec2, length, luminance, max, min, mix, nodeObject, outputStruct, passTexture, pow, screenCoordinate, sqrt, struct, texture, textureSize, uniform, vec2, vec3, vec4 } from 'three/tsl';
+import { Fn, If, Loop, abs, atan, convertToTexture, dot, exp, float, floor, getNormalFromDepth, getViewPosition, isBackgroundDepth, ivec2, length, luminance, max, min, mix, nodeObject, outputStruct, passTexture, pow, projectionDepth, reference, screenCoordinate, sqrt, struct, texture, textureSize, uniform, vec2, vec3, vec4 } from 'three/tsl';
 
 const _quadMesh = /*@__PURE__*/ new QuadMesh();
 
@@ -719,7 +719,9 @@ class DenoiseNode extends Node {
 
 		const { guideCoord, guideUV } = this._guideUV( coord );
 		const depth = this.depthNode.load( guideCoord ).r.toVar();
-		const position = getViewPosition( guideUV, depth, this._cameraProjectionMatrixInverse );
+		// orthographic depth is never logarithmic
+		const sceneDepth = this.camera.isOrthographicCamera ? depth : projectionDepth( depth, reference( 'near', 'float', this.camera ), reference( 'far', 'float', this.camera ) );
+		const position = getViewPosition( guideUV, sceneDepth, this._cameraProjectionMatrixInverse );
 		const normal = this.normalNode !== null ? this.normalNode.sample( guideUV ).xyz : getNormalFromDepth( guideUV, this.depthNode.value, this._cameraProjectionMatrixInverse );
 		const roughness = this.roughnessNode !== null ? float( this.roughnessNode.sample( guideUV ) ) : float( 1 );
 

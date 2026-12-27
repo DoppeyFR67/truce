@@ -1,4 +1,4 @@
-import { EPSILON, Fn, If, abs, convertToTexture, dFdx, dFdy, dot, exp, float, floor, fwidth, getViewPosition, ivec2, luminance, max, min, mix, nodeObject, normalize, outputStruct, passTexture, screenCoordinate, select, smoothstep, sqrt, struct, texture, textureLoad, uniform, unpackRGBToNormal, uv, vec2, vec3, vec4, velocity, context, OnBeforeRenderPipeline, OnAfterRenderPipeline, isBackgroundDepth, safeHalfFloat } from 'three/tsl';
+import { EPSILON, Fn, If, abs, convertToTexture, dFdx, dFdy, dot, exp, float, floor, fwidth, getViewPosition, ivec2, luminance, max, min, mix, nodeObject, normalize, outputStruct, passTexture, projectionDepth, reference, screenCoordinate, select, smoothstep, sqrt, struct, texture, textureLoad, uniform, unpackRGBToNormal, uv, vec2, vec3, vec4, velocity, context, OnBeforeRenderPipeline, OnAfterRenderPipeline, isBackgroundDepth, safeHalfFloat } from 'three/tsl';
 import { HalfFloatType, Matrix4, RedFormat, NodeMaterial, NodeUpdateType, QuadMesh, RenderTarget, RendererUtils, Node, Vector2 } from 'three/webgpu';
 import { Reprojection } from '../../utils/Reprojection.js';
 import { ENV_RAY_LENGTH, ENV_RAY_LENGTH_THRESHOLD } from '../utils/SpecularHelpers.js';
@@ -220,7 +220,7 @@ const historyResultStruct = struct( { color: 'vec4', frameWeight: 'float', tapCo
  *
  * @tsl
  */
-const createSampleBilinearTap = ( normalDecode ) => Fn( ( [
+const createSampleBilinearTap = ( normalDecode, toProjectionDepth ) => Fn( ( [
 	historyTexture,
 	historyFrameWeightTexture,
 	previousDepthNode,
@@ -238,7 +238,7 @@ const createSampleBilinearTap = ( normalDecode ) => Fn( ( [
 	const color = safeHalfFloat( textureLoad( historyTexture, tapCoord ) );
 	const frameWeight = textureLoad( historyFrameWeightTexture, tapCoord ).r;
 	const reprojDepth = textureLoad( previousDepthNode, tapCoord ).r;
-	const reprojViewPos = getViewPosition( vec2( tapCoord ).add( 0.5 ).div( resolution ), reprojDepth, previousProjectionMatrixInverse );
+	const reprojViewPos = getViewPosition( vec2( tapCoord ).add( 0.5 ).div( resolution ), toProjectionDepth( reprojDepth ), previousProjectionMatrixInverse );
 	const reprojWorldPos = previousCameraWorldMatrix.mul( vec4( reprojViewPos, 1.0 ) ).xyz;
 	const reprojWorldNorm = normalDecode( textureLoad( previousNormalNode, tapCoord ) ).transformNormalByInverseViewMatrix( previousCameraViewMatrix );
 
@@ -281,7 +281,7 @@ function bilinearHistoryTap( ctx, tapOffset, bilinearWeight ) {
  *
  * @tsl
  */
-const createSampleHistory4Tap = ( normalDecode ) => Fn( ( [
+const createSampleHistory4Tap = ( normalDecode, toProjectionDepth ) => Fn( ( [
 	historyTexture,
 	historyFrameWeightTexture,
 	previousDepthNode,
@@ -296,7 +296,7 @@ const createSampleHistory4Tap = ( normalDecode ) => Fn( ( [
 	inputColor
 ] ) => {
 
-	const sampleBilinearTap = createSampleBilinearTap( normalDecode );
+	const sampleBilinearTap = createSampleBilinearTap( normalDecode, toProjectionDepth );
 
 	const reprojPixelCoord = reprojUV.mul( resolution ).sub( 0.5 ).toVar();
 	const reprojICoord = ivec2( floor( reprojPixelCoord ) );
@@ -733,7 +733,11 @@ class TemporalReprojectNode extends Node {
 
 		const isSpecular = this.mode === 'specular';
 		const reprojection = this._reprojection;
-		const sampleHistory4Tap = createSampleHistory4Tap( this.normalDecode );
+
+		// orthographic depth is never logarithmic
+		const toProjectionDepth = ( depth, near, far ) => this.camera.isOrthographicCamera ? depth : projectionDepth( depth, near, far );
+		const { x: previousNear, y: previousFar } = reprojection.previousCameraNearFar;
+		const sampleHistory4Tap = createSampleHistory4Tap( this.normalDecode, ( depth ) => toProjectionDepth( depth, previousNear, previousFar ) );
 
 		const resolve = Fn( () => {
 
@@ -753,7 +757,7 @@ class TemporalReprojectNode extends Node {
 			const neighborhood = collectNeighborhood( this.beautyNode, beautyTexel, inputColor, this.flickerSuppression, this.hitDistanceNode );
 			const worldNormal = viewNormal.transformNormalByInverseViewMatrix( reprojection.cameraViewMatrix ).toVar();
 
-			const viewPosition = getViewPosition( uvNode, depth, reprojection.cameraProjectionMatrixInverse ).toVar();
+			const viewPosition = getViewPosition( uvNode, toProjectionDepth( depth, reference( 'near', 'float', this.camera ), reference( 'far', 'float', this.camera ) ), reprojection.cameraProjectionMatrixInverse ).toVar();
 			const worldPosition = reprojection.cameraWorldMatrix.mul( vec4( viewPosition, 1.0 ) ).xyz.toVar();
 
 			const sampleHistory = ( reprojUV ) => sampleHistory4Tap(

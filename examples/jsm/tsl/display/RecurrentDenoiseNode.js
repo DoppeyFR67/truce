@@ -1,4 +1,4 @@
-import { abs, atan, bool, convertToTexture, cos, cross, Discard, dot, EPSILON, exp, float, Fn, getScreenPosition, getViewPosition, If, int, log, Loop, luminance, mat2, max, mix, nodeObject, NodeUpdateType, normalize, orthonormalBasis, outputStruct, passTexture, PI, property, reflect, sin, smoothstep, sqrt, struct, tan, texture, uniform, uv, vec2, vec3, vec4, context, isBackgroundDepth } from 'three/tsl';
+import { abs, atan, bool, convertToTexture, cos, cross, Discard, dot, EPSILON, exp, float, Fn, getScreenPosition, getViewPosition, If, int, log, Loop, luminance, mat2, max, mix, nodeObject, NodeUpdateType, normalize, orthonormalBasis, outputStruct, passTexture, projectionDepth, reference, PI, property, reflect, sin, smoothstep, sqrt, struct, tan, texture, uniform, uv, vec2, vec3, vec4, context, isBackgroundDepth } from 'three/tsl';
 import { HalfFloatType, MathUtils, Matrix4, NodeMaterial, RedFormat, QuadMesh, RendererUtils, RenderTarget, Node, Vector2 } from 'three/webgpu';
 import { bindAnalyticNoise } from '../utils/RNoise.js';
 import { ENV_RAY_LENGTH_THRESHOLD } from '../utils/SpecularHelpers.js';
@@ -450,6 +450,8 @@ class RecurrentDenoiseNode extends Node {
 		const sampleHitDistance = ( uvCoord ) => this.hitDistanceNode.sample( uvCoord ).r.max( 0 );
 		const useHitDistance = this.hitDistanceNode !== null;
 		const sampleDepth = ( uvCoord ) => this.depthNode?.sample( uvCoord )?.x ?? float( 0.5 );
+		// orthographic depth is never logarithmic
+		const toProjectionDepth = ( depth ) => this.camera.isOrthographicCamera ? depth : projectionDepth( depth, reference( 'near', 'float', this.camera ), reference( 'far', 'float', this.camera ) );
 		const sampleNormal = ( uvCoord ) => this.normalNode?.sample( uvCoord ) ?? vec3( 0, 0, 1 );
 		const sampleRoughnessMetalness = ( uvCoord ) => this.roughnessMetalnessNode?.sample( uvCoord )?.rg ?? vec2( 0, 1 );
 		const sampleDiffuse = ( uvCoord ) => this.diffuseNode?.sample( uvCoord )?.rgb ?? vec3( 0 );
@@ -525,7 +527,7 @@ class RecurrentDenoiseNode extends Node {
 				const worldNormal = viewNormal.transformNormalByInverseViewMatrix( this._viewMatrix ).toConst();
 				const texel = sampleTexture( uvCoord ).max( 0 ).toConst();
 
-				const viewPosition = getViewPosition( uvCoord, depth, this._cameraProjectionMatrixInverse ).toConst();
+				const viewPosition = getViewPosition( uvCoord, toProjectionDepth( depth ), this._cameraProjectionMatrixInverse ).toConst();
 				const roughnessMetalness = sampleRoughnessMetalness( uvCoord ).toConst();
 				const roughness = roughnessMetalness.g;
 				const metalness = roughnessMetalness.r;
@@ -658,7 +660,7 @@ class RecurrentDenoiseNode extends Node {
 					// if ( this.mode === 'diffuse' ) rawNeighborColor.rgb.assign( mix( neighborColor.rgb, rawNeighborColor.rgb, neighborColor.a ) );
 
 					const nDepth = sampleDepth( sampleUv );
-					const nViewPosition = getViewPosition( sampleUv, nDepth, this._cameraProjectionMatrixInverse ).toConst();
+					const nViewPosition = getViewPosition( sampleUv, toProjectionDepth( nDepth ), this._cameraProjectionMatrixInverse ).toConst();
 					const nViewZ = abs( nViewPosition.z ).toConst();
 
 					const kernelDiff = float( 0 ).toVar();

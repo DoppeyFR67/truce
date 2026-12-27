@@ -2,6 +2,7 @@ import { abs, cross, float, Fn, normalize, ivec2, sub, vec2, vec3, vec4, fract, 
 import { sqrt } from '../math/MathNode.js';
 import { textureSize } from '../accessors/TextureSizeNode.js';
 import { textureLoad } from '../accessors/TextureNode.js';
+import { projectionDepth } from '../display/ViewportDepthNode.js';
 import { WebGPUCoordinateSystem } from '../../constants.js';
 
 /**
@@ -132,21 +133,40 @@ export const getScreenPositionAndDepth = /*@__PURE__*/ Fn( ( [ viewPosition, pro
  * @param {Node<mat4>} projectionMatrixInverse - The camera's inverse projection matrix.
  * @return {Node<vec3>} The computed normal vector in view space.
  */
-export const getNormalFromDepth = /*@__PURE__*/ Fn( ( [ uv, depthTexture, projectionMatrixInverse ] ) => {
+export const getNormalFromDepth = /*@__PURE__*/ Fn( ( [ uv, depthTexture, projectionMatrixInverse ], builder ) => {
 
 	const size = textureSize( textureLoad( depthTexture ) );
 	const p = ivec2( uv.mul( size ) ).toVar();
 
-	const c0 = textureLoad( depthTexture, p ).toVar();
+	let load = ( coord ) => textureLoad( depthTexture, coord );
 
-	const l2 = textureLoad( depthTexture, p.sub( ivec2( 2, 0 ) ) ).toVar();
-	const l1 = textureLoad( depthTexture, p.sub( ivec2( 1, 0 ) ) ).toVar();
-	const r1 = textureLoad( depthTexture, p.add( ivec2( 1, 0 ) ) ).toVar();
-	const r2 = textureLoad( depthTexture, p.add( ivec2( 2, 0 ) ) ).toVar();
-	const b2 = textureLoad( depthTexture, p.add( ivec2( 0, 2 ) ) ).toVar();
-	const b1 = textureLoad( depthTexture, p.add( ivec2( 0, 1 ) ) ).toVar();
-	const t1 = textureLoad( depthTexture, p.sub( ivec2( 0, 1 ) ) ).toVar();
-	const t2 = textureLoad( depthTexture, p.sub( ivec2( 0, 2 ) ) ).toVar();
+	if ( builder.renderer.logarithmicDepthBuffer === true ) {
+
+		// the camera planes follow from the matrix, and orthographic depth is never logarithmic
+		const near = getViewPosition( uv, float( 0 ), projectionMatrixInverse ).z.negate();
+		const far = getViewPosition( uv, float( 1 ), projectionMatrixInverse ).z.negate();
+		const isOrthographic = projectionMatrixInverse.element( 2 ).w.equal( 0 );
+
+		load = ( coord ) => {
+
+			const depth = textureLoad( depthTexture, coord ).r;
+
+			return isOrthographic.select( depth, projectionDepth( depth, near, far ) );
+
+		};
+
+	}
+
+	const c0 = load( p ).toVar();
+
+	const l2 = load( p.sub( ivec2( 2, 0 ) ) ).toVar();
+	const l1 = load( p.sub( ivec2( 1, 0 ) ) ).toVar();
+	const r1 = load( p.add( ivec2( 1, 0 ) ) ).toVar();
+	const r2 = load( p.add( ivec2( 2, 0 ) ) ).toVar();
+	const b2 = load( p.add( ivec2( 0, 2 ) ) ).toVar();
+	const b1 = load( p.add( ivec2( 0, 1 ) ) ).toVar();
+	const t1 = load( p.sub( ivec2( 0, 1 ) ) ).toVar();
+	const t2 = load( p.sub( ivec2( 0, 2 ) ) ).toVar();
 
 	const dl = abs( sub( float( 2 ).mul( l1 ).sub( l2 ), c0 ) ).toVar();
 	const dr = abs( sub( float( 2 ).mul( r1 ).sub( r2 ), c0 ) ).toVar();
