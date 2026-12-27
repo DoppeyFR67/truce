@@ -139,6 +139,8 @@ class StereoCompositePassNode extends PassNode {
 
 		//
 
+		this.stereo.cameraL._reversedDepth = renderer.reversedDepthBuffer;
+		this.stereo.cameraR._reversedDepth = renderer.reversedDepthBuffer;
 		this.updateStereoCamera( renderer.coordinateSystem );
 
 		const size = renderer.getDrawingBufferSize( _size );

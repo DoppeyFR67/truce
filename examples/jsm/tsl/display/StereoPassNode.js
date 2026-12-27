@@ -63,6 +63,8 @@ class StereoPassNode extends PassNode {
 
 		stereo.cameraL.coordinateSystem = renderer.coordinateSystem;
 		stereo.cameraR.coordinateSystem = renderer.coordinateSystem;
+		stereo.cameraL._reversedDepth = renderer.reversedDepthBuffer;
+		stereo.cameraR._reversedDepth = renderer.reversedDepthBuffer;
 		stereo.update( camera );
 
 		const size = renderer.getDrawingBufferSize( _size );

@@ -5,6 +5,7 @@ import { PerspectiveCamera } from './PerspectiveCamera.js';
 const _eyeRight = /*@__PURE__*/ new Matrix4();
 const _eyeLeft = /*@__PURE__*/ new Matrix4();
 const _projectionMatrix = /*@__PURE__*/ new Matrix4();
+const _depthMatrix = /*@__PURE__*/ new Matrix4();
 
 /**
  * A special type of camera that uses two perspective cameras with
@@ -104,6 +105,12 @@ class StereoCamera {
 			// http://paulbourke.net/stereographics/stereorender/
 
 			_projectionMatrix.copy( camera.projectionMatrix );
+
+			// the source camera is not necessarily rendered, so only the eyes know the depth convention
+			_depthMatrix.makePerspective( - 1, 1, 1, - 1, cache.near, cache.far, this.cameraL.coordinateSystem, this.cameraL.reversedDepth );
+			_projectionMatrix.elements[ 10 ] = _depthMatrix.elements[ 10 ];
+			_projectionMatrix.elements[ 14 ] = _depthMatrix.elements[ 14 ];
+
 			const eyeSepHalf = cache.eyeSep / 2;
 			const eyeSepOnProjection = eyeSepHalf * cache.near / cache.focus;
 			const ymax = ( cache.near * Math.tan( DEG2RAD * cache.fov * 0.5 ) ) / cache.zoom;

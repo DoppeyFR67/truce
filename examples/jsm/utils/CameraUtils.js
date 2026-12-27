@@ -57,12 +57,7 @@ function frameCorners( camera, bottomLeftCorner, bottomRightCorner, topLeftCorne
 	camera.quaternion.setFromUnitVectors( _vec.set( 0, 0, 1 ).applyQuaternion( _quat ), _vn ).multiply( _quat );
 
 	// Set the off-axis projection matrix to match the corners
-	camera.projectionMatrix.set( 2.0 * n / ( r - l ), 0.0,
-		( r + l ) / ( r - l ), 0.0, 0.0,
-		2.0 * n / ( t - b ),
-		( t + b ) / ( t - b ), 0.0, 0.0, 0.0,
-		( f + n ) / ( n - f ),
-		2.0 * f * n / ( n - f ), 0.0, 0.0, - 1.0, 0.0 );
+	camera.projectionMatrix.makePerspective( l, r, t, b, n, f, camera.coordinateSystem, camera.reversedDepth );
 	camera.projectionMatrixInverse.copy( camera.projectionMatrix ).invert();
 
 	// FoV estimation to fix frustum culling
