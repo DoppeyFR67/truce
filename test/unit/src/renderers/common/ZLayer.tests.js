@@ -392,6 +392,19 @@ export default QUnit.module( 'Renderers', () => {
 					assert.throws( () => renderer.render( scene, camera ), /no zLayer/ );
 					assert.deepEqual( state(), before, 'After an error in the scene' );
 
+					const hud = new Scene().add( createMesh( 'hud', 0x0000ff, 0 ) );
+					scene.onAfterRender = () => {
+
+						calls --;
+						renderer.autoClear = false;
+						renderer.render( hud, camera );
+						renderer.autoClear = before[ 0 ];
+
+					};
+
+					assert.throws( () => renderer.render( scene, camera ), /no zLayer/ );
+					assert.deepEqual( state(), before, 'After an error with a render call in onAfterRender' );
+
 				} finally {
 
 					renderer.xr.enabled = enabled;

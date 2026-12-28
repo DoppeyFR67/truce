@@ -786,6 +786,16 @@ class Renderer {
 		this._callDepth = - 1;
 
 		/**
+		 * The number of `render()` calls in progress. Unlike `_callDepth`, it still counts the
+		 * outer call while `Scene.onAfterRender()` runs.
+		 *
+		 * @private
+		 * @type {number}
+		 * @default 0
+		 */
+		this._openRenderCalls = 0;
+
+		/**
 		 * A reference to the promise which initializes the renderer.
 		 *
 		 * @private
@@ -1945,9 +1955,21 @@ class Renderer {
 
 		this._animation.start();
 
-		this._renderScene( scene, camera );
+		this._openRenderCalls ++;
 
-		if ( this._callDepth === - 1 ) this._throwNestedZLayerError();
+		try {
+
+			this._renderScene( scene, camera );
+
+		} finally {
+
+			this._openRenderCalls --;
+
+		}
+
+		// a render call in Scene.onAfterRender() leaves the error to the outer one
+
+		if ( this._callDepth === - 1 && this._openRenderCalls === 0 ) this._throwNestedZLayerError();
 
 	}
 
@@ -2288,7 +2310,7 @@ class Renderer {
 
 		if ( this.drawingPipeline.missesZLayer === true ) {
 
-			if ( this._callDepth === 0 ) {
+			if ( this._callDepth === 0 && this._openRenderCalls === 1 ) {
 
 				this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
 
