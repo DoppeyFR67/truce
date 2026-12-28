@@ -678,7 +678,10 @@ class OutlineNode extends Node {
 				const viewHeight = cameraProjectionMatrix.element( 1 ).element( 1 ).reciprocal().mul( 2 );
 				const minHeight = this._cameraFar.sub( this._cameraNear ).mul( 2 ** - 21 / 0.00028 );
 
-				viewZ = positionView.z.add( shift.mul( viewHeight.max( minHeight ) ) );
+				const offset = shift.mul( viewHeight.max( minHeight ) );
+				const room = offset.greaterThan( 0 ).select( positionView.z.negate().sub( this._cameraNear ), positionView.z.add( this._cameraFar ) );
+
+				viewZ = positionView.z.add( offset.mul( room ).div( room.add( offset.abs() ).max( 1e-20 ) ) );
 
 			} else {
 
