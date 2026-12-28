@@ -250,12 +250,14 @@ class StandardDrawingPipeline {
 	 * @param {number} groupOrder - The group order is derived from the `renderOrder` of groups and is used to group 3D objects within groups.
 	 * @param {RenderList} renderList - The current render list.
 	 * @param {ClippingContext} clippingContext - The current clipping context.
+	 * @param {?number} [inheritedZLayer] - The layer that the object takes over if it has none, see {@link Object3D#zLayer}. Computed from its ancestors by default.
 	 */
-	project( object, camera, groupOrder, renderList, clippingContext ) {
+	project( object, camera, groupOrder, renderList, clippingContext, inheritedZLayer = getZLayer( object.parent ) ) {
 
 		if ( object.visible === false ) return;
 
 		const renderer = this.renderer;
+		const zLayer = object.zLayer === null || object.isScene === true ? inheritedZLayer : object.zLayer;
 		const visible = object.layers.test( camera.layers );
 
 		if ( visible ) {
@@ -276,7 +278,7 @@ class StandardDrawingPipeline {
 
 			} else if ( object.isSprite ) {
 
-				this._checkZLayer( object );
+				this._checkZLayer( object, zLayer );
 
 				if ( this.isCulled( object, camera ) === false ) {
 
@@ -302,7 +304,7 @@ class StandardDrawingPipeline {
 
 			} else if ( object.isMesh || object.isLine || object.isPoints ) {
 
-				this._checkZLayer( object );
+				this._checkZLayer( object, zLayer );
 
 				if ( this.isCulled( object, camera ) === false ) {
 
@@ -382,7 +384,7 @@ class StandardDrawingPipeline {
 
 				for ( let i = 0, l = children.length; i < l; i ++ ) {
 
-					this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
+					this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
 
 				}
 
@@ -408,22 +410,25 @@ class StandardDrawingPipeline {
 
 		for ( let i = 0, l = children.length; i < l; i ++ ) {
 
-			this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
+			this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
 
 		}
 
 	}
 
 	/**
-	 * Remembers the given object if it has no layer. Must be called before culling, otherwise the
-	 * error would depend on where the camera looks.
+	 * Stores the effective layer of the given object, and remembers the object if there is none. Must be
+	 * called before culling, otherwise the error would depend on where the camera looks.
 	 *
 	 * @private
 	 * @param {Object3D} object - The 3D object.
+	 * @param {?number} zLayer - The effective layer.
 	 */
-	_checkZLayer( object ) {
+	_checkZLayer( object, zLayer ) {
 
-		if ( Number.isFinite( getZLayer( object ) ) === false ) {
+		object._effectiveZLayer = zLayer;
+
+		if ( Number.isFinite( zLayer ) === false ) {
 
 			this.objectsWithoutZLayer.add( object );
 			this.missesZLayer = true;

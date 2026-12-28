@@ -363,6 +363,16 @@ class Object3D extends EventDispatcher {
 		this.zLayer = null;
 
 		/**
+		 * The own layer or the one that the object takes over. Set by {@link WebGPURenderer} when it
+		 * projects the object, so that nothing has to walk to the ancestors for each draw.
+		 *
+		 * @private
+		 * @type {?number}
+		 * @default null
+		 */
+		this._effectiveZLayer = null;
+
+		/**
 		 * An array holding the animation clips of the 3D object.
 		 *
 		 * @type {Array<AnimationClip>}

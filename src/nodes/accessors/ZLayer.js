@@ -13,7 +13,8 @@ const STEP = 0.00028;
 const MIN_ORTHOGRAPHIC_STEP = 2 ** - 21;
 
 /**
- * The part of its distance by which the rendered object is moved towards the camera.
+ * The part of its distance by which the rendered object is moved towards the camera. It walks to the
+ * ancestors, because the objects of a recorded render bundle are not projected again.
  *
  * @private
  * @type {UniformNode<float>}
@@ -29,7 +30,7 @@ const zLayerShift = /*@__PURE__*/ uniform( 0 ).onObjectUpdate( ( { object } ) =>
  */
 export function hasZLayerShift( { object, material, renderer } ) {
 
-	const zLayer = getZLayer( object );
+	const zLayer = object._effectiveZLayer;
 
 	return zLayer !== null && zLayer !== 0 && material.isShadowPassMaterial !== true && renderer.isWebGLRenderer !== true;
 

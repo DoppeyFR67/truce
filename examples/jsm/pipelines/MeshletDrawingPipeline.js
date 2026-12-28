@@ -4517,7 +4517,11 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 	}
 
-	project( object, camera, groupOrder, renderList, clippingContext ) {
+	project( object, camera, groupOrder, renderList, clippingContext, inheritedZLayer ) {
+
+		// the layer that the children take over, computed from the ancestors where it is undefined
+
+		const zLayer = object.zLayer ?? inheritedZLayer;
 
 		if ( this._sceneProjected === false && object.isScene === true ) {
 
@@ -4545,7 +4549,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 			if ( object.visible === false ) return;
 
-			this._projectLOD( object, camera, groupOrder, renderList, clippingContext );
+			this._projectLOD( object, camera, groupOrder, renderList, clippingContext, zLayer );
 
 			return;
 
@@ -4559,7 +4563,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 				if ( object.visible === false ) return;
 
-				this._projectStaticGroup( object, camera, groupOrder, renderList, clippingContext );
+				this._projectStaticGroup( object, camera, groupOrder, renderList, clippingContext, zLayer );
 
 				return;
 
@@ -4578,7 +4582,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 				for ( let i = 0, l = children.length; i < l; i ++ ) {
 
-					this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
+					this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
 
 				}
 
@@ -4588,7 +4592,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 		}
 
-		super.project( object, camera, groupOrder, renderList, clippingContext );
+		super.project( object, camera, groupOrder, renderList, clippingContext, inheritedZLayer );
 
 	}
 
@@ -4606,8 +4610,9 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 	 * @param {number} groupOrder - The group order.
 	 * @param {RenderList} renderList - The render list.
 	 * @param {ClippingContext} clippingContext - The clipping context.
+	 * @param {?number} [zLayer] - The layer that the levels take over.
 	 */
-	_projectLOD( lod, camera, groupOrder, renderList, clippingContext ) {
+	_projectLOD( lod, camera, groupOrder, renderList, clippingContext, zLayer ) {
 
 		const levels = lod.levels;
 
@@ -4650,7 +4655,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 			level.visible = true;
 
 			this._lodRange = range;
-			this.project( level, camera, groupOrder, renderList, clippingContext );
+			this.project( level, camera, groupOrder, renderList, clippingContext, zLayer );
 
 			level.visible = visible;
 
@@ -4668,7 +4673,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 			const child = children[ i ];
 
-			if ( levels.some( ( level ) => level.object === child ) === false ) this.project( child, camera, groupOrder, renderList, clippingContext );
+			if ( levels.some( ( level ) => level.object === child ) === false ) this.project( child, camera, groupOrder, renderList, clippingContext, zLayer );
 
 		}
 
@@ -4850,8 +4855,9 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 	 * @param {number} groupOrder - The group order.
 	 * @param {RenderList} renderList - The render list.
 	 * @param {ClippingContext} clippingContext - The clipping context.
+	 * @param {?number} [zLayer] - The layer that the objects of the group take over.
 	 */
-	_projectStaticGroup( bundleGroup, camera, groupOrder, renderList, clippingContext ) {
+	_projectStaticGroup( bundleGroup, camera, groupOrder, renderList, clippingContext, zLayer ) {
 
 		const renderer = this.renderer;
 		const record = this._getRecord( renderList );
@@ -4915,7 +4921,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 		}
 
-		super.project( bundleGroup, camera, groupOrder, renderList, clippingContext );
+		super.project( bundleGroup, camera, groupOrder, renderList, clippingContext, zLayer );
 
 		this._capture = null;
 

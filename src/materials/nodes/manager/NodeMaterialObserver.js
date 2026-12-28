@@ -1,5 +1,6 @@
 import { RenderObjectRefreshType, DynamicDrawUsage } from '../../../constants.js';
 import { getZLayer } from '../../../core/Object3D.js';
+import { hasZLayerShift } from '../../../nodes/accessors/ZLayer.js';
 import { nthDecal } from '../../../objects/Decal.js';
 
 const refreshUniforms = [
@@ -248,7 +249,7 @@ class NodeMaterialObserver {
 				materialVersion: this.getMaterialData( renderObject.material )._version,
 				attributesDisposeVersion: renderObject._geometries.attributes.disposeVersion,
 				worldMatrix: object.matrixWorld.clone(),
-				zLayer: getZLayer( object )
+				zLayer: hasZLayerShift( renderObject ) ? object._effectiveZLayer : null
 			};
 
 			if ( object.center ) {
@@ -700,15 +701,21 @@ class NodeMaterialObserver {
 
 		}
 
-		// layer
+		// layer, only if the shader uses it. a change from layer 0 creates a new render object
 
-		const zLayer = getZLayer( object );
+		if ( renderObjectData.zLayer !== null ) {
 
-		if ( renderObjectData.zLayer !== zLayer ) {
+			// the objects of a recorded render bundle are not projected again
 
-			renderObjectData.zLayer = zLayer;
+			const zLayer = renderObject.bundle !== null ? getZLayer( object ) : object._effectiveZLayer;
 
-			return false;
+			if ( renderObjectData.zLayer !== zLayer ) {
+
+				renderObjectData.zLayer = zLayer;
+
+				return false;
+
+			}
 
 		}
 
