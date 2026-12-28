@@ -114,6 +114,8 @@ try {
 		[ 'skinned mesh', { scene: 'flight', params: { what: 'skinned', height: 40, altitude: 2, speed: 0.4 } } ],
 		[ 'aircraft appears and vanishes', { scene: 'flight', params: { speed: 0, appears: 7, vanishes: 13 } } ],
 		[ 'the sun moves', { scene: 'flight', params: { speed: 0, sunSpeed: 1 } } ],
+		[ 'a spot light turns', { scene: 'flight', params: { light: 'spot', speed: 0, lightTurn: 4 } } ],
+		[ 'aircraft flies through a shadow', { scene: 'flight', params: { roof: true } } ],
 		[ 'aircraft at 20 km/h', { scene: 'flight', params: { speed: 0.093 } } ],
 		[ 'aircraft at 1 km/h', { scene: 'flight', params: { speed: 0.005 } } ],
 		[ 'aircraft out of view', { scene: 'flight', params: { away: 300 } } ],

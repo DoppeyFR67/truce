@@ -1,20 +1,19 @@
 import {
-	BoxGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Vector3
+	BatchedMesh, BoxGeometry, DirectionalLight, Group, InstancedMesh, Matrix4, Mesh, PCFShadowMap, PerspectiveCamera, PlaneGeometry, Scene, SpotLight, Vector3
 } from '../../../../../src/Three.Core.js';
 import ShadowMotion from '../../../../../src/nodes/lighting/ShadowMotion.js';
 import { isShadowLate } from '../../../../../src/nodes/lighting/ShadowLag.js';
 
 // A box above the ground, seen from above: 100 pixels high for a height of 10 m, so 1 m is 10 pixels.
-function createScene( object = new Mesh( new BoxGeometry() ) ) {
+function createScene( object = new Mesh( new BoxGeometry() ), light = new DirectionalLight() ) {
 
 	const scene = new Scene();
 	const camera = new PerspectiveCamera( 2 * Math.atan( 5 / 20 ) * 180 / Math.PI, 1, 0.1, 100 );
 	camera.position.set( 0, 20, 0 );
 	camera.lookAt( 0, 0, 0 );
 
-	const light = new DirectionalLight();
 	light.position.set( 30, 30, 0 );
-	Object.assign( light.shadow.camera, { left: - 50, right: 50, top: 50, bottom: - 50, far: 100 } );
+	if ( light.isDirectionalLight ) Object.assign( light.shadow.camera, { left: - 50, right: 50, top: 50, bottom: - 50, far: 100 } );
 	light.shadow.camera.updateProjectionMatrix();
 
 	const ground = new Mesh( new PlaneGeometry( 100, 100 ) );
@@ -25,7 +24,7 @@ function createScene( object = new Mesh( new BoxGeometry() ) ) {
 	object.castShadow = object.receiveShadow = true;
 	scene.add( camera, light, light.target, ground, object );
 
-	const renderer = { getRenderTarget: () => null, getDrawingBufferSize: ( target ) => target.set( 100, 100 ) };
+	const renderer = { shadowMap: { type: PCFShadowMap }, getRenderTarget: () => null, getDrawingBufferSize: ( target ) => target.set( 100, 100 ) };
 	const frame = { frameId: 0, scene, camera, renderer };
 	const motion = new ShadowMotion();
 
@@ -169,11 +168,69 @@ export default QUnit.module( 'Nodes', () => {
 
 			} );
 
+			QUnit.test( 'something moves under a thing that stands still', ( assert ) => {
+
+				const { scene, ground, object, isLate, capture } = createScene();
+				ground.receiveShadow = false;
+				const roof = new Mesh( new BoxGeometry( 1, 0.1, 1 ) );
+				roof.position.set( 2, 4, 0 );
+				roof.castShadow = true;
+				scene.add( roof );
+				object.position.x = - 4;
+				capture();
+
+				object.position.x = - 5;
+				assert.notOk( isLate(), 'Not between the light and the object' );
+				object.position.x = 0;
+				assert.ok( isLate(), 'The roof shades the object now' );
+				object.castShadow = false;
+				capture();
+				object.position.x = - 4;
+				assert.notOk( isLate(), 'Something that casts no shadow looks the shadow map up where it is' );
+
+			} );
+
+			QUnit.test( 'a spot light turns', ( assert ) => {
+
+				const { light, object, isLate, capture } = createScene( undefined, new SpotLight( 0xffffff, 1, 0, 0.2 ) );
+
+				light.target.position.x = 0.1;
+				assert.notOk( isLate(), 'The object stays inside the shadow map' );
+				light.target.position.set( 0, 0, 30 );
+				capture();
+				light.target.position.z = 0;
+				assert.ok( isLate(), 'The light finds something that is not in the shadow map' );
+				object.castShadow = false;
+				capture();
+				light.target.position.z = 30;
+				assert.notOk( isLate(), 'Nothing casts a shadow' );
+
+			} );
+
+			QUnit.test( 'instances of a batch appear and vanish', ( assert ) => {
+
+				const batch = new BatchedMesh( 2, 24, 36 );
+				const id = batch.addInstance( batch.addGeometry( new BoxGeometry() ) );
+				const { isLate, capture } = createScene( batch );
+
+				assert.notOk( isLate(), 'Nothing has changed' );
+				batch.setVisibleAt( id, false );
+				assert.ok( isLate(), 'Hidden' );
+				capture();
+				assert.notOk( isLate(), 'Hidden when the shadow map was drawn' );
+				batch.setVisibleAt( id, true );
+				assert.ok( isLate(), 'Shown' );
+				capture();
+				batch.deleteInstance( id );
+				assert.ok( isLate(), 'Deleted' );
+
+			} );
+
 			QUnit.test( 'instances', ( assert ) => {
 
 				const mesh = new InstancedMesh( new BoxGeometry(), undefined, 2 );
 				const position = new Vector3();
-				const { isLate } = createScene( mesh );
+				const { isLate, capture } = createScene( mesh );
 
 				mesh.setMatrixAt( 1, new Matrix4().setPosition( position.setX( 0.05 ) ) );
 				mesh.instanceMatrix.needsUpdate = true;
@@ -182,6 +239,10 @@ export default QUnit.module( 'Nodes', () => {
 				mesh.setMatrixAt( 1, new Matrix4().setPosition( position.setX( 0.2 ) ) );
 				mesh.instanceMatrix.needsUpdate = true;
 				assert.ok( isLate(), '2 pixels' );
+
+				capture();
+				mesh.count = 1;
+				assert.ok( isLate(), 'One instance less' );
 
 			} );
 
