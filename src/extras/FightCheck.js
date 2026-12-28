@@ -27,6 +27,7 @@ const _union = /*@__PURE__*/ new Box3();
 function assertNoFights( scene, minGap = 0.001 ) {
 
 	scene.updateWorldMatrix( true, true );
+	scene.updateMatrixWorld( true ); // some helpers place themselves in an override of this method
 
 	const meshes = [];
 

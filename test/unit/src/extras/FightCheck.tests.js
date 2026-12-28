@@ -3,7 +3,10 @@ import { assertNoFights } from '../../../../src/extras/FightCheck.js';
 import { BackSide, DoubleSide } from '../../../../src/constants.js';
 import { BoxGeometry } from '../../../../src/geometries/BoxGeometry.js';
 import { PlaneGeometry } from '../../../../src/geometries/PlaneGeometry.js';
+import { PlaneHelper } from '../../../../src/helpers/PlaneHelper.js';
 import { MeshBasicMaterial } from '../../../../src/materials/MeshBasicMaterial.js';
+import { Plane } from '../../../../src/math/Plane.js';
+import { Vector3 } from '../../../../src/math/Vector3.js';
 import { Group } from '../../../../src/objects/Group.js';
 import { Mesh } from '../../../../src/objects/Mesh.js';
 import { Scene } from '../../../../src/scenes/Scene.js';
@@ -238,6 +241,19 @@ export default QUnit.module( 'Extras', () => {
 			const lines = getMessage( scene( a, b, c, d ) ).split( '\n' ).filter( line => line.startsWith( '- ' ) );
 			assert.strictEqual( lines.length, 2 );
 			assert.ok( lines[ 1 ].includes( `Mesh ${ c.uuid }` ), 'unnamed mesh' );
+
+		} );
+
+		QUnit.test( 'helpers that place themselves', ( assert ) => {
+
+			const wall = plane( 'wall', 4 );
+			const helper = new PlaneHelper( new Plane( new Vector3( 0, 0, 1 ), - 3 ), 2 );
+			const root = scene( wall, helper );
+
+			assert.strictEqual( getMessage( root ), '', 'The helper is in front of the wall' );
+
+			wall.position.z = 3;
+			assert.ok( getMessage( root ).includes( '"wall"' ), 'The helper lies on the wall' );
 
 		} );
 
