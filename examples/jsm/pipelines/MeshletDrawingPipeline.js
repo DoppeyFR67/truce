@@ -3968,7 +3968,8 @@ class MeshletImpostorBatch extends MeshletBatch {
  * the coverage or the output of the draw. Double sided materials are not cone culled. All other objects, and all objects in render calls using a custom
  * render object function like shadow passes, are drawn by the regular pipeline. Objects are drawn by the
  * regular pipeline until their geometry is processed.
- * Objects affected by clipping planes use the regular pipeline, including their depth-only passes.
+ * Objects affected by clipping planes use the regular pipeline, including their depth-only passes. So do objects on
+ * an {@link Object3D#zLayer} other than `0`, except in shadow passes.
  * Material properties are read from the source material, so uniform changes do not require rebuilding the
  * batches. Meshlets are regenerated when geometry attributes or indices are replaced or marked `needsUpdate`.
  * Meshes with an array of materials are processed per geometry group, with separate meshlets and levels of
@@ -4694,7 +4695,7 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 			level.geometry === next.geometry && level.material !== next.material && Array.isArray( next.material ) === false &&
 			level.receiveShadow === next.receiveShadow && level.castShadow === next.castShadow && next.children.length === 0 &&
 			level.layers.mask === next.layers.mask && level.matrixWorld.equals( next.matrixWorld ) &&
-			this._isMeshlet( level, level.geometry, level.material, null ) === true && this._isMeshlet( next, next.geometry, next.material, null ) === true;
+			this._isMeshlet( level, level.geometry, level.material, null, this.getZLayer( level ) ) === true && this._isMeshlet( next, next.geometry, next.material, null, this.getZLayer( next ) ) === true;
 
 	}
 
@@ -5173,11 +5174,14 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 	 * @param {BufferGeometry} geometry - The geometry.
 	 * @param {Material|Array<Material>} material - The material.
 	 * @param {?Object} group - The geometry group.
+	 * @param {?number} [zLayer] - The layer of the object. Only required if it has not been projected.
 	 * @return {boolean} Whether the object can be drawn by the GPU-driven pipeline or not.
 	 */
-	_isMeshlet( object, geometry, material, group ) {
+	_isMeshlet( object, geometry, material, group, zLayer = object._effectiveZLayer ) {
 
-		return this._meshletsEnabled === true && ( this._depth === 1 || this._capture !== null ) && ( this._shadowPass === false || object.castShadow === true ) && isSupportedObject( object, geometry, group ) && this._isSupportedMaterial( material );
+		// all objects of a batch share one depth shift, which is that of layer 0. shadows have no layers
+
+		return this._meshletsEnabled === true && ( this._depth === 1 || this._capture !== null ) && ( this._shadowPass === true ? object.castShadow === true : zLayer === 0 ) && isSupportedObject( object, geometry, group ) && this._isSupportedMaterial( material );
 
 	}
 

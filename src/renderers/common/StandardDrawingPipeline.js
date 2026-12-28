@@ -425,6 +425,20 @@ class StandardDrawingPipeline {
 	}
 
 	/**
+	 * Returns the effective layer of the given object, see {@link Object3D#zLayer}. It walks to the
+	 * ancestors, so do not call it more often than necessary.
+	 *
+	 * @protected
+	 * @param {Object3D} object - The 3D object.
+	 * @return {?number} The layer, or `null` if there is none.
+	 */
+	getZLayer( object ) {
+
+		return getZLayer( object );
+
+	}
+
+	/**
 	 * Remembers the objects without a layer in a hidden level of a LOD.
 	 *
 	 * @private

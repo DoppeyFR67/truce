@@ -1,6 +1,24 @@
-import { Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PerspectiveCamera, TorusKnotGeometry } from 'three/webgpu';
+import { Group, LOD, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, PerspectiveCamera, TorusKnotGeometry } from 'three/webgpu';
 import { MeshletDrawingPipeline } from '../../../../examples/jsm/pipelines/MeshletDrawingPipeline.js';
 import { ready as clusterProcessingReady } from '../../../../examples/jsm/utils/MeshletGeometryUtils.js';
+
+// draws nothing, but supports the GPU-driven pipeline
+
+function createRenderer() {
+
+	return {
+		_callDepth: 0,
+		_compilationPromises: [],
+		backend: { isWebGPUBackend: true },
+		library: { getMaterialNodeClass: () => MeshStandardNodeMaterial },
+		shadowMap: { type: 0 },
+		getRenderTarget: () => null,
+		getDrawingBufferSize: ( target ) => target.set( 800, 600 ),
+		getRenderObjectFunction: () => null,
+		contextNode: { getFlowContextData: () => ( {} ) }
+	};
+
+}
 
 function createFixture() {
 
@@ -94,18 +112,7 @@ export default QUnit.module( 'Addons', () => {
 				await Promise.resolve();
 				assert.strictEqual( pipeline.lodTransition, 0.15, 'constructor sets lodTransition' );
 
-				const renderer = {
-					_callDepth: 0,
-					_compilationPromises: [],
-					backend: { isWebGPUBackend: true },
-					library: { getMaterialNodeClass: () => MeshStandardNodeMaterial },
-					shadowMap: { type: 0 },
-					getRenderTarget: () => null,
-					getDrawingBufferSize: ( target ) => target.set( 800, 600 ),
-					getRenderObjectFunction: () => null,
-					contextNode: { getFlowContextData: () => ( {} ) }
-				};
-				pipeline.renderer = renderer;
+				pipeline.renderer = createRenderer();
 
 				const geometry = new TorusKnotGeometry( 1, 0.3, 128, 32 );
 				const material = new MeshStandardMaterial();
@@ -126,15 +133,20 @@ export default QUnit.module( 'Addons', () => {
 
 				const clippingContext = { unionPlanes: [], intersectionPlanes: [] };
 
-				for ( let i = 0; i < 2; i ++ ) {
+				mesh.zLayer = 0;
+
+				const draw = () => {
 
 					items.length = 0;
 					pipeline.begin( camera, { frustumArray: null } );
 					pipeline.beginRenderList( renderList );
-					pipeline.pushRenderItem( renderList, mesh, geometry, material, 0, 0, null, clippingContext );
+					pipeline.project( mesh, camera, 0, renderList, clippingContext );
 					pipeline.finishRenderList( renderList );
 
-				}
+				};
+
+				draw();
+				draw();
 
 				assert.strictEqual( items.length, 2, 'submits opaque and dithered meshes when lodTransition > 0' );
 				assert.strictEqual( items[ 0 ].renderOrder, 0, 'opaque queue renders first' );
@@ -143,36 +155,92 @@ export default QUnit.module( 'Addons', () => {
 				assert.notStrictEqual( items[ 1 ].material.maskNode, null, 'dither queue carries screen-door mask' );
 
 				pipeline.lodTransition = 0;
-				items.length = 0;
-				pipeline.begin( camera, { frustumArray: null } );
-				pipeline.beginRenderList( renderList );
-				pipeline.pushRenderItem( renderList, mesh, geometry, material, 0, 0, null, clippingContext );
-				pipeline.finishRenderList( renderList );
+				draw();
 
 				assert.strictEqual( items.length, 1, 'skips dithered mesh when lodTransition === 0' );
 				assert.strictEqual( items[ 0 ].renderOrder, 0, 'retains opaque mesh' );
 
 				pipeline.depthPrepass = true;
-				items.length = 0;
-				pipeline.begin( camera, { frustumArray: null } );
-				pipeline.beginRenderList( renderList );
-				pipeline.pushRenderItem( renderList, mesh, geometry, material, 0, 0, null, clippingContext );
-				pipeline.finishRenderList( renderList );
+				draw();
 
 				assert.deepEqual( items.map( ( item ) => item.renderOrder ), [ 0, - 1 ], 'depth prepass skips both dither meshes when lodTransition === 0' );
 
 				pipeline.lodTransition = 0.15;
-				items.length = 0;
-				pipeline.begin( camera, { frustumArray: null } );
-				pipeline.beginRenderList( renderList );
-				pipeline.pushRenderItem( renderList, mesh, geometry, material, 0, 0, null, clippingContext );
-				pipeline.finishRenderList( renderList );
+				draw();
 
 				assert.deepEqual( items.map( ( item ) => item.renderOrder ), [ 0, - 1, 2, 1 ], 'depth prepass orders opaque prepass/shade before dither prepass/shade' );
 
 				pipeline.dispose();
 				geometry.dispose();
 				material.dispose();
+
+			} );
+
+			QUnit.test( 'only draws the base layer', async ( assert ) => {
+
+				await clusterProcessingReady;
+
+				const pipeline = new MeshletDrawingPipeline( { occlusionCulling: false } );
+				await Promise.resolve();
+				pipeline.renderer = createRenderer();
+
+				const geometry = new TorusKnotGeometry( 1, 0.3, 128, 32 );
+				const near = new Mesh( geometry, new MeshStandardMaterial() );
+				const far = new Mesh( geometry, new MeshStandardMaterial( { color: 0xff0000 } ) );
+
+				const camera = new PerspectiveCamera( 50, 800 / 600, 0.1, 100 );
+				camera.position.set( 0, 0, 5 );
+				camera.updateMatrixWorld();
+
+				const items = [];
+				const renderList = { begin: () => {}, push: ( object ) => items.push( object ), finish: () => {} };
+				const clippingContext = { unionPlanes: [], intersectionPlanes: [] };
+
+				const draw = ( object ) => {
+
+					items.length = 0;
+					pipeline.begin( camera, { frustumArray: null } );
+					pipeline.beginRenderList( renderList );
+					pipeline.project( object, camera, 0, renderList, clippingContext );
+					pipeline.finishRenderList( renderList );
+
+				};
+
+				const group = new Group().add( near );
+				group.updateMatrixWorld();
+				group.zLayer = 0;
+
+				for ( let i = 0; i < 2; i ++ ) draw( group );
+
+				assert.strictEqual( items.includes( near ), false, 'drawn as meshlets on layer 0' );
+				assert.strictEqual( items.length, 1, 'one batch' );
+
+				group.zLayer = 1;
+				draw( group );
+				assert.deepEqual( items.map( ( item ) => item === near ), [ true ], 'drawn by the regular pipeline on layer 1' );
+
+				group.zLayer = null;
+				draw( group );
+				assert.deepEqual( items.map( ( item ) => item === near ), [ true ], 'culls nothing on the GPU without a layer' );
+				assert.throws( () => pipeline.throwZLayerError(), /1 object has no zLayer/ );
+
+				// two levels with one geometry are only drawn as one object if both are on the base layer
+
+				const lod = new LOD().addLevel( near, 0 ).addLevel( far, 10 );
+				lod.updateMatrixWorld();
+				lod.zLayer = 0;
+				draw( lod );
+				assert.strictEqual( items.length, 2, 'one batch with a draw per material' );
+				assert.strictEqual( items.includes( near ) || items.includes( far ), false, 'merged levels are drawn as meshlets' );
+
+				near.zLayer = far.zLayer = 1;
+				draw( lod );
+				assert.deepEqual( items.map( ( item ) => item === near ), [ true ], 'the selected level is drawn by the regular pipeline' );
+
+				pipeline.dispose();
+				geometry.dispose();
+				near.material.dispose();
+				far.material.dispose();
 
 			} );
 
