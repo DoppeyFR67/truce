@@ -3,9 +3,9 @@
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
-import { Material, LineBasicMaterial, LineDashedMaterial, NoBlending, warnOnce, MeshNormalMaterial, SRGBColorSpace, RenderTarget, CubeTexture, BoxGeometry, BackSide, Mesh, Scene, LinearMipmapLinearFilter, LinearFilter, CubeCamera, EquirectangularReflectionMapping, EquirectangularRefractionMapping, CubeReflectionMapping, CubeRefractionMapping, warn, AddOperation, MixOperation, MultiplyOperation, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshToonMaterial, MeshMatcapMaterial, SpriteMaterial, PointsMaterial, Vector2, ShadowMaterial, WebGLCoordinateSystem, Vector3, DynamicDrawUsage, Uint32BufferAttribute, Uint16BufferAttribute, error, ByteType, UnsignedByteType, ShortType, UnsignedShortType, HalfFloatType, IntType, UnsignedIntType, FloatType, AlphaFormat, RedFormat, RedIntegerFormat, DepthFormat, DepthStencilFormat, RGFormat, RGIntegerFormat, RGBFormat, RGBIntegerFormat, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedInt101111Type, getByteLength, DoubleSide, Vector4, DepthTexture, ColorManagement, SRGBTransfer, SphereGeometry, Color, Matrix2, Matrix3, Matrix4, NormalBlending, LinearMipmapNearestFilter, NearestMipmapLinearFilter, REVISION, Data3DTexture, Texture, Plane, EventDispatcher, PerspectiveCamera, ArrayCamera, PlaneGeometry, RGBAFormat, FrontSide, CustomBlending, AddEquation, ZeroFactor, CylinderGeometry, Quaternion, WebXRController, RAD2DEG, FramebufferTexture, Frustum, FrustumArray, LinearSRGBColorSpace, floorPowerOfTwo, NoToneMapping, PCFShadowMap, PCFSoftShadowMap, RenderObjectRefreshType, VSMShadowMap, yieldToMain, NoColorSpace, createCanvasElement, DataTexture, RGBAIntegerFormat, MaxEquation, MinEquation, ReverseSubtractEquation, SubtractEquation, OneMinusConstantAlphaFactor, ConstantAlphaFactor, OneMinusConstantColorFactor, ConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, DstAlphaFactor, DstColorFactor, SrcAlphaSaturateFactor, SrcAlphaFactor, SrcColorFactor, OneFactor, CullFaceNone, CullFaceBack, CullFaceFront, MaterialBlending, MultiplyBlending, SubtractiveBlending, AdditiveBlending, NotEqualDepth, GreaterDepth, GreaterEqualDepth, EqualDepth, LessEqualDepth, LessDepth, AlwaysDepth, NeverDepth, ReversedDepthFuncs, RGB_S3TC_DXT1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_PVRTC_4BPPV1_Format, RGB_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_PVRTC_2BPPV1_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGBA_ETC2_EAC_Format, R11_EAC_Format, SIGNED_R11_EAC_Format, RG11_EAC_Format, SIGNED_RG11_EAC_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_10x10_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_BPTC_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RED_RGTC1_Format, SIGNED_RED_RGTC1_Format, RED_GREEN_RGTC2_Format, SIGNED_RED_GREEN_RGTC2_Format, MirroredRepeatWrapping, ClampToEdgeWrapping, RepeatWrapping, NearestMipmapNearestFilter, NearestFilter, NotEqualCompare, GreaterCompare, GreaterEqualCompare, EqualCompare, LessEqualCompare, LessCompare, AlwaysCompare, NeverCompare, LinearTransfer, Compatibility, isTypedArray, NotEqualStencilFunc, GreaterStencilFunc, GreaterEqualStencilFunc, EqualStencilFunc, LessEqualStencilFunc, LessStencilFunc, AlwaysStencilFunc, NeverStencilFunc, DecrementWrapStencilOp, IncrementWrapStencilOp, DecrementStencilOp, IncrementStencilOp, InvertStencilOp, ReplaceStencilOp, ZeroStencilOp, KeepStencilOp, WebGPUCoordinateSystem, SpotLight, PointLight, DirectionalLight, RectAreaLight, AmbientLight, HemisphereLight, LinearToneMapping, ReinhardToneMapping, CineonToneMapping, ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, Group, Loader, FileLoader, MaterialLoader, ObjectLoader } from './three.core.js';
-export { AdditiveAnimationBlendMode, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BasicDepthPacking, BasicShadowMap, BatchedMesh, BezierInterpolant, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Clock, ColorKeyframeTrack, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, Controls, CubeDepthTexture, CubeTextureLoader, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceFrontBack, Curve, CurvePath, CustomToneMapping, Cylindrical, DataArrayTexture, DataTextureLoader, DataUtils, DefaultLoadingManager, DetachedBindMode, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DynamicCopyUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, Euler, ExternalTexture, ExtrudeGeometry, Float16BufferAttribute, Float32BufferAttribute, Fog, FogExp2, GLBufferAttribute, GLSL1, GLSL3, GridHelper, HTMLTexture, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolationSamplingMode, InterpolationSamplingType, KeyframeTrack, LOD, LatheGeometry, Layers, Light, LightProbe, LightShadow, Line, Line3, LineCurve, LineCurve3, LineLoop, LineSegments, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, MOUSE, MathUtils, MeshDepthMaterial, MeshDistanceMaterial, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NoNormalPacking, NormalAnimationBlendMode, NormalGAPacking, NormalRGPacking, NumberKeyframeTrack, Object3D, ObjectSpaceNormalMap, OctahedronGeometry, OrthographicCamera, Path, PlaneHelper, PointLightHelper, Points, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RGBADepthPacking, RGBDepthPacking, RGDepthPacking, RawShaderMaterial, Ray, Raycaster, RenderTarget3D, RingGeometry, ShaderMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, Spherical, SphericalHarmonics3, SplineCurve, SpotLightHelper, Sprite, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, TextureLoader, TextureSource, TextureUtils, Timer, TimestampQuery, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, VectorKeyframeTrack, VideoFrameTexture, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLRenderTarget, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroSlopeEnding, getConsoleFunction, log, setConsoleFunction } from './three.core.js';
-import { NodeMaterial, float, materialLineDashOffset, materialLineScale, materialLineDashSize, materialLineGapSize, dashSize, gapSize, varying, attribute, varyingProperty, Fn, cameraProjectionMatrix, vec2, vec4, modelViewMatrix, viewport, If, positionGeometry, mix, vec3, materialLineWidth, screenDPR, uv, smoothstep, diffuseColor, viewportOpaqueMipTexture, cameraProjectionMatrixInverse, modelWorldMatrixInverse, cameraWorldMatrix, positionLocal, positionPrevious, materialOpacity, colorSpaceToWorking, packNormalToRGB, normalView, equirectUV, positionWorldDirection, texture, nodeProxy, Node, cubeTexture, NodeUpdateType, LightingNode, materialEnvRotation, materialSpecularStrength, materialReflectivity, negateOnBackSide, normalViewGeometry, materialLightMap, BRDF_Lambert, positionViewDirection, F_Schlick, specularColor, shininess, materialShininess, materialSpecular, iridescenceThickness, iridescenceIOR, metalness, Schlick_to_F0, cameraPosition, positionWorld, normalWorld, roughness, diffuseContribution, specularColorBlended, specularF90, modelWorldMatrix, cameraViewMatrix, ior, thickness, attenuationColor, attenuationDistance, dispersion, transmission, DFGLUT, EON_DirectionalAlbedo, diffuseRoughness, iridescence, EnvironmentBRDF_MultiScattering, BRDF_Sheen, sheenRoughness, sheen, clearcoatNormalView, BRDF_GGX, clearcoatRoughness, retroreflectivity, BRDF_EON, positionView, LTC_Uv, mat3, LTC_Evaluate, bentNormalView, EnvironmentBRDF, clearcoat, pow4, Loop, length, refract, normalize, div, viewportMipTexture, cameraViewport, screenSize, log2, textureBicubicLevel, log, exp, clamp, pmremTexture, isolate, materialEnvIntensity, materialMetalness, materialRoughness, getRoughness, materialIOR, materialSpecularColor, materialSpecularIntensity, min, pow2, materialDiffuseRoughness, materialClearcoat, materialClearcoatRoughness, materialSheen, materialSheenRoughness, materialRetroreflectivity, materialIridescence, materialIridescenceIOR, materialIridescenceThickness, materialAnisotropy, anisotropy, alphaT, anisotropyT, TBNViewMatrix, anisotropyB, materialTransmission, materialThickness, materialAttenuationDistance, materialAttenuationColor, materialDispersion, materialClearcoatNormal, subBuild, materialReference, matcapUV, reference$1 as reference, materialRotation, rotate, materialPointSize, uniform, viewportSize, renderGroup, property, max, depthToViewZ, cameraNear, cameraFar, Discard, int, Break, LTC_Evaluate_Volume, BasicPointShadowFilter, BasicShadowFilter, VSMShadowFilter, hashString, hashArray, ChainMap, Color4, backgroundIntensity, backgroundBlurriness, backgroundRotation, normalWorldGeometry, abs, select, textureSize, floor, nodeObject, stack, getTextureType, shaderStages, mergeContext, getTypeFromLength, getCurrentStack, setCurrentStack, FunctionNode, ParameterNode, texture3D, isArrayAsParameter, defaultBuildStages, AnalyticLightNode, lightTargetDirection, lightPosition, lightProjectionUV, getDistanceAttenuation, remap, atan, lightShadowMatrix, sub, acos, saturate, lightViewPosition, StackTrace, textureMatrix, screenUV, reference as reference$1, fog, densityFogFactor, rangeFogFactor, builtin, LightsNode, context, renderOutput, cross, sqrt, inverseSqrt, dot, ggxConvolution, uint, ggxIntegration, sphericalGaussianBlur, InspectorBase, highpModelViewMatrix, highpModelNormalViewMatrix, QuadMesh, CodeNode, TextureNode, vectorComponents, NodeAccess, VarNode, ExpressionNode, PointLightNode, linearToneMapping, reinhardToneMapping, cineonToneMapping, acesFilmicToneMapping, agxToneMapping, neutralToneMapping, output, StorageBufferAttribute } from './three.nodes.js';
+import { Material, LineBasicMaterial, LineDashedMaterial, NoBlending, warnOnce, MeshNormalMaterial, SRGBColorSpace, RenderTarget, CubeTexture, BoxGeometry, BackSide, Mesh, Scene, LinearMipmapLinearFilter, LinearFilter, CubeCamera, EquirectangularReflectionMapping, EquirectangularRefractionMapping, CubeReflectionMapping, CubeRefractionMapping, warn, AddOperation, MixOperation, MultiplyOperation, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial, MeshStandardMaterial, MeshPhysicalMaterial, MeshToonMaterial, MeshMatcapMaterial, SpriteMaterial, PointsMaterial, Vector2, ShadowMaterial, WebGLCoordinateSystem, Vector3, nthDecal, DynamicDrawUsage, Uint32BufferAttribute, Uint16BufferAttribute, error, ByteType, UnsignedByteType, ShortType, UnsignedShortType, HalfFloatType, IntType, UnsignedIntType, FloatType, AlphaFormat, RedFormat, RedIntegerFormat, DepthFormat, DepthStencilFormat, RGFormat, RGIntegerFormat, RGBFormat, RGBIntegerFormat, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedInt101111Type, getByteLength, DoubleSide, Vector4, DepthTexture, ColorManagement, SRGBTransfer, SphereGeometry, Color, Matrix2, Matrix3, Matrix4, NormalBlending, LinearMipmapNearestFilter, NearestMipmapLinearFilter, REVISION, Data3DTexture, Texture, Plane, EventDispatcher, PerspectiveCamera, ArrayCamera, PlaneGeometry, RGBAFormat, FrontSide, CustomBlending, AddEquation, ZeroFactor, CylinderGeometry, Quaternion, WebXRController, toNormalizedProjectionMatrix, toReversedProjectionMatrix, RAD2DEG, FramebufferTexture, Frustum, FrustumArray, getZLayer, LinearSRGBColorSpace, floorPowerOfTwo, NoToneMapping, PCFShadowMap, PCFSoftShadowMap, RenderObjectRefreshType, VSMShadowMap, yieldToMain, NoColorSpace, createCanvasElement, DataTexture, RGBAIntegerFormat, MaxEquation, MinEquation, ReverseSubtractEquation, SubtractEquation, OneMinusConstantAlphaFactor, ConstantAlphaFactor, OneMinusConstantColorFactor, ConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, DstAlphaFactor, DstColorFactor, SrcAlphaSaturateFactor, SrcAlphaFactor, SrcColorFactor, OneFactor, CullFaceNone, CullFaceBack, CullFaceFront, MaterialBlending, MultiplyBlending, SubtractiveBlending, AdditiveBlending, NotEqualDepth, GreaterDepth, GreaterEqualDepth, EqualDepth, LessEqualDepth, LessDepth, AlwaysDepth, NeverDepth, ReversedDepthFuncs, RGB_S3TC_DXT1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGB_PVRTC_4BPPV1_Format, RGB_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_PVRTC_2BPPV1_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGBA_ETC2_EAC_Format, R11_EAC_Format, SIGNED_R11_EAC_Format, RG11_EAC_Format, SIGNED_RG11_EAC_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_10x10_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_BPTC_Format, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RED_RGTC1_Format, SIGNED_RED_RGTC1_Format, RED_GREEN_RGTC2_Format, SIGNED_RED_GREEN_RGTC2_Format, MirroredRepeatWrapping, ClampToEdgeWrapping, RepeatWrapping, NearestMipmapNearestFilter, NearestFilter, NotEqualCompare, GreaterCompare, GreaterEqualCompare, EqualCompare, LessEqualCompare, LessCompare, AlwaysCompare, NeverCompare, LinearTransfer, Compatibility, isTypedArray, NotEqualStencilFunc, GreaterStencilFunc, GreaterEqualStencilFunc, EqualStencilFunc, LessEqualStencilFunc, LessStencilFunc, AlwaysStencilFunc, NeverStencilFunc, DecrementWrapStencilOp, IncrementWrapStencilOp, DecrementStencilOp, IncrementStencilOp, InvertStencilOp, ReplaceStencilOp, ZeroStencilOp, KeepStencilOp, WebGPUCoordinateSystem, SpotLight, PointLight, DirectionalLight, RectAreaLight, AmbientLight, HemisphereLight, LinearToneMapping, ReinhardToneMapping, CineonToneMapping, ACESFilmicToneMapping, AgXToneMapping, NeutralToneMapping, Group, Loader, FileLoader, MaterialLoader, ObjectLoader } from './three.core.js';
+export { AdditiveAnimationBlendMode, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BasicDepthPacking, BasicShadowMap, BatchedMesh, BezierInterpolant, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, Clock, ColorKeyframeTrack, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, Controls, CubeDepthTexture, CubeTextureLoader, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceFrontBack, Curve, CurvePath, CustomToneMapping, Cylindrical, DataArrayTexture, DataTextureLoader, DataUtils, Decal, DefaultLoadingManager, DetachedBindMode, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DynamicCopyUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, Euler, ExternalTexture, ExtrudeGeometry, Float16BufferAttribute, Float32BufferAttribute, Fog, FogExp2, GLBufferAttribute, GLSL1, GLSL3, GridHelper, HTMLTexture, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolationSamplingMode, InterpolationSamplingType, KeyframeTrack, LOD, LatheGeometry, Layers, Light, LightProbe, LightShadow, Line, Line3, LineCurve, LineCurve3, LineLoop, LineSegments, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, MOUSE, MathUtils, MeshDepthMaterial, MeshDistanceMaterial, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NoNormalPacking, NormalAnimationBlendMode, NormalGAPacking, NormalRGPacking, NumberKeyframeTrack, Object3D, ObjectSpaceNormalMap, OctahedronGeometry, OrthographicCamera, Path, PlaneHelper, PointLightHelper, Points, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, QuaternionKeyframeTrack, QuaternionLinearInterpolant, RGBADepthPacking, RGBDepthPacking, RGDepthPacking, RawShaderMaterial, Ray, Raycaster, RenderTarget3D, RingGeometry, ShaderMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, Spherical, SphericalHarmonics3, SplineCurve, SpotLightHelper, Sprite, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, TextureLoader, TextureSource, TextureUtils, Timer, TimestampQuery, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, VectorKeyframeTrack, VideoFrameTexture, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLRenderTarget, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroSlopeEnding, assertNoFights, getConsoleFunction, log, setConsoleFunction } from './three.core.js';
+import { NodeMaterial, float, materialLineDashOffset, materialLineScale, materialLineDashSize, materialLineGapSize, dashSize, gapSize, varying, attribute, varyingProperty, Fn, cameraProjectionMatrix, vec2, vec4, modelViewMatrix, viewport, If, positionGeometry, mix, vec3, materialLineWidth, screenDPR, uv, smoothstep, diffuseColor, viewportOpaqueMipTexture, cameraProjectionMatrixInverse, modelWorldMatrixInverse, cameraWorldMatrix, positionLocal, positionPrevious, materialOpacity, colorSpaceToWorking, packNormalToRGB, normalView, equirectUV, positionWorldDirection, texture, Node, cubeTexture, NodeUpdateType, nodeProxy, LightingNode, materialEnvRotation, materialSpecularStrength, materialReflectivity, negateOnBackSide, normalViewGeometry, materialLightMap, BRDF_Lambert, positionViewDirection, F_Schlick, specularColor, shininess, materialShininess, materialSpecular, iridescenceThickness, iridescenceIOR, metalness, Schlick_to_F0, cameraPosition, positionWorld, normalWorld, roughness, diffuseContribution, specularColorBlended, specularF90, modelWorldMatrix, cameraViewMatrix, ior, thickness, attenuationColor, attenuationDistance, dispersion, transmission, DFGLUT, EON_DirectionalAlbedo, diffuseRoughness, iridescence, EnvironmentBRDF_MultiScattering, BRDF_Sheen, sheenRoughness, sheen, clearcoatNormalView, BRDF_GGX, clearcoatRoughness, retroreflectivity, BRDF_EON, positionView, LTC_Uv, mat3, LTC_Evaluate, bentNormalView, EnvironmentBRDF, clearcoat, pow4, Loop, length, refract, normalize, div, cameraViewport, screenSize, log2, textureBicubicLevel, log, exp, viewportMipTexture, clamp, pmremTexture, isolate, materialEnvIntensity, materialMetalness, materialRoughness, getRoughness, materialIOR, materialSpecularColor, materialSpecularIntensity, min, pow2, materialDiffuseRoughness, materialClearcoat, materialClearcoatRoughness, materialSheen, materialSheenRoughness, materialRetroreflectivity, materialIridescence, materialIridescenceIOR, materialIridescenceThickness, materialAnisotropy, anisotropy, alphaT, anisotropyT, TBNViewMatrix, anisotropyB, materialTransmission, materialThickness, materialAttenuationDistance, materialAttenuationColor, materialDispersion, materialClearcoatNormal, subBuild, materialReference, matcapUV, reference$1 as reference, materialRotation, rotate, materialPointSize, viewportSize, uniform, renderGroup, property, max, depthToViewZ, cameraNear, cameraFar, Discard, int, Break, LTC_Evaluate_Volume, BasicPointShadowFilter, BasicShadowFilter, VSMShadowFilter, hashString, hasZLayerShift, hashArray, ChainMap, Color4, backgroundIntensity, backgroundBlurriness, backgroundRotation, normalWorldGeometry, abs, select, textureSize, floor, nodeObject, stack, getTextureType, shaderStages, mergeContext, getTypeFromLength, setCurrentStack, FunctionNode, ParameterNode, isArrayAsParameter, defaultBuildStages, getCurrentStack, texture3D, AnalyticLightNode, lightTargetDirection, lightPosition, lightProjectionUV, getDistanceAttenuation, remap, atan, lightShadowMatrix, sub, acos, saturate, lightViewPosition, StackTrace, textureMatrix, screenUV, reference as reference$1, fog, densityFogFactor, rangeFogFactor, builtin, LightsNode, context, renderOutput, cross, sqrt, inverseSqrt, dot, ggxConvolution, uint, ggxIntegration, sphericalGaussianBlur, InspectorBase, highpModelViewMatrix, highpModelNormalViewMatrix, QuadMesh, CodeNode, TextureNode, vectorComponents, NodeAccess, VarNode, ExpressionNode, PointLightNode, linearToneMapping, reinhardToneMapping, cineonToneMapping, acesFilmicToneMapping, agxToneMapping, neutralToneMapping, output, StorageBufferAttribute } from './three.nodes.js';
 export { AONode, ArrayElementNode, ArrayNode, AssignNode, AtomicFunctionNode, AttributeNode, BarrierNode, BitcastNode, BitcountNode, BlendMode, BufferAttributeNode, BufferNode, BuiltinNode, BumpMapNode, BypassNode, ClippingNode, ColorSpaceNode, ComputeBuiltinNode, ComputeNode, ConditionalNode, ConstNode, ContextNode, ConvertNode, CubeTextureNode, DebugNode, DeferredNode, EventNode, FlipNode, FrontFacingNode, FunctionCallNode, FunctionOverloadingNode, IndexNode, InputNode, InspectorNode, IrradianceNode, IsolateNode, JoinNode, LightingContextNode, LoopNode, MRTNode, MaterialNode, MaterialReferenceNode, MathNode, MaxMipLevelNode, MemberNode, ModelNode, NodeError, NodeMaterialObserver, NodeShaderStage, NodeType, NodeUtils, NormalMapNode, Object3DNode, OperatorNode, OutputStructNode, OverrideContextNode, PMREMNode, PackFloatNode, Packed4x8IntegerNode, PassNode, PointShadowNode, PointUVNode, PropertyNode, RTTNode, RangeNode, ReferenceAttributeNode, ReferenceBaseNode, ReferenceNode, ReflectorNode, RenderOutputNode, RendererReferenceNode, RendererUtils, RotateNode, SampleNode, SetNode, ShadowBaseNode, ShadowNode, SplitNode, StackNode, StorageBufferNode, StorageInstancedBufferAttribute, StorageStructNode, StorageTexture3DNode, StorageTextureNode, StructNode, StructTypeNode, SubBuildNode, SubgroupFunctionNode, Three_Nodes as TSL, Texture3DNode, TextureSizeNode, ToneMappingNode, ToonOutlinePassNode, UniformArrayNode, UniformGroupNode, UniformNode, UnpackFloatNode, UserDataNode, VaryingNode, VelocityNode, VertexColorNode, ViewportDepthNode, ViewportDepthTextureNode, ViewportSharedTextureNode, ViewportTextureNode, WorkgroupInfoNode, defaultShaderStages } from './three.nodes.js';
 
 /**
@@ -1153,6 +1153,7 @@ class CubeRenderTarget extends RenderTarget {
 		material.blending = NoBlending;
 
 		const mesh = new Mesh( geometry, material );
+		mesh.zLayer = 0;
 
 		const scene = new Scene();
 		scene.add( mesh );
@@ -1651,6 +1652,19 @@ class BasicLightingModel extends LightingModel {
 	}
 
 	/**
+	 * Lights have no effect on basic materials, so the model is only evaluated
+	 * for material lightings like environment maps, light maps or AO.
+	 *
+	 * @param {LightsNode} lightsNode - The lights node.
+	 * @return {boolean} Whether the lighting model is required or not.
+	 */
+	isRequired( /*lightsNode*/ ) {
+
+		return false;
+
+	}
+
+	/**
 	 * Implements the baked indirect lighting with its modulation.
 	 *
 	 * @param {NodeBuilder} builder - The current node builder.
@@ -1843,6 +1857,12 @@ class MeshBasicNodeMaterial extends NodeMaterial {
 	 */
 	setupLightingModel() {
 
+		if ( this.lightsNode !== null ) {
+
+			warnOnce( 'MeshBasicNodeMaterial: "lightsNode" is not supported.' );
+
+		}
+
 		return new BasicLightingModel();
 
 	}
@@ -1922,6 +1942,18 @@ class PhongLightingModel extends BasicLightingModel {
 		 * @default true
 		 */
 		this.specular = specular;
+
+	}
+
+	/**
+	 * Unlike the basic model, this model is affected by lights.
+	 *
+	 * @param {LightsNode} lightsNode - The lights node.
+	 * @return {boolean} Whether the lighting model is required or not.
+	 */
+	isRequired( lightsNode ) {
+
+		return lightsNode.hasLights !== false;
 
 	}
 
@@ -3800,8 +3832,8 @@ class MeshPhysicalNodeMaterial extends MeshStandardNodeMaterial {
 
 		/**
 		 * The retroreflective strength of physical materials is by default inferred from the
-		 * `retroreflectivity` property. This node property allows to overwrite the default
-		 * and define the retroreflective strength with a node instead.
+		 * `retroreflectivity` and `retroreflectivityMap` properties. This node property allows to overwrite the
+		 * default and define the retroreflective strength with a node instead.
 		 *
 		 * If you don't want to overwrite the retroreflective strength but modify the existing
 		 * value instead, use {@link materialRetroreflectivity}.
@@ -5539,7 +5571,7 @@ class Animation {
 
 let _id$a = 0;
 const _protoKeysCache = new WeakMap();
-const _cacheKeyValues$1 = [ 0, 0, 0, 0, 0 ];
+const _cacheKeyValues$1 = [ 0, 0, 0, 0, 0, 0 ];
 const _enumProperties = [ 'side', 'blending', 'combine', 'normalMapType' ];
 
 function getKeys( obj ) {
@@ -6570,6 +6602,22 @@ class RenderObject {
 		_cacheKeyValues$1[ 2 ] = this.object.receiveShadow ? 1 : 0;
 		_cacheKeyValues$1[ 3 ] = this.renderer.contextNode.id;
 		_cacheKeyValues$1[ 4 ] = this.renderer.contextNode.version;
+		_cacheKeyValues$1[ 5 ] = hasZLayerShift( this ) ? 1 : 0;
+
+		// drop the decal entries of the previous object
+		_cacheKeyValues$1.length = 6;
+
+		if ( this.object.children.length !== 0 ) {
+
+			let decal;
+
+			for ( let i = 0; ( decal = nthDecal( this.object, i ) ) !== null; i ++ ) {
+
+				_cacheKeyValues$1.push( decal.map !== null ? decal.map.id : -1 );
+
+			}
+
+		}
 
 		return hashArray( _cacheKeyValues$1 );
 
@@ -9118,7 +9166,7 @@ class Bindings extends DataMap {
 	}
 
 	/**
-	 * Updates only the shared uniform buffers of the given render object.
+	 * Updates only the shared uniform and storage buffers of the given render object.
 	 *
 	 * @param {RenderObject} renderObject - The render object.
 	 */
@@ -9130,21 +9178,23 @@ class Bindings extends DataMap {
 
 			for ( const binding of bindGroup.bindings ) {
 
-				if ( ( binding.isNodeUniformsGroup === true || binding.isNodeUniformBuffer === true ) && binding.groupNode.shared === true ) {
+				const isSharedBinding = ( binding.isNodeUniformsGroup === true || binding.isNodeUniformBuffer === true || binding.isNodeStorageBuffer === true ) && binding.groupNode.shared === true;
 
-					const updatedGroup = this.nodes.updateGroup( binding );
+				if ( isSharedBinding ) {
 
-					if ( updatedGroup === false ) continue;
+					if ( binding.isNodeStorageBuffer === true ) {
 
-					const updated = binding.update();
+						this._updateStorageBuffer( binding );
 
-					if ( updated ) {
+					} else {
 
-						this.backend.updateBinding( binding );
+						if ( this.nodes.updateGroup( binding ) === true ) {
+
+							this._updateUniformBuffer( binding );
+
+						}
 
 					}
-
-					if ( binding.updateRanges.length > 0 ) binding.clearUpdateRanges();
 
 				}
 
@@ -9219,10 +9269,7 @@ class Bindings extends DataMap {
 
 					} else if ( binding.isStorageBuffer ) {
 
-						const attribute = binding.attribute;
-						const attributeType = attribute.isIndirectStorageBufferAttribute ? AttributeType.INDIRECT : AttributeType.STORAGE;
-
-						this.attributes.update( attribute, attributeType );
+						this._updateStorageBuffer( binding );
 
 					}
 
@@ -9315,6 +9362,41 @@ class Bindings extends DataMap {
 	}
 
 	/**
+	 * Updates the attribute of the given storage buffer binding.
+	 *
+	 * @private
+	 * @param {NodeStorageBuffer} binding - The storage buffer binding.
+	 */
+	_updateStorageBuffer( binding ) {
+
+		const attribute = binding.attribute;
+		const attributeType = attribute.isIndirectStorageBufferAttribute ? AttributeType.INDIRECT : AttributeType.STORAGE;
+
+		this.attributes.update( attribute, attributeType );
+
+	}
+
+	/**
+	 * Updates the given uniform buffer binding.
+	 *
+	 * @private
+	 * @param {UniformBuffer} binding - The uniform buffer binding.
+	 */
+	_updateUniformBuffer( binding ) {
+
+		const updated = binding.update();
+
+		if ( updated ) {
+
+			this.backend.updateBinding( binding );
+
+		}
+
+		if ( binding.updateRanges.length > 0 ) binding.clearUpdateRanges();
+
+	}
+
+	/**
 	 * Updates the given array of bindings.
 	 *
 	 * @param {Array<BindGroup>} bindings - The bind groups.
@@ -9360,11 +9442,9 @@ class Bindings extends DataMap {
 			if ( binding.isStorageBuffer ) {
 
 				const attribute = binding.attribute;
-				const attributeType = attribute.isIndirectStorageBufferAttribute ? AttributeType.INDIRECT : AttributeType.STORAGE;
-
 				const bindingData = backend.get( binding );
 
-				this.attributes.update( attribute, attributeType );
+				this._updateStorageBuffer( binding );
 
 				// generation: a new buffer is created if the attribute has been disposed while in use
 
@@ -9388,13 +9468,7 @@ class Bindings extends DataMap {
 
 			if ( binding.isUniformBuffer ) {
 
-				const updated = binding.update();
-
-				if ( updated ) {
-
-					backend.updateBinding( binding );
-
-				}
+				this._updateUniformBuffer( binding );
 
 			} else if ( binding.isSampledTexture ) {
 
@@ -9479,12 +9553,6 @@ class Bindings extends DataMap {
 
 			}
 
-			if ( binding.isBuffer && binding.updateRanges.length > 0 ) {
-
-				binding.clearUpdateRanges();
-
-			}
-
 		}
 
 		if ( needsBindingsUpdate === true ) {
@@ -9528,7 +9596,7 @@ function painterSortStable( a, b ) {
 
 	} else {
 
-		return a.id - b.id;
+		return a.object._effectiveZLayer - b.object._effectiveZLayer || a.id - b.id;
 
 	}
 
@@ -9559,7 +9627,7 @@ function reversePainterSortStable( a, b ) {
 
 	} else {
 
-		return a.id - b.id;
+		return a.object._effectiveZLayer - b.object._effectiveZLayer || a.id - b.id;
 
 	}
 
@@ -10667,7 +10735,6 @@ class Textures extends DataMap {
 			depthTexture = new DepthTexture();
 
 			depthTexture.format = renderTarget.stencilBuffer ? DepthStencilFormat : DepthFormat;
-			depthTexture.type = this.renderer.reversedDepthBuffer === true ? FloatType : ( renderTarget.stencilBuffer ? UnsignedInt248Type : UnsignedIntType );
 			depthTexture.image.width = mipWidth;
 			depthTexture.image.height = mipHeight;
 			depthTexture.image.depth = size.depth;
@@ -10680,6 +10747,14 @@ class Textures extends DataMap {
 		if ( depthTexture ) {
 
 			depthTexture.isArrayTexture = useArrayDepth;
+
+			// Integer depth loses distant surfaces, so an integer type is not honored. XR depth textures belong to the runtime.
+			if ( ( renderTarget.isXRRenderTarget !== true || renderTarget._autoAllocateDepthBuffer === true ) && depthTexture.type !== FloatType ) {
+
+				depthTexture.type = FloatType;
+				depthTexture.needsUpdate = true;
+
+			}
 
 		}
 
@@ -11416,6 +11491,7 @@ class Background extends DataMap {
 				sceneData.backgroundMesh = backgroundMesh = new Mesh( new SphereGeometry( 1, 32, 32 ), nodeMaterial );
 				backgroundMesh.frustumCulled = false;
 				backgroundMesh.name = 'Background.mesh';
+				backgroundMesh.zLayer = 0;
 
 				function onBackgroundDispose() {
 
@@ -14596,7 +14672,7 @@ class NodeBuilder {
 	 * Generates the array declaration string.
 	 *
 	 * @param {string} type - The type.
-	 * @param {?number} [count] - The count.
+	 * @param {number} count - The count.
 	 * @return {string} The generated value as a shader string.
 	 */
 	generateArrayDeclaration( type, count ) {
@@ -14609,7 +14685,7 @@ class NodeBuilder {
 	 * Generates the array shader string for the given type and value.
 	 *
 	 * @param {string} type - The type.
-	 * @param {?number} [count] - The count.
+	 * @param {number} count - The count.
 	 * @param {?Array<Node>} [values=null] - The default values.
 	 * @return {string} The generated value as a shader string.
 	 */
@@ -14645,7 +14721,7 @@ class NodeBuilder {
 	 * Generates the struct shader string.
 	 *
 	 * @param {string} type - The type.
-	 * @param {Array<Object>} [membersLayout] - The count.
+	 * @param {Array<Object>} membersLayout - The layout of the struct members.
 	 * @param {?Array<Node>} [values=null] - The default values.
 	 * @return {string} The generated value as a shader string.
 	 */
@@ -15408,7 +15484,13 @@ class NodeBuilder {
 	 */
 	getDataFromNode( node, shaderStage = this.shaderStage, cache = null ) {
 
-		cache = cache === null ? ( node.isGlobal( this ) ? this.globalCache : this.cache ) : cache;
+		if ( cache === null ) {
+
+			cache = this.cache;
+
+			if ( cache !== this.globalCache && node.isGlobal( this ) ) cache = this.globalCache;
+
+		}
 
 		let nodeData = cache.getData( node );
 
@@ -15420,11 +15502,14 @@ class NodeBuilder {
 
 		}
 
-		if ( nodeData[ shaderStage ] === undefined ) nodeData[ shaderStage ] = new NodeData();
-
-		//
-
 		let data = nodeData[ shaderStage ];
+
+		if ( data === undefined ) {
+
+			data = new NodeData();
+			nodeData[ shaderStage ] = data;
+
+		}
 
 		if ( this.subBuildLayers.length === 0 ) return data;
 
@@ -20874,7 +20959,7 @@ class XRManager extends EventDispatcher {
 	/**
 	 * Returns the foveation value.
 	 *
-	 * @return {number|undefined} The foveation value.
+	 * @return {number} The foveation value.
 	 */
 	getFoveation() {
 
@@ -21170,7 +21255,8 @@ class XRManager extends EventDispatcher {
 
 		const webgpuBinding = this.getWebGPUBinding();
 		const projectionLayerInit = {
-			colorFormat: webgpuBinding.getPreferredColorFormat()
+			colorFormat: webgpuBinding.getPreferredColorFormat(),
+			scaleFactor: this.getFramebufferScaleFactor()
 		};
 
 		// Request depth unless the runtime reports that it does not use it.
@@ -21397,6 +21483,7 @@ class XRManager extends EventDispatcher {
 		material.map.offset.y = 1;
 		material.map.repeat.y = -1;
 		const plane = new Mesh( geometry, material );
+		plane.zLayer = 0;
 		plane.position.copy( translation );
 		plane.quaternion.copy( quaternion );
 
@@ -21492,6 +21579,7 @@ class XRManager extends EventDispatcher {
 		material.map.offset.y = 1;
 		material.map.repeat.y = -1;
 		const plane = new Mesh( geometry, material );
+		plane.zLayer = 0;
 		plane.position.copy( translation );
 		plane.quaternion.copy( quaternion );
 
@@ -21692,9 +21780,7 @@ class XRManager extends EventDispatcher {
 				let depthType = null;
 				let glDepthFormat = null;
 
-				const attributes = gl.getContextAttributes();
 				await renderer.backend.makeXRCompatible();
-				this.setFoveation( this.getFoveation() );
 
 				if ( renderer.depth ) {
 
@@ -21707,7 +21793,7 @@ class XRManager extends EventDispatcher {
 				const projectionlayerInit = {
 					colorFormat: gl.RGBA8,
 					depthFormat: glDepthFormat,
-					scaleFactor: this._framebufferScaleFactor,
+					scaleFactor: this.getFramebufferScaleFactor(),
 					clearOnAccess: false
 				};
 
@@ -21739,7 +21825,7 @@ class XRManager extends EventDispatcher {
 						colorSpace: renderer.outputColorSpace,
 						depthTexture: depthTexture,
 						stencilBuffer: renderer.stencil,
-						samples: attributes.antialias ? 4 : 0,
+						samples: renderer.samples > 0 && renderer._needsOutputConversion === false ? 4 : 0,
 						resolveDepthBuffer: ( glProjLayer.ignoreDepthValues === false ),
 						resolveStencilBuffer: ( glProjLayer.ignoreDepthValues === false ),
 						storeMultisampledColorBuffer: false,
@@ -21782,10 +21868,9 @@ class XRManager extends EventDispatcher {
 
 				// fallback to XRWebGLLayer
 				await renderer.backend.makeXRCompatible();
-				this.setFoveation( this.getFoveation() );
 
 				const layerInit = {
-					antialias: renderer.currentSamples > 0,
+					antialias: renderer.samples > 0 && renderer._needsOutputConversion === false,
 					alpha: true,
 					depth: renderer.depth,
 					stencil: renderer.stencil,
@@ -21817,6 +21902,8 @@ class XRManager extends EventDispatcher {
 			}
 
 			//
+
+			this.setFoveation( this.getFoveation() );
 
 			renderer._animation.setAnimationLoop( this._onAnimationFrame );
 			renderer._animation.setContext( session );
@@ -21975,6 +22062,7 @@ function updateUserCamera( camera, cameraXR, parent ) {
 
 	camera.projectionMatrix.copy( cameraXR.projectionMatrix );
 	camera.projectionMatrixInverse.copy( cameraXR.projectionMatrixInverse );
+	camera._reversedDepth = cameraXR.reversedDepth;
 
 	if ( camera.isPerspectiveCamera ) {
 
@@ -22314,6 +22402,19 @@ function onAnimationFrame( time, frame ) {
 			camera.matrix.fromArray( view.transform.matrix );
 			camera.matrix.decompose( camera.position, camera.quaternion, camera.scale );
 			camera.projectionMatrix.fromArray( view.projectionMatrix );
+
+			// The runtime delivers standard depth, with a [-1, 1] range for WebGL.
+			if ( renderer.reversedDepthBuffer === true ) {
+
+				if ( webgpuViewData === null ) toNormalizedProjectionMatrix( camera.projectionMatrix );
+
+				toReversedProjectionMatrix( camera.projectionMatrix );
+
+				camera._reversedDepth = true;
+				cameraXR._reversedDepth = true;
+
+			}
+
 			camera.projectionMatrixInverse.copy( camera.projectionMatrix ).invert();
 			camera.viewport.set( viewport.x, viewport.y, viewport.width, viewport.height );
 
@@ -22740,6 +22841,37 @@ class CanvasTarget extends EventDispatcher {
 const _vector4$1 = /*@__PURE__*/ new Vector4();
 
 /**
+ * Describes an object without a layer, or the root of several, in a way that lets its author find it.
+ *
+ * @private
+ * @param {Object3D} object - The 3D object.
+ * @return {string} The description.
+ */
+function describe( object ) {
+
+	const { name, type, geometry, parent } = object;
+	const zLayer = getZLayer( object );
+
+	let text = type;
+
+	if ( name ) text += ` "${ name }"`;
+	else if ( geometry !== undefined ) text += ` with a ${ geometry.type }`;
+
+	if ( parent !== null ) {
+
+		if ( ! name ) text += `, children[ ${ parent.children.indexOf( object ) } ]`;
+
+		text += ` in ${ parent.type }${ parent.name ? ` "${ parent.name }"` : '' }`;
+
+	}
+
+	if ( zLayer !== null ) text += `: its zLayer ${ typeof zLayer === 'string' ? `"${ zLayer }"` : String( zLayer ) } is not a finite number`;
+
+	return text;
+
+}
+
+/**
  * Decides which objects of a scene are rendered and how they are submitted to the render list.
  * The default implementation performs frustum culling and pushes every renderable object as a
  * separate render item. Subclasses can override the hooks {@link StandardDrawingPipeline#isCulled} and
@@ -22797,6 +22929,26 @@ class StandardDrawingPipeline {
 		 */
 		this._bundleDepth = 0;
 
+		/**
+		 * The objects without an effective {@link Object3D#zLayer} that the current render call and
+		 * its nested ones came across. The outermost render call throws an error that lists them.
+		 *
+		 * @type {Set<Object3D>}
+		 * @readonly
+		 */
+		this.objectsWithoutZLayer = new Set();
+
+		/**
+		 * Whether the last projection came across an object without an effective {@link Object3D#zLayer}.
+		 * Its render call draws no objects. Others nested in it or around it still do, because
+		 * their results can be cached, like environment maps.
+		 *
+		 * @type {boolean}
+		 * @readonly
+		 * @default false
+		 */
+		this.missesZLayer = false;
+
 	}
 
 	/**
@@ -22822,6 +22974,8 @@ class StandardDrawingPipeline {
 	 * @param {RenderContext} renderContext - The render context.
 	 */
 	begin( camera, renderContext ) {
+
+		this.missesZLayer = false;
 
 		this._projScreenMatrix.multiplyMatrices( camera.projectionMatrix, camera.matrixWorldInverse );
 
@@ -22862,6 +23016,53 @@ class StandardDrawingPipeline {
 	finishRenderList( renderList ) {
 
 		renderList.finish();
+
+	}
+
+	/**
+	 * Forgets the objects without a layer and throws an error that lists them, if there are any.
+	 *
+	 * @throws {Error} If an object has no layer.
+	 */
+	throwZLayerError() {
+
+		const count = this.objectsWithoutZLayer.size;
+
+		if ( count === 0 ) return;
+
+		// a loaded model takes one line, because one layer on its root is enough
+
+		const trees = new Map();
+
+		for ( const object of this.objectsWithoutZLayer ) {
+
+			let root = object;
+
+			while ( root.zLayer === null && root.parent !== null && root.parent.isScene !== true ) root = root.parent;
+
+			if ( trees.has( root ) === false ) trees.set( root, [] );
+
+			trees.get( root ).push( object );
+
+		}
+
+		this.objectsWithoutZLayer.clear();
+
+		const lines = Array.from( trees ).slice( 0, 20 ).map( ( [ root, objects ] ) => {
+
+			if ( objects.length === 1 ) return '- ' + describe( objects[ 0 ] );
+
+			const names = objects.slice( 0, 5 ).map( ( { name, type } ) => name ? `${ type } "${ name }"` : type );
+
+			if ( objects.length > 5 ) names.push( '...' );
+
+			return `- ${ objects.length } objects in the tree of ${ describe( root ) }: ${ names.join( ', ' ) }`;
+
+		} );
+
+		if ( trees.size > 20 ) lines.push( `- and ${ trees.size - 20 } more` );
+
+		throw new Error( `THREE.WebGPURenderer: ${ count === 1 ? '1 object has' : count + ' objects have' } no zLayer, so nothing was drawn:\n${ lines.join( '\n' ) }\nSet object.zLayer = 0, once on the root of a group or loaded model (gltf.scene.zLayer = 0): children take it over, but not from the Scene. A surface that lies on another one needs a higher number, also as its child: wall.zLayer = 0, poster.zLayer = 1. This is not object.layers, which decides what a camera sees.` );
 
 	}
 
@@ -22911,12 +23112,14 @@ class StandardDrawingPipeline {
 	 * @param {number} groupOrder - The group order is derived from the `renderOrder` of groups and is used to group 3D objects within groups.
 	 * @param {RenderList} renderList - The current render list.
 	 * @param {ClippingContext} clippingContext - The current clipping context.
+	 * @param {?number} [inheritedZLayer] - The layer that the object takes over if it has none, see {@link Object3D#zLayer}. Computed from its ancestors by default.
 	 */
-	project( object, camera, groupOrder, renderList, clippingContext ) {
+	project( object, camera, groupOrder, renderList, clippingContext, inheritedZLayer = getZLayer( object.parent ) ) {
 
 		if ( object.visible === false ) return;
 
 		const renderer = this.renderer;
+		const zLayer = object.zLayer === null || object.isScene === true ? inheritedZLayer : object.zLayer;
 		const visible = object.layers.test( camera.layers );
 
 		if ( visible ) {
@@ -22931,11 +23134,21 @@ class StandardDrawingPipeline {
 
 				if ( object.autoUpdate === true && clippingContext.shadowPass !== true ) object.update( camera );
 
+				// the camera decides which levels are hidden, so they are not projected but checked
+
+				for ( const { object: level } of object.levels ) {
+
+					if ( level.visible === false ) this._checkHiddenLevel( level, camera, zLayer );
+
+				}
+
 			} else if ( object.isLight ) {
 
 				renderList.pushLight( object );
 
 			} else if ( object.isSprite ) {
+
+				this._checkZLayer( object, zLayer );
 
 				if ( this.isCulled( object, camera ) === false ) {
 
@@ -22960,6 +23173,8 @@ class StandardDrawingPipeline {
 				error( 'Renderer: Objects of type THREE.LineLoop are not supported. Please use THREE.Line or THREE.LineSegments.' );
 
 			} else if ( object.isMesh || object.isLine || object.isPoints ) {
+
+				this._checkZLayer( object, zLayer );
 
 				if ( this.isCulled( object, camera ) === false ) {
 
@@ -23039,7 +23254,7 @@ class StandardDrawingPipeline {
 
 				for ( let i = 0, l = children.length; i < l; i ++ ) {
 
-					this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
+					this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
 
 				}
 
@@ -23065,7 +23280,68 @@ class StandardDrawingPipeline {
 
 		for ( let i = 0, l = children.length; i < l; i ++ ) {
 
-			this.project( children[ i ], camera, groupOrder, renderList, clippingContext );
+			this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
+
+		}
+
+	}
+
+	/**
+	 * Returns the effective layer of the given object, see {@link Object3D#zLayer}. It walks to the
+	 * ancestors, so do not call it more often than necessary.
+	 *
+	 * @protected
+	 * @param {Object3D} object - The 3D object.
+	 * @return {?number} The layer, or `null` if there is none.
+	 */
+	getZLayer( object ) {
+
+		return getZLayer( object );
+
+	}
+
+	/**
+	 * Remembers the objects without a layer in a hidden level of a LOD.
+	 *
+	 * @private
+	 * @param {Object3D} object - The level or one of its descendants.
+	 * @param {Camera} camera - The camera.
+	 * @param {?number} inheritedZLayer - The layer that the object takes over if it has none.
+	 */
+	_checkHiddenLevel( object, camera, inheritedZLayer ) {
+
+		const zLayer = object.zLayer === null ? inheritedZLayer : object.zLayer;
+
+		// the descendants take over the layer
+
+		if ( Number.isFinite( zLayer ) ) return;
+
+		if ( object.layers.test( camera.layers ) && ( object.isMesh || object.isLine || object.isPoints || object.isSprite ) ) this._checkZLayer( object, zLayer );
+
+		for ( const child of object.children ) {
+
+			if ( child.visible === true ) this._checkHiddenLevel( child, camera, zLayer );
+
+		}
+
+	}
+
+	/**
+	 * Stores the effective layer of the given object, and remembers the object if there is none. Must be
+	 * called before culling, otherwise the error would depend on where the camera looks.
+	 *
+	 * @private
+	 * @param {Object3D} object - The 3D object.
+	 * @param {?number} zLayer - The effective layer.
+	 */
+	_checkZLayer( object, zLayer ) {
+
+		object._effectiveZLayer = zLayer;
+
+		if ( Number.isFinite( zLayer ) === false ) {
+
+			this.objectsWithoutZLayer.add( object );
+			this.missesZLayer = true;
 
 		}
 
@@ -23099,6 +23375,7 @@ class CubeMapGenerator {
 
 		this._cubeCamera = new CubeCamera( 1, 10, null );
 		this._boxMesh = new Mesh( new BoxGeometry( 5, 5, 5 ), null );
+		this._boxMesh.zLayer = 0;
 
 		this._cubemapMaterial = null;
 		this._equirectMaterial = null;
@@ -23693,21 +23970,25 @@ class PMREMGenerator {
 
 		const cubeCamera = new CubeCamera( near, far, sourceTarget );
 		cubeCamera.position.copy( position );
-		cubeCamera.update( renderer, scene );
 
-		renderer.autoClear = autoClear;
-		renderer.autoClearColor = autoClearColor;
-		renderer.autoClearDepth = autoClearDepth;
-		renderer.autoClearStencil = autoClearStencil;
+		try {
 
-		scene.background = background;
+			cubeCamera.update( renderer, scene );
 
-		if ( sigma > 0 ) {
+		} finally {
+
+			renderer.autoClear = autoClear;
+			renderer.autoClearColor = autoClearColor;
+			renderer.autoClearDepth = autoClearDepth;
+			renderer.autoClearStencil = autoClearStencil;
+
+			scene.background = background;
 
 			sourceTarget.texture.mipmapsAutoUpdate = true;
-			this._blur( pmremTarget, sigma );
 
 		}
+
+		if ( sigma > 0 ) this._blur( pmremTarget, sigma );
 
 		this._applyPMREM( pmremTarget );
 
@@ -24089,9 +24370,6 @@ const _vector4 = /*@__PURE__*/ new Vector4();
 
 const _shadowSide = { [ FrontSide ]: BackSide, [ BackSide ]: FrontSide, [ DoubleSide ]: DoubleSide };
 
-// The time in milliseconds an async compilation works before it yields to the main thread.
-const _compileYieldInterval = 8;
-
 // The maximum number of pipelines an async compilation creates at the same time.
 // Too many pipelines in flight stall the rendering of new frames.
 const _maxCompilingPipelines = 16;
@@ -24105,8 +24383,14 @@ const _maxCompilingPipelines = 16;
  */
 class CompileScheduler {
 
-	constructor() {
+	/**
+	 * Constructs a new compile scheduler.
+	 *
+	 * @param {number} [yieldInterval=8] - The time budget in milliseconds.
+	 */
+	constructor( yieldInterval = 8 ) {
 
+		this.yieldInterval = yieldInterval;
 		this.lastYieldTime = performance.now();
 
 	}
@@ -24118,7 +24402,7 @@ class CompileScheduler {
 	 */
 	needsYield() {
 
-		return performance.now() - this.lastYieldTime >= _compileYieldInterval;
+		return performance.now() - this.lastYieldTime >= this.yieldInterval;
 
 	}
 
@@ -24177,8 +24461,6 @@ class Renderer {
 	 * Renderer options.
 	 *
 	 * @typedef {Object} Renderer~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not. Ignored when a reversed depth buffer is in use.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -24212,8 +24494,6 @@ class Renderer {
 		//
 
 		const {
-			logarithmicDepthBuffer = false,
-			reversedDepthBuffer = false,
 			alpha = true,
 			depth = true,
 			stencil = false,
@@ -24277,23 +24557,34 @@ class Renderer {
 		this.alpha = alpha;
 
 		/**
-		 * Whether logarithmic depth buffer is enabled or not. It is disabled
-		 * on initialization when a reversed depth buffer is in use.
+		 * Whether depth is stored logarithmically. The backend turns this on
+		 * during initialization when the device cannot reverse depth.
 		 *
 		 * @type {boolean}
 		 * @default false
 		 * @readonly
 		 */
-		this.logarithmicDepthBuffer = logarithmicDepthBuffer;
+		this.logarithmicDepthBuffer = false;
 
 		/**
-		 * Whether reversed depth buffer is enabled or not.
+		 * Whether depth is stored reversed, as a 32 bit float. This is not an
+		 * option, because distant surfaces z-fight without it.
 		 *
 		 * @type {boolean}
-		 * @default false
+		 * @default true
 		 * @readonly
 		 */
-		this.reversedDepthBuffer = reversedDepthBuffer;
+		this.reversedDepthBuffer = true;
+
+		/**
+		 * Whether a render pipeline draws a full-screen quad that already converts the output,
+		 * so it writes straight to the canvas.
+		 *
+		 * @private
+		 * @type {boolean}
+		 * @default false
+		 */
+		this._convertsOutputInline = false;
 
 		/**
 		 * Defines the output color space of the renderer.
@@ -24819,6 +25110,16 @@ class Renderer {
 		this._callDepth = -1;
 
 		/**
+		 * The number of `render()` calls in progress. Unlike `_callDepth`, it still counts the
+		 * outer call while `Scene.onAfterRender()` runs.
+		 *
+		 * @private
+		 * @type {number}
+		 * @default 0
+		 */
+		this._openRenderCalls = 0;
+
+		/**
 		 * A reference to the promise which initializes the renderer.
 		 *
 		 * @private
@@ -25029,14 +25330,6 @@ class Renderer {
 
 			}
 
-			if ( this.logarithmicDepthBuffer === true && this.reversedDepthBuffer === true ) {
-
-				warn( 'WebGPURenderer: Logarithmic depth buffer is ignored when reversed depth buffer is enabled.' );
-
-				this.logarithmicDepthBuffer = false;
-
-			}
-
 			this._nodes = new NodeManager( this, backend );
 			this._animation = new Animation( this, this._nodes, this.info );
 			this._attributes = new Attributes( backend, this.info );
@@ -25089,6 +25382,15 @@ class Renderer {
 	}
 
 	/**
+	 * Compile options.
+	 *
+	 * @typedef {Object} Renderer~CompileOptions
+	 * @property {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+	 * @property {number} [yieldInterval=8] - The time in milliseconds the compilation works before it yields
+	 * to the main thread. Higher values shorten the compilation but lower the frame rate in the meantime.
+	 */
+
+	/**
 	 * Compiles all materials in the given scene. This can be useful to avoid a
 	 * phenomenon which is called "shader compilation stutter", which occurs when
 	 * rendering an object with a new shader for the first time.
@@ -25102,10 +25404,20 @@ class Renderer {
 	 * @param {Object3D} scene - The scene or 3D object to precompile.
 	 * @param {Camera} camera - The camera that is used to render the scene.
 	 * @param {?Scene} [targetScene=null] - If the first argument is a 3D object, this parameter must represent the scene the 3D object is going to be added.
-	 * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+	 * @param {Renderer~CompileOptions} [options] - The compile options.
 	 * @return {Promise} A Promise that resolves when the compile has been finished.
 	 */
-	async compileAsync( scene, camera, targetScene = null, onProgress = null ) {
+	async compileAsync( scene, camera, targetScene = null, options = {} ) {
+
+		if ( typeof options === 'function' ) {
+
+			warnOnce( 'Renderer: The "onProgress" parameter of "compileAsync()" has been moved to the "options" parameter.' ); // @deprecated r189
+
+			options = { onProgress: options };
+
+		}
+
+		const { onProgress = null, yieldInterval } = options;
 
 		if ( this._isDeviceLost === true ) return;
 
@@ -25209,6 +25521,8 @@ class Renderer {
 
 			this.drawingPipeline.finishRenderList( renderList );
 
+			this.drawingPipeline.throwZLayerError();
+
 			//
 
 			if ( renderTarget !== null ) {
@@ -25262,7 +25576,7 @@ class Renderer {
 		const total = compilationPromises.length;
 		let loaded = 0;
 
-		const scheduler = new CompileScheduler();
+		const scheduler = new CompileScheduler( yieldInterval );
 		const compilingPipelines = new Set();
 
 		const onLoaded = () => {
@@ -25283,7 +25597,7 @@ class Renderer {
 
 				// compute work queued by the drawing pipeline, e.g. its culling
 
-				await this.compileComputeAsync( item.computeNodes );
+				await this.compileComputeAsync( item.computeNodes, { yieldInterval } );
 
 				onLoaded();
 
@@ -25318,6 +25632,8 @@ class Renderer {
 				this._finishPreCompile();
 
 			}
+
+			this._throwNestedZLayerError();
 
 			if ( pipelinePromises.length > 0 ) {
 
@@ -25448,10 +25764,20 @@ class Renderer {
 	 *
 	 * @async
 	 * @param {Node|Array<Node>} computeNodes - The compute node(s).
-	 * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
+	 * @param {Renderer~CompileOptions} [options] - The compile options.
 	 * @return {Promise} A Promise that resolves when the compile has been finished.
 	 */
-	async compileComputeAsync( computeNodes, onProgress = null ) {
+	async compileComputeAsync( computeNodes, options = {} ) {
+
+		if ( typeof options === 'function' ) {
+
+			warnOnce( 'Renderer: The "onProgress" parameter of "compileComputeAsync()" has been moved to the "options" parameter.' ); // @deprecated r189
+
+			options = { onProgress: options };
+
+		}
+
+		const { onProgress = null, yieldInterval } = options;
 
 		if ( this._isDeviceLost === true ) return;
 
@@ -25488,7 +25814,7 @@ class Renderer {
 		const pending = computeList.filter( isCompiling ).map( ( computeNode ) => compiling.get( computeNode ).promise.then( onLoaded ) );
 		const newNodes = computeList.filter( ( computeNode ) => isCompiling( computeNode ) === false );
 
-		const promise = newNodes.length > 0 ? this._compileComputeAsync( newNodes, onLoaded ) : Promise.resolve();
+		const promise = newNodes.length > 0 ? this._compileComputeAsync( newNodes, onLoaded, yieldInterval ) : Promise.resolve();
 		newNodes.forEach( ( computeNode ) => compiling.set( computeNode, { version: computeNode.version, promise } ) );
 
 		try {
@@ -25516,11 +25842,12 @@ class Renderer {
 	 * @async
 	 * @param {Array<Node>} computeList - The compute nodes.
 	 * @param {Function} onLoaded - Executed each time a compute node has been compiled.
+	 * @param {number} [yieldInterval] - The time in milliseconds the compilation works before it yields to the main thread.
 	 * @return {Promise} A Promise that resolves when the compile has been finished.
 	 */
-	async _compileComputeAsync( computeList, onLoaded ) {
+	async _compileComputeAsync( computeList, onLoaded, yieldInterval ) {
 
-		const scheduler = new CompileScheduler();
+		const scheduler = new CompileScheduler( yieldInterval );
 		const compilingPipelines = new Set();
 
 		const pipelines = this._pipelines;
@@ -25940,6 +26267,7 @@ class Renderer {
 	 *
 	 * @param {Object3D} scene - The scene or 3D object to render.
 	 * @param {Camera} camera - The camera to render the scene with.
+	 * @throws {Error} If a visible object has no {@link Object3D#zLayer}. Nothing is drawn then.
 	 */
 	render( scene, camera ) {
 
@@ -25951,7 +26279,38 @@ class Renderer {
 
 		this._animation.start();
 
-		this._renderScene( scene, camera );
+		this._openRenderCalls ++;
+
+		try {
+
+			this._renderScene( scene, camera );
+
+		} finally {
+
+			this._openRenderCalls --;
+
+		}
+
+		// a render call in Scene.onAfterRender() leaves the error to the outer one
+
+		if ( this._callDepth === -1 && this._openRenderCalls === 0 ) this._throwNestedZLayerError();
+
+	}
+
+	/**
+	 * Throws if a nested render call came across objects without a layer.
+	 *
+	 * @private
+	 */
+	_throwNestedZLayerError() {
+
+		if ( this.drawingPipeline.objectsWithoutZLayer.size === 0 ) return;
+
+		// passes draw once per frame, so the next render call has to start a new one
+
+		this._nodes.nodeFrame.frameId ++;
+
+		this.drawingPipeline.throwZLayerError();
 
 	}
 
@@ -26273,6 +26632,30 @@ class Renderer {
 
 		this.drawingPipeline.finishRenderList( renderList );
 
+		if ( this.drawingPipeline.missesZLayer === true ) {
+
+			if ( this._callDepth === 0 && this._openRenderCalls === 1 ) {
+
+				this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
+
+				if ( frameBufferTarget !== null ) this.setRenderTarget( outputRenderTarget, activeCubeFace, activeMipmapLevel );
+
+				sceneRef.onAfterRender( this, scene, camera, renderTarget );
+
+				this.inspector.finishRender( this.backend.getTimestampUID( renderContext ) );
+				this.info.finishRender();
+
+				this.drawingPipeline.throwZLayerError();
+
+			}
+
+			// the callers of a nested render, like passes and shadows, restore their state after it,
+			// so this one only draws nothing and the outermost render() throws
+
+			renderList.begin();
+
+		}
+
 		if ( this.sortObjects === true ) {
 
 			renderList.sort( this._opaqueSort, this._transparentSort );
@@ -26363,19 +26746,7 @@ class Renderer {
 
 		this.backend.finishRender( renderContext );
 
-		// restore render tree
-
-		nodeFrame.renderId = previousRenderId;
-		this._currentRenderContext = previousRenderContext;
-		this._currentRenderObjectFunction = previousRenderObjectFunction;
-		this._handleObjectFunction = previousHandleObjectFunction;
-		this._currentRenderBundle = previousRenderBundle;
-
-		this.lighting.finishRender( scene );
-
-		//
-
-		this._callDepth --;
+		this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
 
 		if ( frameBufferTarget !== null ) {
 
@@ -26397,6 +26768,31 @@ class Renderer {
 		//
 
 		return renderContext;
+
+	}
+
+	/**
+	 * Restores the state that `_renderScene()` replaced to support nested render calls.
+	 *
+	 * @private
+	 * @param {Object3D} scene - The rendered scene or 3D object.
+	 * @param {number} renderId - The previous render ID.
+	 * @param {?RenderContext} renderContext - The previous render context.
+	 * @param {?Function} renderObjectFunction - The previous render object function.
+	 * @param {?Function} handleObjectFunction - The previous handle object function.
+	 * @param {?RenderBundle} renderBundle - The previous render bundle.
+	 */
+	_restoreRenderTree( scene, renderId, renderContext, renderObjectFunction, handleObjectFunction, renderBundle ) {
+
+		this._nodes.nodeFrame.renderId = renderId;
+		this._currentRenderContext = renderContext;
+		this._currentRenderObjectFunction = renderObjectFunction;
+		this._handleObjectFunction = handleObjectFunction;
+		this._currentRenderBundle = renderBundle;
+
+		this.lighting.finishRender( scene );
+
+		this._callDepth --;
 
 	}
 
@@ -27082,12 +27478,28 @@ class Renderer {
 	}
 
 	/**
-	 * Returns `true` if a framebuffer target is needed to perform tone mapping, color space conversion or dithering.
+	 * Returns `true` if a framebuffer target is needed to perform tone mapping, color space conversion or dithering,
+	 * or to get a 32 bit float depth buffer with the WebGL backend.
 	 * If this is the case, the renderer allocates an internal render target for that purpose.
 	 *
 	 * @type {boolean}
 	 */
 	get needsFrameBufferTarget() {
+
+		// the depth buffer of a WebGL canvas is fixed point
+		const useFloatDepth = this.backend.isWebGLBackend === true && this.depth === true && this._renderTarget === null && this._outputRenderTarget === null && this._convertsOutputInline === false;
+
+		return this._needsOutputConversion || useFloatDepth;
+
+	}
+
+	/**
+	 * Whether the output needs tone mapping, color space conversion or dithering.
+	 *
+	 * @private
+	 * @type {boolean}
+	 */
+	get _needsOutputConversion() {
 
 		const useToneMapping = this.currentToneMapping !== NoToneMapping;
 		const useColorSpace = this.currentColorSpace !== ColorManagement.workingColorSpace;
@@ -28438,8 +28850,8 @@ class Renderer {
 	 * @param {Object3D} scene - The scene or 3D object to precompile.
 	 * @param {Camera} camera - The camera that is used to render the scene.
 	 * @param {?Scene} [targetScene=null] - If the first argument is a 3D object, this parameter must represent the scene the 3D object is going to be added.
-	 * @param {onProgressCallback} [onProgress] - Executed while the compilation is in progress.
-	 * @return {function(Object3D, Camera, ?Scene, ?onProgressCallback): Promise|undefined} A Promise that resolves when the compile has been finished.
+	 * @param {Renderer~CompileOptions} [options] - The compile options.
+	 * @return {function(Object3D, Camera, ?Scene, Renderer~CompileOptions): Promise|undefined} A Promise that resolves when the compile has been finished.
 	 */
 	get compile() {
 
@@ -36583,9 +36995,11 @@ class WebGLTextureUtils {
 
 		gl.bindRenderbuffer( gl.RENDERBUFFER, renderbuffer );
 
+		const useFloatDepth = depthTexture !== null && depthTexture.type === FloatType;
+
 		if ( depthBuffer && ! stencilBuffer ) {
 
-			let glInternalFormat = gl.DEPTH_COMPONENT24;
+			const glInternalFormat = useFloatDepth ? gl.DEPTH_COMPONENT32F : gl.DEPTH_COMPONENT24;
 
 			if ( useMultisampledRTT === true ) {
 
@@ -36594,16 +37008,6 @@ class WebGLTextureUtils {
 				multisampledRTTExt.renderbufferStorageMultisampleEXT( gl.RENDERBUFFER, Math.min( renderTarget.samples, this.backend.capabilities.getMaxSamples() ), glInternalFormat, width, height );
 
 			} else if ( samples > 0 ) {
-
-				if ( depthTexture && depthTexture.isDepthTexture ) {
-
-					if ( depthTexture.type === FloatType ) {
-
-						glInternalFormat = gl.DEPTH_COMPONENT32F;
-
-					}
-
-				}
 
 				gl.renderbufferStorageMultisample( gl.RENDERBUFFER, samples, glInternalFormat, width, height );
 
@@ -36617,25 +37021,15 @@ class WebGLTextureUtils {
 
 		} else if ( depthBuffer && stencilBuffer ) {
 
+			const glInternalFormat = useFloatDepth ? gl.DEPTH32F_STENCIL8 : gl.DEPTH24_STENCIL8;
+
 			if ( samples > 0 ) {
-
-				let glInternalFormat = gl.DEPTH24_STENCIL8;
-
-				if ( depthTexture && depthTexture.isDepthTexture ) {
-
-					if ( depthTexture.type === FloatType ) {
-
-						glInternalFormat = gl.DEPTH32F_STENCIL8;
-
-					}
-
-				}
 
 				gl.renderbufferStorageMultisample( gl.RENDERBUFFER, samples, glInternalFormat, width, height );
 
 			} else {
 
-				gl.renderbufferStorage( gl.RENDERBUFFER, gl.DEPTH_STENCIL, width, height );
+				gl.renderbufferStorage( gl.RENDERBUFFER, glInternalFormat, width, height );
 
 			}
 
@@ -37461,8 +37855,6 @@ class WebGLBackend extends Backend {
 	 * WebGLBackend options.
 	 *
 	 * @typedef {Object} WebGLBackend~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -37701,25 +38093,14 @@ class WebGLBackend extends Backend {
 		this.parallel = this.extensions.get( 'KHR_parallel_shader_compile' );
 		this.drawBuffersIndexedExt = this.extensions.get( 'OES_draw_buffers_indexed' );
 
-		if ( parameters.reversedDepthBuffer ) {
-
-			if ( this.extensions.has( 'EXT_clip_control' ) ) {
-
-				renderer.reversedDepthBuffer = true;
-
-			} else {
-
-				warn( 'WebGPURenderer: Unable to use reversed depth buffer due to missing EXT_clip_control extension. Fallback to default depth buffer.' );
-
-				renderer.reversedDepthBuffer = false;
-
-			}
-
-		}
-
-		if ( renderer.reversedDepthBuffer ) {
+		if ( this.extensions.has( 'EXT_clip_control' ) ) {
 
 			this.state.setReversedDepth( true );
+
+		} else {
+
+			renderer.reversedDepthBuffer = false;
+			renderer.logarithmicDepthBuffer = true;
 
 		}
 
@@ -40738,6 +41119,15 @@ class NodeStorageBuffer extends StorageBuffer {
 		 */
 		this.groupNode = groupNode;
 
+		/**
+		 * This flag can be used for type testing.
+		 *
+		 * @type {boolean}
+		 * @readonly
+		 * @default true
+		 */
+		this.isNodeStorageBuffer = true;
+
 	}
 
 	/**
@@ -40816,7 +41206,7 @@ class WebGPUUtils {
 
 			} else if ( renderContext.stencil ) {
 
-				if ( this.backend.renderer.reversedDepthBuffer === true ) {
+				if ( this.backend.renderer.reversedDepthBuffer === true && this.backend.hasFeature( GPUFeatureName.Depth32FloatStencil8 ) ) {
 
 					format = GPUTextureFormat.Depth32FloatStencil8;
 
@@ -44484,11 +44874,15 @@ function getFormat( texture, device ) {
 
 						if ( device && device.features.has( GPUFeatureName.Depth32FloatStencil8 ) === false ) {
 
-							error( 'WebGPURenderer: Depth textures with DepthStencilFormat + FloatType can only be used with the "depth32float-stencil8" GPU feature.' );
+							warnOnce( 'WebGPURenderer: This device lacks the "depth32float-stencil8" GPU feature, so render targets with stencil use 24 bit depth and distant surfaces can z-fight.' );
+
+							formatGPU = GPUTextureFormat.Depth24PlusStencil8;
+
+						} else {
+
+							formatGPU = GPUTextureFormat.Depth32FloatStencil8;
 
 						}
-
-						formatGPU = GPUTextureFormat.Depth32FloatStencil8;
 
 						break;
 
@@ -45306,7 +45700,7 @@ class WGSLNodeBuilder extends NodeBuilder {
 	 * Generates the array declaration string.
 	 *
 	 * @param {string} type - The type.
-	 * @param {?number} [count] - The count.
+	 * @param {number} count - The count.
 	 * @return {string} The generated value as a shader string.
 	 */
 	generateArrayDeclaration( type, count ) {
@@ -45643,7 +46037,7 @@ class WGSLNodeBuilder extends NodeBuilder {
 	isUnfilterableFormat( texture ) {
 
 		return this.getComponentTypeFromTexture( texture ) !== 'float' ||
-			( texture.type === FloatType && ! this.isAvailable( 'float32Filterable' ) ) ||
+			( texture.type === FloatType && this.isSampleCompare( texture ) === false && ! this.isAvailable( 'float32Filterable' ) ) || // comparison sampling needs no float filtering
 			this.renderer.backend.utils.getTextureSampleData( texture ).primarySamples > 1 ||
 			texture.normalized === true && ( texture.type === ShortType || texture.type === UnsignedShortType );
 
@@ -49381,8 +49775,8 @@ class WebGPUPipelineUtils {
 
 			if ( material.polygonOffset === true && ( primitiveState.topology === GPUPrimitiveTopology.TriangleList ) ) {
 
-				depthStencil.depthBias = ( this.backend.parameters.reversedDepthBuffer ) ? - material.polygonOffsetUnits : material.polygonOffsetUnits;
-				depthStencil.depthBiasSlopeScale = ( this.backend.parameters.reversedDepthBuffer ) ? - material.polygonOffsetFactor : material.polygonOffsetFactor;
+				depthStencil.depthBias = ( this.backend.renderer.reversedDepthBuffer ) ? - material.polygonOffsetUnits : material.polygonOffsetUnits;
+				depthStencil.depthBiasSlopeScale = ( this.backend.renderer.reversedDepthBuffer ) ? - material.polygonOffsetFactor : material.polygonOffsetFactor;
 				depthStencil.depthBiasClamp = 0; // three.js does not provide an API to configure this value
 
 			}
@@ -50119,7 +50513,7 @@ class WebGPUPipelineUtils {
 
 		} else {
 
-			const depthFunc = ( this.backend.parameters.reversedDepthBuffer ) ? ReversedDepthFuncs[ material.depthFunc ] : material.depthFunc;
+			const depthFunc = ( this.backend.renderer.reversedDepthBuffer ) ? ReversedDepthFuncs[ material.depthFunc ] : material.depthFunc;
 
 			switch ( depthFunc ) {
 
@@ -50726,8 +51120,6 @@ class WebGPUBackend extends Backend {
 	 * WebGPUBackend options.
 	 *
 	 * @typedef {Object} WebGPUBackend~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -54256,9 +54648,6 @@ class WebGPURenderer extends Renderer {
 	 * WebGPURenderer options.
 	 *
 	 * @typedef {Object} WebGPURenderer~Options
-	 * @property {boolean} [logarithmicDepthBuffer=false] - Whether logarithmic depth buffer is enabled or not. Ignored when a reversed depth buffer is in use.
-	 * @property {boolean} [reversedDepthBuffer=false] - Whether reversed depth buffer is enabled or not. The WebGL 2 backend requires
-	 * `EXT_clip_control` and otherwise uses a regular depth buffer.
 	 * @property {boolean} [alpha=true] - Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque.
 	 * @property {boolean} [depth=true] - Whether the default framebuffer should have a depth buffer or not.
 	 * @property {boolean} [stencil=false] - Whether the default framebuffer should have a stencil buffer or not.
@@ -54395,8 +54784,8 @@ class BundleGroup extends Group {
 		 * the bundle until the `needsUpdate` flag is set to `true`. Set it to `false`
 		 * for bundles with animated objects.
 		 *
-		 * Adding or removing objects always requires setting the `needsUpdate`
-		 * flag to `true`.
+		 * Adding or removing objects, and changing an {@link Object3D#zLayer} from or
+		 * to `0`, always requires setting the `needsUpdate` flag to `true`.
 		 *
 		 * Only used by the WebGPU backend. With the WebGL 2 backend, the group is
 		 * rendered like a regular group and all changes are applied immediately.
@@ -54577,6 +54966,7 @@ class RenderPipeline {
 		const outputColorSpace = renderer.outputColorSpace;
 		const dithering = renderer.dithering;
 
+		renderer._convertsOutputInline = renderer._needsOutputConversion;
 		renderer.toneMapping = NoToneMapping;
 		renderer.outputColorSpace = ColorManagement.workingColorSpace;
 		renderer.dithering = false;
@@ -54586,17 +54976,24 @@ class RenderPipeline {
 		const currentXR = renderer.xr.enabled;
 		renderer.xr.enabled = false;
 
-		this._quadMesh.render( renderer );
+		try {
 
-		renderer.xr.enabled = currentXR;
+			this._quadMesh.render( renderer );
 
-		//
+		} finally {
 
-		renderer.toneMapping = toneMapping;
-		renderer.outputColorSpace = outputColorSpace;
-		renderer.dithering = dithering;
+			renderer.xr.enabled = currentXR;
 
-		for ( const callback of this._contextData.onAfterPipelineCallbacks ) callback();
+			//
+
+			renderer._convertsOutputInline = false;
+			renderer.toneMapping = toneMapping;
+			renderer.outputColorSpace = outputColorSpace;
+			renderer.dithering = dithering;
+
+			for ( const callback of this._contextData.onAfterPipelineCallbacks ) callback();
+
+		}
 
 	}
 
@@ -54932,7 +55329,7 @@ class DirectRenderPipeline extends RenderPipeline {
 				const renderer = builder.renderer;
 				const renderTarget = renderer.getRenderTarget();
 
-				if ( renderer.isOutputTarget === false && renderTarget?._hasExternalTextures !== true ) return materialOutputNode;
+				if ( renderer.isOutputTarget === false && renderTarget.isPostProcessingRenderTarget !== true && renderTarget._hasExternalTextures !== true ) return materialOutputNode;
 
 				output.assign( materialOutputNode );
 

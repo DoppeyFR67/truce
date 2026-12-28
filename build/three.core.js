@@ -3,7 +3,7 @@
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
-const REVISION = '188';
+const REVISION = '189dev';
 
 /**
  * Represents mouse buttons and interaction types in context of controls.
@@ -2203,6 +2203,65 @@ function probeAsync( gl, sync, interval ) {
 		setTimeout( probe, interval );
 
 	} );
+
+}
+
+/**
+ * Converts a projection matrix from normalized device coordinates (NDC)
+ * range [-1, 1] to [0, 1].
+ *
+ * This conversion is commonly needed when working with depth textures or
+ * render targets that expect depth values in the [0, 1] range rather than
+ * the standard OpenGL NDC range of [-1, 1]. The function modifies the
+ * projection matrix in place.
+ *
+ * @private
+ * @param {Matrix4} projectionMatrix - The projection matrix to convert (modified in place).
+ */
+function toNormalizedProjectionMatrix( projectionMatrix ) {
+
+	const m = projectionMatrix.elements;
+
+	// Convert [-1, 1] to [0, 1] projection matrix
+	m[ 2 ] = 0.5 * m[ 2 ] + 0.5 * m[ 3 ];
+	m[ 6 ] = 0.5 * m[ 6 ] + 0.5 * m[ 7 ];
+	m[ 10 ] = 0.5 * m[ 10 ] + 0.5 * m[ 11 ];
+	m[ 14 ] = 0.5 * m[ 14 ] + 0.5 * m[ 15 ];
+
+}
+
+/**
+ * Reverses the depth range of a projection matrix.
+ *
+ * This function inverts the depth mapping of a projection matrix, which is
+ * useful for reversed-Z depth buffer techniques that can improve depth
+ * precision. The function handles both perspective and orthographic projection
+ * matrices differently and modifies the matrix in place.
+ *
+ * For perspective matrices (where m[11] === -1), the depth mapping is
+ * reversed with an offset. For orthographic matrices, a simpler reversal
+ * is applied.
+ *
+ * @private
+ * @param {Matrix4} projectionMatrix - The projection matrix to reverse (modified in place).
+ */
+function toReversedProjectionMatrix( projectionMatrix ) {
+
+	const m = projectionMatrix.elements;
+	const isPerspectiveMatrix = m[ 11 ] === -1;
+
+	// Reverse [0, 1] projection matrix
+	if ( isPerspectiveMatrix ) {
+
+		m[ 10 ] = - m[ 10 ] - 1;
+		m[ 14 ] = - m[ 14 ];
+
+	} else {
+
+		m[ 10 ] = - m[ 10 ];
+		m[ 14 ] = - m[ 14 ] + 1;
+
+	}
 
 }
 
@@ -6182,15 +6241,15 @@ class Matrix3 {
 	 * Sets the elements of the matrix.The arguments are supposed to be
 	 * in row-major order.
 	 *
-	 * @param {number} [n11] - 1-1 matrix element.
-	 * @param {number} [n12] - 1-2 matrix element.
-	 * @param {number} [n13] - 1-3 matrix element.
-	 * @param {number} [n21] - 2-1 matrix element.
-	 * @param {number} [n22] - 2-2 matrix element.
-	 * @param {number} [n23] - 2-3 matrix element.
-	 * @param {number} [n31] - 3-1 matrix element.
-	 * @param {number} [n32] - 3-2 matrix element.
-	 * @param {number} [n33] - 3-3 matrix element.
+	 * @param {number} n11 - 1-1 matrix element.
+	 * @param {number} n12 - 1-2 matrix element.
+	 * @param {number} n13 - 1-3 matrix element.
+	 * @param {number} n21 - 2-1 matrix element.
+	 * @param {number} n22 - 2-2 matrix element.
+	 * @param {number} n23 - 2-3 matrix element.
+	 * @param {number} n31 - 3-1 matrix element.
+	 * @param {number} n32 - 3-2 matrix element.
+	 * @param {number} n33 - 3-3 matrix element.
 	 * @return {Matrix3} A reference to this matrix.
 	 */
 	set( n11, n12, n13, n21, n22, n23, n31, n32, n33 ) {
@@ -6778,7 +6837,7 @@ function createColorManagement() {
 
 			}
 
-			if ( this.spaces[ sourceColorSpace ].primaries !== this.spaces[ targetColorSpace ].primaries ) {
+			if ( ! this.equalsGamut( sourceColorSpace, targetColorSpace ) ) {
 
 				color.applyMatrix3( this.spaces[ sourceColorSpace ].toXYZ );
 				color.applyMatrix3( this.spaces[ targetColorSpace ].fromXYZ );
@@ -6832,6 +6891,30 @@ function createColorManagement() {
 		getLuminanceCoefficients: function ( target, colorSpace = this.workingColorSpace ) {
 
 			return target.fromArray( this.spaces[ colorSpace ].luminanceCoefficients );
+
+		},
+
+		/**
+		 * Returns true if two color spaces are equivalent, by shallow equality
+		 * of primaries, white point, and transfer functions. Derived config
+		 * properties are not compared, for performance reasons.
+		 */
+		equals: function ( a, b ) {
+
+			return this.spaces[ a ].primaries === this.spaces[ b ].primaries
+				&& this.spaces[ a ].whitePoint === this.spaces[ b ].whitePoint
+				&& this.spaces[ a ].transfer === this.spaces[ b ].transfer;
+
+		},
+
+		/**
+		 * Returns true if two color spaces are equivalent, exclusive of their
+		 * transfer functions. See {@link ColorManagement#equals}.
+		 */
+		equalsGamut: function ( a, b ) {
+
+			return this.spaces[ a ].primaries === this.spaces[ b ].primaries
+				&& this.spaces[ a ].whitePoint === this.spaces[ b ].whitePoint;
 
 		},
 
@@ -7836,7 +7919,7 @@ class Texture extends EventDispatcher {
 
 		this.userData = JSON.parse( JSON.stringify( source.userData ) );
 
-		this.needsUpdate = true;
+		this.version ++;
 
 		return this;
 
@@ -10200,22 +10283,22 @@ class Matrix4 {
 	 * Sets the elements of the matrix.The arguments are supposed to be
 	 * in row-major order.
 	 *
-	 * @param {number} [n11] - 1-1 matrix element.
-	 * @param {number} [n12] - 1-2 matrix element.
-	 * @param {number} [n13] - 1-3 matrix element.
-	 * @param {number} [n14] - 1-4 matrix element.
-	 * @param {number} [n21] - 2-1 matrix element.
-	 * @param {number} [n22] - 2-2 matrix element.
-	 * @param {number} [n23] - 2-3 matrix element.
-	 * @param {number} [n24] - 2-4 matrix element.
-	 * @param {number} [n31] - 3-1 matrix element.
-	 * @param {number} [n32] - 3-2 matrix element.
-	 * @param {number} [n33] - 3-3 matrix element.
-	 * @param {number} [n34] - 3-4 matrix element.
-	 * @param {number} [n41] - 4-1 matrix element.
-	 * @param {number} [n42] - 4-2 matrix element.
-	 * @param {number} [n43] - 4-3 matrix element.
-	 * @param {number} [n44] - 4-4 matrix element.
+	 * @param {number} n11 - 1-1 matrix element.
+	 * @param {number} n12 - 1-2 matrix element.
+	 * @param {number} n13 - 1-3 matrix element.
+	 * @param {number} n14 - 1-4 matrix element.
+	 * @param {number} n21 - 2-1 matrix element.
+	 * @param {number} n22 - 2-2 matrix element.
+	 * @param {number} n23 - 2-3 matrix element.
+	 * @param {number} n24 - 2-4 matrix element.
+	 * @param {number} n31 - 3-1 matrix element.
+	 * @param {number} n32 - 3-2 matrix element.
+	 * @param {number} n33 - 3-3 matrix element.
+	 * @param {number} n34 - 3-4 matrix element.
+	 * @param {number} n41 - 4-1 matrix element.
+	 * @param {number} n42 - 4-2 matrix element.
+	 * @param {number} n43 - 4-3 matrix element.
+	 * @param {number} n44 - 4-4 matrix element.
 	 * @return {Matrix4} A reference to this matrix.
 	 */
 	set( n11, n12, n13, n14, n21, n22, n23, n24, n31, n32, n33, n34, n41, n42, n43, n44 ) {
@@ -12320,6 +12403,46 @@ class Object3D extends EventDispatcher {
 		this.renderOrder = 0;
 
 		/**
+		 * The layer of the surface: where surfaces touch, the one with the higher number is
+		 * visible. `0` is the base. Use whole numbers.
+		 *
+		 * {@link WebGPURenderer} throws if a mesh, line, point cloud or sprite has no layer. An
+		 * object with `null` takes over the layer of its nearest ancestor which has one, but
+		 * never the one of a {@link Scene}. {@link WebGLRenderer} ignores this property.
+		 *
+		 * For the depth test, each layer moves the object towards the camera by 0.00028 of its
+		 * distance, or of the height of the view with an orthographic camera (there at least by 2^-21
+		 * of the range from `near` to `far`, but less close to the near plane). So an object of layer 0
+		 * in front of a surface of layer 1 disappears behind it if it is closer to the surface than
+		 * 1 mm seen from 3 m, or 30 cm seen from 1 km. Shadows and materials with a `depthNode` do
+		 * not change.
+		 *
+		 * One layer is enough for a mesh on a mesh. A line or a point has the same depth over its
+		 * whole width and dips into a tilted surface, so put it about 10 layers higher.
+		 *
+		 * Do not confuse it with {@link Object3D#layers}, which decides what a camera sees.
+		 *
+		 * ```js
+		 * wall.zLayer = 0;
+		 * poster.zLayer = 1; // lies on the wall
+		 * ```
+		 *
+		 * @type {?number}
+		 * @default null
+		 */
+		this.zLayer = null;
+
+		/**
+		 * The own layer or the one that the object takes over. Set by {@link WebGPURenderer} when it
+		 * projects the object, so that nothing has to walk to the ancestors for each draw.
+		 *
+		 * @private
+		 * @type {?number}
+		 * @default null
+		 */
+		this._effectiveZLayer = null;
+
+		/**
 		 * An array holding the animation clips of the 3D object.
 		 *
 		 * @type {Array<AnimationClip>}
@@ -13353,6 +13476,7 @@ class Object3D extends EventDispatcher {
 		object.up = this.up.toArray();
 
 		if ( this.pivot !== null ) object.pivot = this.pivot.toArray();
+		if ( this.zLayer !== null ) object.zLayer = this.zLayer;
 
 		if ( this.morphTargetDictionary !== undefined ) object.morphTargetDictionary = Object.assign( {}, this.morphTargetDictionary );
 		if ( this.morphTargetInfluences !== undefined ) object.morphTargetInfluences = this.morphTargetInfluences.slice();
@@ -13650,6 +13774,7 @@ class Object3D extends EventDispatcher {
 
 		this.frustumCulled = source.frustumCulled;
 		this.renderOrder = source.renderOrder;
+		this.zLayer = source.zLayer;
 
 		this.static = source.static;
 
@@ -13754,6 +13879,22 @@ class Object3D extends EventDispatcher {
  * @default (0,1,0)
  */
 Object3D.DEFAULT_UP = /*@__PURE__*/ new Vector3( 0, 1, 0 );
+
+/**
+ * Returns the effective layer of the given object: its own `zLayer`, otherwise the one of the
+ * nearest ancestor which has one. A scene is skipped, so nobody can set a layer for everything at once.
+ *
+ * @private
+ * @param {Object3D} object - The 3D object.
+ * @return {?number} The layer as it was set, or `null` if there is none.
+ */
+function getZLayer( object ) {
+
+	while ( object !== null && ( object.zLayer === null || object.isScene === true ) ) object = object.parent;
+
+	return object !== null ? object.zLayer : null;
+
+}
 
 /**
  * This is almost identical to an {@link Object3D}. Its purpose is to
@@ -21750,6 +21891,12 @@ class Material extends EventDispatcher {
 		if ( this.dispersion !== undefined ) data.dispersion = this.dispersion;
 		if ( this.retroreflectivity !== undefined ) data.retroreflectivity = this.retroreflectivity;
 
+		if ( this.retroreflectivityMap && this.retroreflectivityMap.isTexture ) {
+
+			data.retroreflectivityMap = this.retroreflectivityMap.toJSON( meta ).uuid;
+
+		}
+
 		if ( this.iridescence !== undefined ) data.iridescence = this.iridescence;
 		if ( this.iridescenceIOR !== undefined ) data.iridescenceIOR = this.iridescenceIOR;
 		if ( this.iridescenceThicknessMinimum !== undefined ) data.iridescenceThicknessMinimum = this.iridescenceThicknessMinimum;
@@ -22108,6 +22255,7 @@ class Material extends EventDispatcher {
 		if ( json.clearcoatNormalMap !== undefined ) this.clearcoatNormalMap = textures[ json.clearcoatNormalMap ] || null;
 		if ( json.clearcoatNormalScale !== undefined ) this.clearcoatNormalScale = new Vector2().fromArray( json.clearcoatNormalScale );
 		if ( json.diffuseRoughnessMap !== undefined ) this.diffuseRoughnessMap = textures[ json.diffuseRoughnessMap ] || null;
+		if ( json.retroreflectivityMap !== undefined ) this.retroreflectivityMap = textures[ json.retroreflectivityMap ] || null;
 
 		if ( json.iridescenceMap !== undefined ) this.iridescenceMap = textures[ json.iridescenceMap ] || null;
 		if ( json.iridescenceThicknessMap !== undefined ) this.iridescenceThicknessMap = textures[ json.iridescenceThicknessMap ] || null;
@@ -25456,6 +25604,126 @@ class Skeleton {
 }
 
 /**
+ * An image painted onto the surface of its parent mesh. Since the parent's shader
+ * mixes it into the base color before lighting, it can not z-fight with the surface.
+ *
+ * A decal is a unit box in the local space of its parent. The image fills the local
+ * `xy` plane of the box, `scale.z` defines how deep it projects and only faces whose
+ * normal points towards the local `+z` axis of the decal are painted. Later children
+ * paint over earlier ones. Can only be used with {@link WebGPURenderer}.
+ *
+ * To cover a face up to its edge, make the decal slightly larger than the face.
+ * Otherwise antialiasing can show the face's own color along the edge.
+ *
+ * ```js
+ * const poster = new THREE.Decal( { map, color: 0xffffff, opacity: 1 } );
+ * poster.position.set( 0, 1, 0.5 );
+ * poster.scale.set( 2, 1, 0.2 );
+ * wall.add( poster );
+ * ```
+ *
+ * @augments Object3D
+ */
+class Decal extends Object3D {
+
+	/**
+	 * Constructs a new decal.
+	 *
+	 * @param {Object} [parameters] - The decal parameters.
+	 * @param {?Texture} [parameters.map=null] - The image of the decal.
+	 * @param {number|Color|string} [parameters.color=0xffffff] - The color, multiplied with the map.
+	 * @param {number} [parameters.opacity=1] - The opacity, multiplied with the alpha of the map.
+	 */
+	constructor( { map = null, color = 0xffffff, opacity = 1 } = {} ) {
+
+		super();
+
+		/**
+		 * This flag can be used for type testing.
+		 *
+		 * @type {boolean}
+		 * @readonly
+		 * @default true
+		 */
+		this.isDecal = true;
+
+		this.type = 'Decal';
+
+		/**
+		 * The image of the decal.
+		 *
+		 * @type {?Texture}
+		 * @default null
+		 */
+		this.map = map;
+
+		/**
+		 * The color of the decal, multiplied with the map.
+		 *
+		 * @type {Color}
+		 * @default (1,1,1)
+		 */
+		this.color = new Color( color );
+
+		/**
+		 * The opacity of the decal, multiplied with the alpha of the map.
+		 *
+		 * @type {number}
+		 * @default 1
+		 */
+		this.opacity = opacity;
+
+		this.addEventListener( 'added', () => {
+
+			if ( this.parent.isMesh !== true ) {
+
+				throw new Error( 'THREE.Decal: A decal is painted by the shader of its parent, which must be a mesh. Add the Decal to the mesh it should appear on.' );
+
+			}
+
+		} );
+
+	}
+
+	copy( source, recursive ) {
+
+		super.copy( source, recursive );
+
+		this.map = source.map;
+		this.color.copy( source.color );
+		this.opacity = source.opacity;
+
+		return this;
+
+	}
+
+}
+
+/**
+ * Returns the n-th visible decal among the children of the given object.
+ *
+ * @private
+ * @param {Object3D} object - The host object.
+ * @param {number} n - The index among the visible decals.
+ * @return {?Decal} The decal, or `null` if there are not that many.
+ */
+function nthDecal( object, n ) {
+
+	const children = object.children;
+
+	for ( let i = 0, l = children.length; i < l; i ++ ) {
+
+		const child = children[ i ];
+
+		if ( child.isDecal === true && child.visible === true && n -- === 0 ) return child;
+
+	}
+
+	return null;
+
+}
+
+/**
  * An instanced version of a buffer attribute.
  *
  * @augments BufferAttribute
@@ -25763,11 +26031,15 @@ class InstancedMesh extends Mesh {
 	 */
 	getMorphAt( index, object ) {
 
+		if ( object.morphTargetInfluences === undefined ) object.morphTargetInfluences = [];
+
 		const objectInfluences = object.morphTargetInfluences;
 
 		const array = this.morphTexture.source.data.data;
 
-		const len = objectInfluences.length + 1; // All influences + the baseInfluenceSum
+		const len = this.morphTexture.source.data.width; // All influences + the baseInfluenceSum
+
+		objectInfluences.length = len - 1;
 
 		const dataIndex = index * len + 1; // Skip the baseInfluenceSum at the beginning
 
@@ -25811,6 +26083,8 @@ class InstancedMesh extends Mesh {
 			// the mesh represents this single instance
 
 			_mesh$1.matrixWorld = _instanceWorldMatrix;
+
+			if ( this.morphTexture !== null ) this.getMorphAt( instanceId, _mesh$1 );
 
 			_mesh$1.raycast( raycaster, _instanceIntersects );
 
@@ -25984,12 +26258,12 @@ class Frustum {
 	/**
 	 * Sets the frustum planes by copying the given planes.
 	 *
-	 * @param {Plane} [p0] - The first plane that encloses the frustum.
-	 * @param {Plane} [p1] - The second plane that encloses the frustum.
-	 * @param {Plane} [p2] - The third plane that encloses the frustum.
-	 * @param {Plane} [p3] - The fourth plane that encloses the frustum.
-	 * @param {Plane} [p4] - The fifth plane that encloses the frustum.
-	 * @param {Plane} [p5] - The sixth plane that encloses the frustum.
+	 * @param {Plane} p0 - The first plane that encloses the frustum.
+	 * @param {Plane} p1 - The second plane that encloses the frustum.
+	 * @param {Plane} p2 - The third plane that encloses the frustum.
+	 * @param {Plane} p3 - The fourth plane that encloses the frustum.
+	 * @param {Plane} p4 - The fifth plane that encloses the frustum.
+	 * @param {Plane} p5 - The sixth plane that encloses the frustum.
 	 * @return {Frustum} A reference to this frustum.
 	 */
 	set( p0, p1, p2, p3, p4, p5 ) {
@@ -30020,7 +30294,7 @@ class DepthTexture extends Texture {
 	 *
 	 * @param {number} width - The width of the texture.
 	 * @param {number} height - The height of the texture.
-	 * @param {number} [type=UnsignedIntType] - The texture type.
+	 * @param {number} [type=FloatType] - The texture type.
 	 * @param {number} [mapping=Texture.DEFAULT_MAPPING] - The texture mapping.
 	 * @param {number} [wrapS=ClampToEdgeWrapping] - The wrapS value.
 	 * @param {number} [wrapT=ClampToEdgeWrapping] - The wrapT value.
@@ -30030,7 +30304,7 @@ class DepthTexture extends Texture {
 	 * @param {number} [format=DepthFormat] - The texture format.
 	 * @param {number} [depth=1] - The depth of the texture.
 	 */
-	constructor( width, height, type = UnsignedIntType, mapping, wrapS, wrapT, magFilter = NearestFilter, minFilter = NearestFilter, anisotropy, format = DepthFormat, depth = 1 ) {
+	constructor( width, height, type = FloatType, mapping, wrapS, wrapT, magFilter = NearestFilter, minFilter = NearestFilter, anisotropy, format = DepthFormat, depth = 1 ) {
 
 		if ( format !== DepthFormat && format !== DepthStencilFormat ) {
 
@@ -39778,6 +40052,18 @@ class MeshPhysicalMaterial extends MeshStandardMaterial {
 		this.iridescenceThicknessMap = null;
 
 		/**
+		 * The red channel of this texture is multiplied against `retroreflectivity`,
+		 * for per-pixel control over the strength of retroreflection.
+		 *
+		 * `retroreflectivityMap` represents non-color data. Any texture assigned must have
+		 * `texture.colorSpace = NoColorSpace` (default).
+		 *
+		 * @type {?Texture}
+		 * @default null
+		 */
+		this.retroreflectivityMap = null;
+
+		/**
 		 * The sheen tint. It is multiplied by {@link MeshPhysicalMaterial#sheen}, so
 		 * it must be set to a non-black color for sheen to be visible.
 		 *
@@ -40218,6 +40504,7 @@ class MeshPhysicalMaterial extends MeshStandardMaterial {
 		this.iridescenceThicknessMap = source.iridescenceThicknessMap;
 
 		this.retroreflectivity = source.retroreflectivity;
+		this.retroreflectivityMap = source.retroreflectivityMap;
 
 		this.sheen = source.sheen;
 		this.sheenColor.copy( source.sheenColor );
@@ -47428,6 +47715,7 @@ class Camera extends Object3D {
 		this.projectionMatrixInverse.copy( source.projectionMatrixInverse );
 
 		this.coordinateSystem = source.coordinateSystem;
+		this._reversedDepth = source._reversedDepth;
 
 		return this;
 
@@ -51049,6 +51337,7 @@ class ObjectLoader extends Loader {
 		if ( data.visible !== undefined ) object.visible = data.visible;
 		if ( data.frustumCulled !== undefined ) object.frustumCulled = data.frustumCulled;
 		if ( data.renderOrder !== undefined ) object.renderOrder = data.renderOrder;
+		if ( data.zLayer !== undefined ) object.zLayer = data.zLayer;
 		if ( data.static !== undefined ) object.static = data.static;
 		if ( data.count !== undefined ) object.count = data.count;
 		if ( data.userData !== undefined ) object.userData = data.userData;
@@ -51552,6 +51841,7 @@ class AudioLoader extends Loader {
 const _eyeRight = /*@__PURE__*/ new Matrix4();
 const _eyeLeft = /*@__PURE__*/ new Matrix4();
 const _projectionMatrix = /*@__PURE__*/ new Matrix4();
+const _depthMatrix = /*@__PURE__*/ new Matrix4();
 
 /**
  * A special type of camera that uses two perspective cameras with
@@ -51651,6 +51941,12 @@ class StereoCamera {
 			// http://paulbourke.net/stereographics/stereorender/
 
 			_projectionMatrix.copy( camera.projectionMatrix );
+
+			// the source camera is not necessarily rendered, so only the eyes know the depth convention
+			_depthMatrix.makePerspective( -1, 1, 1, -1, cache.near, cache.far, this.cameraL.coordinateSystem, this.cameraL.reversedDepth );
+			_projectionMatrix.elements[ 10 ] = _depthMatrix.elements[ 10 ];
+			_projectionMatrix.elements[ 14 ] = _depthMatrix.elements[ 14 ];
+
 			const eyeSepHalf = cache.eyeSep / 2;
 			const eyeSepOnProjection = eyeSepHalf * cache.near / cache.focus;
 			const ymax = ( cache.near * Math.tan( DEG2RAD * cache.fov * 0.5 ) ) / cache.zoom;
@@ -51908,38 +52204,46 @@ class CubeCamera extends Object3D {
 
 		}
 
-		renderer.setRenderTarget( renderTarget, 0, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraPX );
+		try {
 
-		renderer.setRenderTarget( renderTarget, 1, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraNX );
+			renderer.setRenderTarget( renderTarget, 0, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraPX );
 
-		renderer.setRenderTarget( renderTarget, 2, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraPY );
+			renderer.setRenderTarget( renderTarget, 1, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraNX );
 
-		renderer.setRenderTarget( renderTarget, 3, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraNY );
+			renderer.setRenderTarget( renderTarget, 2, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraPY );
 
-		renderer.setRenderTarget( renderTarget, 4, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraPZ );
+			renderer.setRenderTarget( renderTarget, 3, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraNY );
 
-		// mipmaps are generated during the last call of render()
-		// at this point, all sides of the cube render target are defined
+			renderer.setRenderTarget( renderTarget, 4, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraPZ );
 
-		renderTarget.texture.mipmapsAutoUpdate = mipmapsAutoUpdate;
+			// mipmaps are generated during the last call of render()
+			// at this point, all sides of the cube render target are defined
 
-		renderer.setRenderTarget( renderTarget, 5, activeMipmapLevel );
-		if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
-		renderer.render( scene, cameraNZ );
+			renderTarget.texture.mipmapsAutoUpdate = mipmapsAutoUpdate;
 
-		renderer.setRenderTarget( currentRenderTarget, currentActiveCubeFace, currentActiveMipmapLevel );
+			renderer.setRenderTarget( renderTarget, 5, activeMipmapLevel );
+			if ( reversedDepthBuffer && renderer.autoClear === false ) renderer.clearDepth();
+			renderer.render( scene, cameraNZ );
 
-		renderer.xr.enabled = currentXrEnabled;
+		} finally {
+
+			renderTarget.texture.mipmapsAutoUpdate = mipmapsAutoUpdate;
+
+			renderer.setRenderTarget( currentRenderTarget, currentActiveCubeFace, currentActiveMipmapLevel );
+
+			renderer.xr.enabled = currentXrEnabled;
+
+		}
 
 		renderTarget.texture.needsPMREMUpdate = true;
 
@@ -52990,7 +53294,7 @@ class Audio extends Object3D {
 	 *
 	 * Can only be used with compatible audio sources that allow playback control.
 	 *
-	 * @param {number} [value] - The playback rate to set.
+	 * @param {number} value - The playback rate to set.
 	 * @return {Audio|undefined} A reference to this instance.
 	 */
 	setPlaybackRate( value ) {
@@ -58940,6 +59244,7 @@ class SpotLightHelper extends Object3D {
 		this.color = color;
 
 		this.type = 'SpotLightHelper';
+		this.zLayer = 0;
 
 		const geometry = new BufferGeometry();
 
@@ -59100,6 +59405,7 @@ class SkeletonHelper extends LineSegments {
 		this.isSkeletonHelper = true;
 
 		this.type = 'SkeletonHelper';
+		this.zLayer = 0;
 
 		/**
 		 * The object being visualized.
@@ -59272,6 +59578,7 @@ class PointLightHelper extends Mesh {
 		this.color = color;
 
 		this.type = 'PointLightHelper';
+		this.zLayer = 0;
 
 		this.matrix = this.light.matrixWorld;
 		this.matrixAutoUpdate = false;
@@ -59384,6 +59691,7 @@ class HemisphereLightHelper extends Object3D {
 		this.color = color;
 
 		this.type = 'HemisphereLightHelper';
+		this.zLayer = 0;
 
 		const geometry = new OctahedronGeometry( size );
 		geometry.rotateY( Math.PI * 0.5 );
@@ -59514,6 +59822,7 @@ class GridHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'GridHelper';
+		this.zLayer = 0;
 
 	}
 
@@ -59634,6 +59943,7 @@ class PolarGridHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'PolarGridHelper';
+		this.zLayer = 0;
 
 	}
 
@@ -59707,6 +60017,7 @@ class DirectionalLightHelper extends Object3D {
 		this.color = color;
 
 		this.type = 'DirectionalLightHelper';
+		this.zLayer = 0;
 
 		if ( size === undefined ) size = 1;
 
@@ -59909,6 +60220,7 @@ class CameraHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'CameraHelper';
+		this.zLayer = 0;
 
 		/**
 		 * The camera being visualized.
@@ -60177,6 +60489,7 @@ class BoxHelper extends LineSegments {
 		 */
 		this.object = object;
 		this.type = 'BoxHelper';
+		this.zLayer = 0;
 
 		this.matrixAutoUpdate = false;
 
@@ -60318,6 +60631,7 @@ class Box3Helper extends LineSegments {
 		this.box = box;
 
 		this.type = 'Box3Helper';
+		this.zLayer = 0;
 
 		this.geometry.computeBoundingSphere();
 
@@ -60387,6 +60701,7 @@ class PlaneHelper extends Line {
 		super( geometry, new LineBasicMaterial( { color: color, toneMapped: false } ) );
 
 		this.type = 'PlaneHelper';
+		this.zLayer = 0;
 
 		/**
 		 * The plane being visualized.
@@ -60483,6 +60798,7 @@ class ArrowHelper extends Object3D {
 		super();
 
 		this.type = 'ArrowHelper';
+		this.zLayer = 0;
 
 		if ( _lineGeometry === undefined ) {
 
@@ -60647,6 +60963,7 @@ class AxesHelper extends LineSegments {
 		super( geometry, material );
 
 		this.type = 'AxesHelper';
+		this.zLayer = 0;
 
 	}
 
@@ -61658,6 +61975,351 @@ class TextureUtils {
 
 }
 
+const AXES = [ 'x', 'y', 'z' ];
+const PARALLEL = Math.cos( 0.5 * Math.PI / 180 );
+
+const _size = /*@__PURE__*/ new Vector3();
+const _union = /*@__PURE__*/ new Box3();
+
+/**
+ * Throws if two meshes of a scene would z-fight: they have overlapping triangles
+ * on (nearly) the same plane which can be seen from the same side. The check runs
+ * on the CPU and needs no renderer. The message is meant to be read by whoever has
+ * to fix the scene code, and lists one line per fighting pair of meshes.
+ *
+ * Not checked: meshes with different layers (see {@link Object3D#zLayer}), invisible
+ * objects, materials with `polygonOffset` enabled or `depthTest` disabled, instanced,
+ * batched and skinned meshes, and overlaps of a mesh with itself.
+ *
+ * @param {Object3D} scene - The scene (or sub tree) to check.
+ * @param {number} [minGap=0.001] - Surfaces closer than this distance, in world units, fight.
+ * @throws {Error} If at least one pair of meshes fights.
+ */
+function assertNoFights( scene, minGap = 0.001 ) {
+
+	scene.updateWorldMatrix( true, true );
+	scene.updateMatrixWorld( true ); // some helpers place themselves in an override of this method
+
+	const meshes = [];
+
+	// shortcut: instanced, batched and skinned meshes are not checked, add them when a scene builds its surfaces that way.
+	scene.traverseVisible( ( object ) => {
+
+		if ( ! object.isMesh || object.isInstancedMesh || object.isBatchedMesh || object.isSkinnedMesh ) return;
+		if ( object.geometry.getAttribute( 'position' ) === undefined ) return;
+
+		object.geometry.computeBoundingBox();
+		const box = object.geometry.boundingBox.clone().applyMatrix4( object.matrixWorld );
+
+		meshes.push( { object, box, zLayer: getZLayer( object ), triangles: null } );
+
+	} );
+
+	const fights = [];
+
+	sweep( meshes, minGap, ( a, b ) => {
+
+		if ( a.zLayer !== null && b.zLayer !== null && a.zLayer !== b.zLayer ) return;
+
+		const fight = findFight( a, b, minGap );
+
+		if ( fight !== null ) {
+
+			fights.push( `- "${ getName( a.object ) }" and "${ getName( b.object ) }": gap ${ format( fight.gap ) } at point (${ formatVector( fight.point ) }), normal (${ formatVector( fight.normal ) })` );
+
+		}
+
+	} );
+
+	if ( fights.length > 0 ) {
+
+		throw new Error( `THREE.assertNoFights(): ${ fights.length } pair(s) of meshes z-fight (surfaces closer than ${ minGap }):\n${ fights.join( '\n' ) }\nTo fix a pair, give the mesh that should be visible a higher zLayer (poster.zLayer = 1 on wall.zLayer = 0, only for WebGPURenderer), make the smaller mesh a Decal child of the other one (wall.add( new Decal( { map } ) )), or move one of them at least ${ minGap } along the listed normal.` );
+
+	}
+
+}
+
+// Calls onPair() for every pair of items whose boxes are closer than gap, until it returns true.
+
+function sweep( items, gap, onPair ) {
+
+	// sweeping the longest axis, a wall facing the x axis would otherwise pair all its triangles
+	_union.makeEmpty();
+	for ( const item of items ) _union.union( item.box );
+	_union.getSize( _size );
+
+	const axis = AXES[ _size.toArray().indexOf( Math.max( _size.x, _size.y, _size.z ) ) ];
+
+	items.sort( ( a, b ) => a.box.min[ axis ] - b.box.min[ axis ] );
+
+	for ( let i = 0; i < items.length; i ++ ) {
+
+		const a = items[ i ].box;
+
+		for ( let j = i + 1; j < items.length; j ++ ) {
+
+			const b = items[ j ].box;
+
+			if ( b.min[ axis ] > a.max[ axis ] + gap ) break;
+
+			if ( b.min.x > a.max.x + gap || a.min.x > b.max.x + gap ||
+				b.min.y > a.max.y + gap || a.min.y > b.max.y + gap ||
+				b.min.z > a.max.z + gap || a.min.z > b.max.z + gap ) continue;
+
+			if ( onPair( items[ i ], items[ j ] ) === true ) return;
+
+		}
+
+	}
+
+}
+
+function findFight( meshA, meshB, minGap ) {
+
+	const region = meshA.box.clone().expandByScalar( minGap ).intersect( meshB.box.clone().expandByScalar( minGap ) );
+	const candidates = [];
+
+	for ( const mesh of [ meshA, meshB ] ) {
+
+		if ( mesh.triangles === null ) mesh.triangles = getWorldTriangles( mesh.object );
+
+		for ( const triangle of mesh.triangles ) {
+
+			if ( triangle.box.intersectsBox( region ) ) candidates.push( triangle );
+
+		}
+
+	}
+
+	let fight = null;
+
+	sweep( candidates, minGap, ( a, b ) => {
+
+		if ( a.object === b.object ) return false;
+
+		// report in a stable order: the normal belongs to a one sided surface if there is one
+		fight = a.doubleSided ? testTriangles( b, a, minGap ) : testTriangles( a, b, minGap );
+
+		return fight !== null;
+
+	} );
+
+	return fight;
+
+}
+
+function getWorldTriangles( object ) {
+
+	const geometry = object.geometry;
+	const material = object.material;
+	const index = geometry.index;
+	const count = index !== null ? index.count : geometry.getAttribute( 'position' ).count;
+
+	// three.js flips the front face of mirrored objects, see WebGLRenderer.renderBufferDirect()
+	const flip = object.matrixWorld.determinant() < 0 ? -1 : 1;
+
+	const drawStart = geometry.drawRange.start;
+	const drawEnd = Math.min( count, drawStart + geometry.drawRange.count );
+
+	const groups = Array.isArray( material ) ? geometry.groups : [ { start: 0, count: count, materialIndex: 0 } ];
+	const triangles = [];
+
+	for ( const group of groups ) {
+
+		const groupMaterial = Array.isArray( material ) ? material[ group.materialIndex ] : material;
+
+		if ( groupMaterial === undefined || groupMaterial.visible === false ) continue;
+		if ( groupMaterial.polygonOffset === true || groupMaterial.depthTest === false ) continue;
+
+		const end = Math.min( drawEnd, group.start + group.count );
+
+		for ( let i = Math.max( drawStart, group.start ); i + 2 < end; i += 3 ) {
+
+			const points = [ 0, 1, 2 ].map( ( k ) => {
+
+				const vertex = index !== null ? index.getX( i + k ) : i + k;
+
+				return object.getVertexPosition( vertex, new Vector3() ).applyMatrix4( object.matrixWorld );
+
+			} );
+
+			const [ a, b, c ] = points;
+			const area = new Triangle( a, b, c ).getArea();
+			const longestSq = Math.max( a.distanceToSquared( b ), b.distanceToSquared( c ), c.distanceToSquared( a ) );
+
+			// slivers have no reliable normal
+			if ( ! ( area > longestSq * 1e-7 ) ) continue;
+
+			const normal = Triangle.getNormal( a, b, c, new Vector3() ).multiplyScalar( groupMaterial.side === BackSide ? - flip : flip );
+
+			triangles.push( {
+				object,
+				points,
+				normal, // of the visible side
+				doubleSided: groupMaterial.side === DoubleSide,
+				box: new Box3().setFromPoints( points )
+			} );
+
+		}
+
+	}
+
+	return triangles;
+
+}
+
+// Returns the gap, a point and the normal if the two triangles fight, otherwise null.
+
+function testTriangles( a, b, minGap ) {
+
+	const dot = a.normal.dot( b.normal );
+
+	if ( Math.abs( dot ) < PARALLEL ) return null;
+	if ( dot < 0 && ! a.doubleSided && ! b.doubleSided ) return null;
+
+	// project to 2D by dropping the dominant axis of the normal
+
+	const n = a.normal;
+	const drop = Math.abs( n.x ) > Math.abs( n.y ) ? ( Math.abs( n.x ) > Math.abs( n.z ) ? 0 : 2 ) : ( Math.abs( n.y ) > Math.abs( n.z ) ? 1 : 2 );
+	const u = AXES[ ( drop + 1 ) % 3 ];
+	const v = AXES[ ( drop + 2 ) % 3 ];
+
+	const clip = project( a.points, u, v );
+	let polygon = project( b.points, u, v );
+	const minArea = Math.min( getArea( clip ), getArea( polygon ) );
+
+	for ( let i = 0; i < 3 && polygon.length > 0; i ++ ) {
+
+		polygon = clipPolygon( polygon, clip[ i ], clip[ ( i + 1 ) % 3 ] );
+
+	}
+
+	// shared edges and corners leave no area, apart from rounding noise
+	const area = getArea( polygon );
+	if ( ! ( area > minArea * 1e-4 ) ) return null;
+
+	// area weighted centroid of the overlap, lifted back onto the plane of a
+
+	let x = 0, y = 0;
+
+	for ( let i = 1; i < polygon.length - 1; i ++ ) {
+
+		const triangle = [ polygon[ 0 ], polygon[ i ], polygon[ i + 1 ] ];
+		const weight = getArea( triangle ) / area / 3;
+
+		for ( const p of triangle ) {
+
+			x += p[ 0 ] * weight;
+			y += p[ 1 ] * weight;
+
+		}
+
+	}
+
+	const origin = a.points[ 0 ];
+	const point = new Vector3();
+	const w = AXES[ drop ];
+
+	point[ u ] = x;
+	point[ v ] = y;
+	point[ w ] = origin[ w ] - ( n[ u ] * ( x - origin[ u ] ) + n[ v ] * ( y - origin[ v ] ) ) / n[ w ];
+
+	// shortcut: the gap is sampled at the centroid only, take the minimum over the polygon if slightly tilted surfaces are missed.
+	const gap = Math.abs( b.normal.dot( _size.subVectors( point, b.points[ 0 ] ) ) );
+
+	// tolerance so that moving a mesh by exactly minGap is enough despite rounding
+	if ( ! ( gap < minGap * 0.999 ) ) return null;
+
+	return { gap, point, normal: n };
+
+}
+
+// counter clockwise 2D corners
+
+function project( points, u, v ) {
+
+	const result = points.map( ( p ) => [ p[ u ], p[ v ] ] );
+
+	if ( getSignedArea( result ) < 0 ) result.reverse();
+
+	return result;
+
+}
+
+function getSignedArea( polygon ) {
+
+	let area = 0;
+
+	// relative to the first corner, to keep precision far from the origin
+	for ( let i = 1; i < polygon.length - 1; i ++ ) {
+
+		area += cross( polygon[ 0 ], polygon[ i ], polygon[ i + 1 ] );
+
+	}
+
+	return area * 0.5;
+
+}
+
+function getArea( polygon ) {
+
+	return Math.abs( getSignedArea( polygon ) );
+
+}
+
+function cross( a, b, p ) {
+
+	return ( b[ 0 ] - a[ 0 ] ) * ( p[ 1 ] - a[ 1 ] ) - ( b[ 1 ] - a[ 1 ] ) * ( p[ 0 ] - a[ 0 ] );
+
+}
+
+// Sutherland-Hodgman step: keeps the part of the polygon left of the edge a-b.
+
+function clipPolygon( polygon, a, b ) {
+
+	const result = [];
+
+	for ( let i = 0; i < polygon.length; i ++ ) {
+
+		const p = polygon[ i ];
+		const q = polygon[ ( i + 1 ) % polygon.length ];
+		const dp = cross( a, b, p );
+		const dq = cross( a, b, q );
+
+		if ( dp >= 0 ) result.push( p );
+
+		if ( ( dp < 0 && dq > 0 ) || ( dp > 0 && dq < 0 ) ) {
+
+			const t = dp / ( dp - dq );
+
+			result.push( [ p[ 0 ] + ( q[ 0 ] - p[ 0 ] ) * t, p[ 1 ] + ( q[ 1 ] - p[ 1 ] ) * t ] );
+
+		}
+
+	}
+
+	return result;
+
+}
+
+function getName( object ) {
+
+	return object.name || `${ object.type } ${ object.uuid }`;
+
+}
+
+function format( value ) {
+
+	return String( Number( value.toFixed( 5 ) ) );
+
+}
+
+function formatVector( vector ) {
+
+	return vector.toArray().map( format ).join( ', ' );
+
+}
+
 if ( typeof __THREE_DEVTOOLS__ !== 'undefined' ) {
 
 	__THREE_DEVTOOLS__.dispatchEvent( new CustomEvent( 'register', { detail: {
@@ -61680,4 +62342,4 @@ if ( typeof window !== 'undefined' ) {
 
 }
 
-export { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, BezierInterpolant, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, Compatibility, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, Controls, CubeCamera, CubeDepthTexture, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExternalTexture, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, FrustumArray, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HTMLTexture, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolationSamplingMode, InterpolationSamplingType, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, LightShadow, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, MOUSE, Material, MaterialBlending, MaterialLoader, MathUtils, Matrix2, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoNormalPacking, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NormalGAPacking, NormalRGPacking, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, PCFShadowMap, PCFSoftShadowMap, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, R11_EAC_Format, RAD2DEG, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RG11_EAC_Format, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBDepthPacking, RGBFormat, RGBIntegerFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGDepthPacking, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderObjectRefreshType, RenderTarget, RenderTarget3D, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, ReversedDepthFuncs, RingGeometry, SIGNED_R11_EAC_Format, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SIGNED_RG11_EAC_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TextureSource, TextureUtils, Timer, TimestampQuery, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsUtils, UnsignedByteType, UnsignedInt101111Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoFrameTexture, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLRenderTarget, WebGPUCoordinateSystem, WebXRController, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, cloneUniforms, createCanvasElement, createElementNS, error, floorPowerOfTwo, generateUUID, getByteLength, getConsoleFunction, getUnlitUniformColorSpace, isTypedArray, log, mergeUniforms, probeAsync, setConsoleFunction, warn, warnOnce, yieldToMain };
+export { ACESFilmicToneMapping, AddEquation, AddOperation, AdditiveAnimationBlendMode, AdditiveBlending, AgXToneMapping, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BackSide, BasicDepthPacking, BasicShadowMap, BatchedMesh, BezierInterpolant, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CineonToneMapping, CircleGeometry, ClampToEdgeWrapping, Clock, Color, ColorKeyframeTrack, ColorManagement, Compatibility, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, Controls, CubeCamera, CubeDepthTexture, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, Decal, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DoubleSide, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExternalTexture, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, FloatType, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, FrustumArray, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HTMLTexture, HalfFloatType, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolationSamplingMode, InterpolationSamplingType, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, LightShadow, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearToneMapping, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, MOUSE, Material, MaterialBlending, MaterialLoader, MathUtils, Matrix2, Matrix3, Matrix4, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MirroredRepeatWrapping, MixOperation, MultiplyBlending, MultiplyOperation, NearestFilter, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeutralToneMapping, NeverCompare, NeverDepth, NeverStencilFunc, NoBlending, NoColorSpace, NoNormalPacking, NoToneMapping, NormalAnimationBlendMode, NormalBlending, NormalGAPacking, NormalRGPacking, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, PCFShadowMap, PCFSoftShadowMap, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, Quaternion, QuaternionKeyframeTrack, QuaternionLinearInterpolant, R11_EAC_Format, RAD2DEG, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RG11_EAC_Format, RGBADepthPacking, RGBAFormat, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBDepthPacking, RGBFormat, RGBIntegerFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGDepthPacking, RGFormat, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, RectAreaLight, RedFormat, RedIntegerFormat, ReinhardToneMapping, RenderObjectRefreshType, RenderTarget, RenderTarget3D, RepeatWrapping, ReplaceStencilOp, ReverseSubtractEquation, ReversedDepthFuncs, RingGeometry, SIGNED_R11_EAC_Format, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SIGNED_RG11_EAC_Format, SRGBColorSpace, SRGBTransfer, Scene, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TextureSource, TextureUtils, Timer, TimestampQuery, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsUtils, UnsignedByteType, UnsignedInt101111Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, Vector3, Vector4, VectorKeyframeTrack, VideoFrameTexture, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGLRenderTarget, WebGPUCoordinateSystem, WebXRController, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, assertNoFights, cloneUniforms, createCanvasElement, createElementNS, error, floorPowerOfTwo, generateUUID, getByteLength, getConsoleFunction, getUnlitUniformColorSpace, getZLayer, isTypedArray, log, mergeUniforms, nthDecal, probeAsync, setConsoleFunction, toNormalizedProjectionMatrix, toReversedProjectionMatrix, warn, warnOnce, yieldToMain };
