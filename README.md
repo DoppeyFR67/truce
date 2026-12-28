@@ -17,6 +17,8 @@ wall.zLayer = 0;
 poster.zLayer = 1; // lies on the wall
 ```
 
+**Forgotten layers are settled.** If two meshes of the same layer share a plane, the renderer finds them by itself and puts one in front, usually the smaller one. It does not change your `zLayer`, and it writes once to the console what it settled. It searches for about 1 ms per frame, for new objects and for moved ones that have come to rest. `renderer.settleFights = false` turns it off.
+
 **Decals are painted, not placed.** The shader of the wall draws the image, so there is no second surface that could fight.
 
 ```js
@@ -26,13 +28,14 @@ poster.scale.set( 2, 1, 0.2 );
 wall.add( poster );
 ```
 
-**A check for tests.** `assertNoFights( scene )` throws and lists every pair of meshes that would still flicker, with the place and a way to fix it.
+**A check for tests.** `assertNoFights( scene )` throws and lists every pair of meshes that would flicker without that help, and every mesh that flickers with itself, with the place and a way to fix it.
 
 A poster that lies exactly on a wall, share of wrong pixels:
 
 | | three.js | Truce |
 |---|---|---|
-| Both without a layer | 31 to 35 % | 48 % |
+| Both in the same layer, `settleFights = false` | 31 to 35 % | 48 % |
+| Both in the same layer | 31 to 35 % | 0.01 % |
 | Poster with `zLayer = 1` | has no layers | 0.00 to 0.01 % |
 | Poster as a `Decal` | has no decals of this kind | 0.00 % (up to 0.64 % at the edge if it ends exactly with the wall) |
 
@@ -73,6 +76,10 @@ To convert existing code, give every object that is added to a scene a `zLayer`.
 ## Known limits
 
 - The protection only works with `WebGPURenderer`. `WebGLRenderer` ignores `zLayer` and decals.
+- Surfaces within one mesh, and instances of one `InstancedMesh` or `BatchedMesh`, cannot be settled, because a layer belongs to the whole mesh. The console names them.
+- Not settled: skinned meshes, sprites, lines and points, surfaces that a shader moves, and objects that move onto a plane until they rest. Hiding a single instance of a `BatchedMesh` is only noticed when something else in it changes.
+- Large scenes take a while to settle: 2,000 crates on a ground of 1 million triangles about 1 minute at 60 fps, and until then a pair can flicker.
+- A settled object is drawn 0.014 % of its distance closer, or a multiple of it if several share the plane. What is up to 2 cm in front of it moves along, but something farther in front can be covered from more than about 140 m away.
 - Shaders that read the raw depth have to expect 1 at the near plane and 0 at the far plane.
 - Decals are lost in `toJSON()`.
 - WebXR was only tested with a simulated headset.

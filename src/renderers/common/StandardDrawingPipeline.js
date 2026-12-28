@@ -8,7 +8,7 @@ import { error } from '../../utils.js';
 const _vector4 = /*@__PURE__*/ new Vector4();
 
 /**
- * Describes an object without a layer, or the root of several, in a way that lets its author find it.
+ * Describes an object, for example one without a layer or the root of several, in a way that lets its author find it.
  *
  * @private
  * @param {Object3D} object - The 3D object.
@@ -32,7 +32,7 @@ function describe( object ) {
 
 	}
 
-	if ( zLayer !== null ) text += `: its zLayer ${ typeof zLayer === 'string' ? `"${ zLayer }"` : String( zLayer ) } is not a finite number`;
+	if ( zLayer !== null && Number.isFinite( zLayer ) === false ) text += `: its zLayer ${ typeof zLayer === 'string' ? `"${ zLayer }"` : String( zLayer ) } is not a finite number`;
 
 	return text;
 
@@ -454,8 +454,8 @@ class StandardDrawingPipeline {
 	}
 
 	/**
-	 * Returns the effective layer of the given object, see {@link Object3D#zLayer}. It walks to the
-	 * ancestors, so do not call it more often than necessary.
+	 * Returns the layer that the given object is drawn with, see {@link Object3D#zLayer}. It walks to
+	 * the ancestors, so do not call it more often than necessary.
 	 *
 	 * @protected
 	 * @param {Object3D} object - The 3D object.
@@ -463,7 +463,9 @@ class StandardDrawingPipeline {
 	 */
 	getZLayer( object ) {
 
-		return getZLayer( object );
+		const zLayer = getZLayer( object );
+
+		return zLayer !== null ? zLayer + object._zLayerOffset : null;
 
 	}
 
@@ -503,9 +505,13 @@ class StandardDrawingPipeline {
 	 */
 	_checkZLayer( object, zLayer ) {
 
-		object._effectiveZLayer = zLayer;
+		if ( Number.isFinite( zLayer ) ) {
 
-		if ( Number.isFinite( zLayer ) === false ) {
+			object._effectiveZLayer = zLayer + object._zLayerOffset;
+
+		} else {
+
+			object._effectiveZLayer = zLayer;
 
 			this.objectsWithoutZLayer.add( object );
 			this.missesZLayer = true;
@@ -516,4 +522,5 @@ class StandardDrawingPipeline {
 
 }
 
+export { describe };
 export default StandardDrawingPipeline;

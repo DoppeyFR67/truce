@@ -6,7 +6,7 @@ const SIZE = 512;
 
 // Every scene paints the surface that must win green and the one behind it red.
 // A red pixel inside the green footprint is a lost depth contest.
-window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12, clipControl = true, linear = false } ) => {
+window.measure = async ( { build, scene: name, options = {}, via = 'canvas', params = {}, frames = 12, clipControl = true, linear = false, settle = true } ) => {
 
 	if ( clipControl === false ) {
 
@@ -28,6 +28,7 @@ window.measure = async ( { build, scene: name, options = {}, via = 'canvas', par
 
 	const THREE = await import( `/${ build }/three.webgpu.js` );
 	const renderer = new THREE.WebGPURenderer( { antialias: false, ...options } );
+	renderer.settleFights = settle;
 	renderer.setSize( SIZE, SIZE );
 	document.body.replaceChildren( renderer.domElement );
 	await renderer.init();
@@ -145,6 +146,45 @@ const SCENES = {
 		if ( zLayer !== wallLayer ) wall.renderOrder = 1;
 		if ( offset ) Object.assign( poster.material, { polygonOffset: true, polygonOffsetFactor: - 1, polygonOffsetUnits: - 1 } );
 		pivot.add( poster );
+
+		return rest;
+
+	},
+
+	// The frame of a door that ends exactly on the plane of the wall around it, with everything in layer 0.
+	door( THREE, { distance = 3, angle } ) {
+
+		const { pivot, wall, ...rest } = wallScene( THREE, distance, angle );
+		const size = distance * 0.6;
+		const material = new THREE.MeshBasicMaterial( { color: 0x00ff00 } );
+		// Black panels hide the wall where it may be seen, so every red pixel is wrong.
+		const cover = new THREE.MeshBasicMaterial( { color: 0x000000, polygonOffset: true, polygonOffsetFactor: - 4, polygonOffsetUnits: - 4 } );
+		const bars = [[ - 0.25, - 0.05, 0.1, 0.9 ], [ 0.25, - 0.05, 0.1, 0.9 ], [ 0, 0.35, 0.4, 0.1 ]];
+		const covers = [[ - 0.4, 0, 0.21, 1.02 ], [ 0.4, 0, 0.21, 1.02 ], [ 0, 0.45, 0.6, 0.11 ], [ 0, - 0.105, 0.41, 0.82 ]];
+
+		wall.name = 'wall';
+		wall.geometry = new THREE.BoxGeometry( size, size, size * 0.1 );
+		wall.material = Array.from( { length: 6 }, ( _, side ) => side === 4 ? wall.material : new THREE.MeshBasicMaterial( { color: 0x000000 } ) );
+		wall.position.z = - size * 0.05;
+
+		for ( const [ x, y, width, height ] of bars ) {
+
+			const bar = new THREE.Mesh( new THREE.BoxGeometry( size * width, size * height, size * 0.2, 3, 7, 1 ), material );
+			bar.name = 'frame';
+			bar.zLayer = 0;
+			bar.position.set( x * size, y * size, - size * 0.1 );
+			pivot.add( bar );
+
+		}
+
+		for ( const [ x, y, width, height ] of covers ) {
+
+			const panel = new THREE.Mesh( new THREE.PlaneGeometry( size * width, size * height ), cover );
+			panel.zLayer = 1;
+			panel.position.set( x * size, y * size, 0 );
+			pivot.add( panel );
+
+		}
 
 		return rest;
 

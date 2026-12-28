@@ -136,8 +136,16 @@ const sections = await Promise.all( [
 	] ),
 	compare( 'Poster exactly on a wall', [
 		[ 'two meshes', { scene: 'touching' } ],
+		[ 'two meshes, settleFights = false', { scene: 'touching', settle: false } ],
 		[ 'two meshes, polygonOffset', { scene: 'touching', params: { offset: true } } ],
 		[ 'two meshes, polygonOffset, 1 km', { scene: 'touching', params: { offset: true, distance: 1000 } } ]
+	] ),
+	compare( 'Door frame that ends exactly on the plane of a wall', [
+		[ 'settleFights = false', { scene: 'door', settle: false } ],
+		[ 'as it is', { scene: 'door' } ],
+		[ '1 km', { scene: 'door', params: { distance: 1000 } } ],
+		[ '85 degrees off the normal', { scene: 'door', params: { angle: 85 } } ],
+		[ '85 degrees, no EXT_clip_control', { scene: 'door', params: { angle: 85 }, clipControl: false } ]
 	] ),
 	compare( 'The same poster with zLayer = 1, which three.js does not have', [
 		[ 'ending exactly at the wall edge', { scene: 'touching', params: { zLayer: 1 } } ],

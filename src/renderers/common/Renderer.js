@@ -21,6 +21,7 @@ import InspectorBase from './InspectorBase.js';
 import CanvasTarget from './CanvasTarget.js';
 import { AttributeType } from './Constants.js';
 import StandardDrawingPipeline from './StandardDrawingPipeline.js';
+import FightSettler from './FightSettler.js';
 import BackgroundBlurGenerator from './extras/BackgroundBlurGenerator.js';
 import PMREMGenerator from './extras/PMREMGenerator.js';
 
@@ -308,6 +309,19 @@ class Renderer {
 		this.sortObjects = true;
 
 		/**
+		 * Whether the renderer should look for meshes of the same layer that are on the same plane, and
+		 * put one of them in front, so that they do not flicker: the one with the higher `renderOrder`, a
+		 * transparent one, or the smaller one. It writes to the console what it settled. {@link Object3D#zLayer} is not changed and always wins.
+		 *
+		 * The search runs on the CPU, for new meshes and for moved ones when they are at rest. It is spread
+		 * over the frames, about 1 ms each, so a large scene can flicker for a moment before it is settled.
+		 *
+		 * @type {boolean}
+		 * @default true
+		 */
+		this.settleFights = true;
+
+		/**
 		 * Whether the renderer should automatically update the frame in its internal
 		 * animation loop or not. If set to `false`, the app must call {@link Renderer#updateFrame}
 		 * once per frame, e.g. when rendering offline or rendering multiple subframes per animation frame.
@@ -558,6 +572,14 @@ class Renderer {
 		 * @default null
 		 */
 		this._background = null;
+
+		/**
+		 * Settles meshes that would flicker, see {@link Renderer#settleFights}.
+		 *
+		 * @private
+		 * @type {FightSettler}
+		 */
+		this._fightSettler = new FightSettler();
 
 		/**
 		 * Cache for the fullscreen quad.
@@ -1163,6 +1185,8 @@ class Renderer {
 			//
 
 			if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld();
+
+			if ( scene.isScene === true ) this._fightSettler.update( scene, nodeFrame.frameId, this.settleFights );
 
 			camera = this._updateCamera( camera, useXRCamera );
 
@@ -2254,6 +2278,8 @@ class Renderer {
 		//
 
 		if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld();
+
+		if ( scene.isScene === true ) this._fightSettler.update( scene, nodeFrame.frameId, this.settleFights );
 
 		camera = this._updateCamera( camera, useXRCamera );
 

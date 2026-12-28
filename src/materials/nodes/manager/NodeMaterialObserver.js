@@ -707,7 +707,7 @@ class NodeMaterialObserver {
 
 			// the objects of a recorded render bundle are not projected again
 
-			const zLayer = renderObject.bundle !== null ? getZLayer( object ) : object._effectiveZLayer;
+			const zLayer = renderObject.bundle !== null ? getZLayer( object ) + object._zLayerOffset : object._effectiveZLayer;
 
 			if ( renderObjectData.zLayer !== zLayer ) {
 

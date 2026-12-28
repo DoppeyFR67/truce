@@ -19,7 +19,7 @@ const MIN_ORTHOGRAPHIC_STEP = 2 ** - 21;
  * @private
  * @type {UniformNode<float>}
  */
-const zLayerShift = /*@__PURE__*/ uniform( 0 ).onObjectUpdate( ( { object } ) => getZLayer( object ) * STEP );
+const zLayerShift = /*@__PURE__*/ uniform( 0 ).onObjectUpdate( ( { object } ) => ( getZLayer( object ) + object._zLayerOffset ) * STEP );
 
 /**
  * Whether the shader of an object has to shift the depth. `WebGLRenderer` ignores layers.

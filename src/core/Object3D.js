@@ -374,6 +374,16 @@ class Object3D extends EventDispatcher {
 		this._effectiveZLayer = null;
 
 		/**
+		 * The part of a layer by which {@link WebGPURenderer} puts the object in front of another
+		 * one of the same layer that is on the same plane, see {@link WebGPURenderer#settleFights}.
+		 *
+		 * @private
+		 * @type {number}
+		 * @default 0
+		 */
+		this._zLayerOffset = 0;
+
+		/**
 		 * An array holding the animation clips of the 3D object.
 		 *
 		 * @type {Array<AnimationClip>}
