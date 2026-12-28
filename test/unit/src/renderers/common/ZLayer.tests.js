@@ -513,6 +513,30 @@ export default QUnit.module( 'Renderers', () => {
 
 			} );
 
+			layerTest( 'Changes in a render bundle', async ( assert, renderer, { scene, getColor } ) => {
+
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				wall.renderOrder = 1;
+
+				const poster = createMesh( 'poster', 0x00ff00, 0 );
+				const bundle = new BundleGroup();
+				bundle.static = false;
+				scene.add( bundle.add( wall, poster ) );
+
+				assert.deepEqual( await getColor(), RED, '0 on 0' );
+
+				poster.zLayer = 1;
+				bundle.needsUpdate = true;
+				assert.deepEqual( await getColor(), GREEN, '1 on 0 needs an update' );
+
+				poster.zLayer = - 1;
+				assert.deepEqual( await getColor(), RED, '-1 on 0' );
+
+				poster.zLayer = 2;
+				assert.deepEqual( await getColor(), GREEN, '2 on 0' );
+
+			} );
+
 			layerTest( 'Transparent surfaces blend from the lower to the higher layer', async ( assert, renderer, { scene, getColor } ) => {
 
 				const poster = createMesh( 'poster', 0x00ff00, 1 );
