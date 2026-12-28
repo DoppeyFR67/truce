@@ -967,6 +967,14 @@ function Viewport( editor ) {
 
 		startTime = performance.now();
 
+		// WebGPURenderer refuses objects without a layer, and the editor has no input for it
+
+		if ( renderer.isWebGPURenderer === true ) {
+
+			for ( const object of [ ...scene.children, ...sceneHelpers.children ] ) object.zLayer ??= 0;
+
+		}
+
 		renderer.setViewport( 0, 0, container.dom.offsetWidth, container.dom.offsetHeight );
 		renderer.render( scene, editor.viewportCamera );
 
