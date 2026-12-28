@@ -1,6 +1,7 @@
 import { RenderObjectRefreshType, DynamicDrawUsage } from '../../../constants.js';
 import { getZLayer } from '../../../core/Object3D.js';
 import { hasZLayerShift } from '../../../nodes/accessors/ZLayer.js';
+import { getShadowMotionVersion, hasShadowMotion } from '../../../nodes/lighting/ShadowMotion.js';
 import { nthDecal } from '../../../objects/Decal.js';
 
 const refreshUniforms = [
@@ -249,7 +250,9 @@ class NodeMaterialObserver {
 				materialVersion: this.getMaterialData( renderObject.material )._version,
 				attributesDisposeVersion: renderObject._geometries.attributes.disposeVersion,
 				worldMatrix: object.matrixWorld.clone(),
-				zLayer: hasZLayerShift( renderObject ) ? object._effectiveZLayer : null
+				zLayer: hasZLayerShift( renderObject ) ? object._effectiveZLayer : null,
+				hasMoved: true,
+				shadowMotionVersion: 0
 			};
 
 			if ( object.center ) {
@@ -696,6 +699,7 @@ class NodeMaterialObserver {
 		if ( renderObjectData.worldMatrix.equals( object.matrixWorld ) !== true ) {
 
 			renderObjectData.worldMatrix.copy( object.matrixWorld );
+			renderObjectData.hasMoved = true;
 
 			return false;
 
@@ -904,6 +908,7 @@ class NodeMaterialObserver {
 				renderObjectData.instanceColor = object.instanceColor;
 				renderObjectData.instanceColorVersion = instanceColorVersion;
 				renderObjectData.morphTextureVersion = morphTextureVersion;
+				renderObjectData.hasMoved = true;
 
 				return false;
 
@@ -926,6 +931,7 @@ class NodeMaterialObserver {
 				renderObjectData.matricesTextureVersion = object._matricesTexture.version;
 				renderObjectData.colorsTextureVersion = colorsTextureVersion;
 				renderObjectData.indirectTextureVersion = object._indirectTexture.version;
+				renderObjectData.hasMoved = true;
 
 				return false;
 
@@ -1171,6 +1177,24 @@ class NodeMaterialObserver {
 		if ( this.equals( renderObject, lightsData, renderId ) === false ) {
 
 			refreshType = RenderObjectRefreshType.FULL;
+
+		}
+
+		// an object looks up a shadow map at the place where it was when the map was drawn, so a new map changes
+		// the uniforms of an object that has moved, even if it stands still now. a shared refresh might draw the map
+
+		if ( renderObjectData.hasMoved === true ) {
+
+			const shadowMotionVersion = getShadowMotionVersion();
+
+			if ( shadowMotionVersion > 0 && ( refreshType === RenderObjectRefreshType.SHARED || renderObjectData.shadowMotionVersion !== shadowMotionVersion ) ) {
+
+				renderObjectData.shadowMotionVersion = shadowMotionVersion;
+				renderObjectData.hasMoved = hasShadowMotion( renderObject.object );
+
+				refreshType = RenderObjectRefreshType.FULL;
+
+			}
 
 		}
 
