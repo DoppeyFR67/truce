@@ -5,7 +5,7 @@ import { Matrix4 } from '../../math/Matrix4.js';
 import { Sphere } from '../../math/Sphere.js';
 import { Vector2 } from '../../math/Vector2.js';
 import { Vector3 } from '../../math/Vector3.js';
-import { getInstance, getInstanceCount } from './ShadowMotion.js';
+import { getInstance, getInstanceCount, getLightRays } from './ShadowMotion.js';
 
 // checking more pairs of casters and receivers than this would cost as much as drawing the shadow map
 
@@ -51,29 +51,6 @@ const _now = [];
 const _light = { isPerspective: false, position: /*@__PURE__*/ new Vector3(), direction: /*@__PURE__*/ new Vector3(), angle: 0 };
 const _check = { motion: null, shadow: null, camera: null, scene: null, cursor: 0, hasReceivers: false, receiverDistance: 0, receiverTurn: 0, maxLag: 0, pairs: 0, lightMoved: false, lightTurned: false, start: 0, end: 0 };
 const _hit = { enter: 0, leave: 0, enterAxis: - 1, leaveAxis: - 1 };
-
-/**
- * Computes from where, or in which direction, the given light shines.
- *
- * @private
- * @param {Light} light - The light.
- * @param {LightShadow} shadow - The light shadow.
- * @param {{isPerspective: boolean, position: Vector3, direction: Vector3, angle: number}} target - The result.
- */
-export function getLightRays( light, shadow, target ) {
-
-	target.isPerspective = shadow.camera.isPerspectiveCamera === true;
-	target.position.setFromMatrixPosition( light.matrixWorld );
-	target.angle = light.isSpotLight === true ? light.angle : 0;
-
-	// lights without a target shine to the origin
-
-	if ( light.target !== undefined ) target.direction.setFromMatrixPosition( light.target.matrixWorld );
-	else target.direction.set( 0, 0, 0 );
-
-	target.direction.sub( target.position ).normalize();
-
-}
 
 /**
  * Returns `true` if somebody could see that a shadow map is out of date: if the shadow of a caster that

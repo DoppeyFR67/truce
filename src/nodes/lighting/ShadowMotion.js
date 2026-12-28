@@ -13,7 +13,6 @@ import { positionGeometry } from '../accessors/Position.js';
 import { reference } from '../accessors/ReferenceNode.js';
 import { textureLoad } from '../accessors/TextureNode.js';
 import { textureSize } from '../accessors/TextureSizeNode.js';
-import { getLightRays } from './ShadowLag.js';
 import { Fn, If, int, ivec2, mat4, property, vec3, vec4 } from '../tsl/TSLBase.js';
 
 const _identity = /*@__PURE__*/ new Matrix4();
@@ -136,6 +135,29 @@ function getMatrixNode( matrices, index ) {
 		textureLoad( matrices, ivec2( x.add( 2 ), y ) ),
 		textureLoad( matrices, ivec2( x.add( 3 ), y ) )
 	);
+
+}
+
+/**
+ * Computes from where, or in which direction, the given light shines.
+ *
+ * @private
+ * @param {Light} light - The light.
+ * @param {LightShadow} shadow - The light shadow.
+ * @param {{isPerspective: boolean, position: Vector3, direction: Vector3, angle: number}} target - The result.
+ */
+export function getLightRays( light, shadow, target ) {
+
+	target.isPerspective = shadow.camera.isPerspectiveCamera === true;
+	target.position.setFromMatrixPosition( light.matrixWorld );
+	target.angle = light.isSpotLight === true ? light.angle : 0;
+
+	// lights without a target shine to the origin
+
+	if ( light.target !== undefined ) target.direction.setFromMatrixPosition( light.target.matrixWorld );
+	else target.direction.set( 0, 0, 0 );
+
+	target.direction.sub( target.position ).normalize();
 
 }
 
