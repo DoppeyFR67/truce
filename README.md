@@ -78,7 +78,7 @@ To convert existing code, give every object that is added to a scene a `zLayer`.
 - The protection only works with `WebGPURenderer`. `WebGLRenderer` ignores `zLayer` and decals.
 - Surfaces within one mesh, and instances of one `InstancedMesh` or `BatchedMesh`, cannot be settled, because a layer belongs to the whole mesh. The console names them.
 - Not settled: skinned meshes, sprites, lines and points, surfaces that a shader moves, and objects that move onto a plane until they rest. Hiding a single instance of a `BatchedMesh` is only noticed when something else in it changes.
-- Large scenes take a while to settle, and until then a pair can flicker: 10,000 posters on a wall of 1 million triangles take about 50 seconds at 60 fps. A mesh of millions of triangles in random order, or thousands of detailed meshes inside each other, can take many minutes.
+- Large scenes take a while to settle, and until then a pair can flicker: 10,000 posters on a wall of 1 million triangles take about 1 minute at 60 fps. A mesh of millions of triangles in random order, or thousands of detailed meshes inside each other, can take many minutes.
 - Two renderers that draw the same scene share the result, so turning `settleFights` off in one of them also undoes it for the other one.
 - A settled object is drawn 0.014 % of its distance closer, or a multiple of it if several share the plane. What is up to 2 cm in front of it moves along, but something farther in front can be covered from more than about 140 m away.
 - Shaders that read the raw depth have to expect 1 at the near plane and 0 at the far plane.
