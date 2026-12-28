@@ -77,6 +77,7 @@ class PositionalAudioHelper extends Line {
 		this.divisionsOuterAngle = divisionsOuterAngle;
 
 		this.type = 'PositionalAudioHelper';
+		this.zLayer = 0;
 
 		this.update();
 

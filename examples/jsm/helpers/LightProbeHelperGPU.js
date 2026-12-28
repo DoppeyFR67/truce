@@ -41,6 +41,7 @@ class LightProbeHelper extends Mesh {
 		 */
 		this.size = size;
 		this.type = 'LightProbeHelper';
+		this.zLayer = 0;
 
 		this.visible = false;
 

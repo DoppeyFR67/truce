@@ -51,6 +51,7 @@ class LightProbeGridHelper extends InstancedMesh {
 		this.probes = probes;
 
 		this.type = 'LightProbeGridHelper';
+		this.zLayer = 0;
 
 		// Atlas and resolution are swappable uniforms, so the shading node builds once.
 

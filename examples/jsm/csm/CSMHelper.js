@@ -29,6 +29,8 @@ class CSMHelper extends Group {
 
 		super();
 
+		this.zLayer = 0;
+
 		/**
 		 * The CSM instance to visualize.
 		 *

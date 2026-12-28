@@ -58,6 +58,7 @@ class VertexTangentsHelper extends LineSegments {
 		this.size = size;
 
 		this.type = 'VertexTangentsHelper';
+		this.zLayer = 0;
 
 		/**
 		 * Overwritten and set to `false` since the object's world transformation

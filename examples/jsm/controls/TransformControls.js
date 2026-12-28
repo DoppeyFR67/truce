@@ -1118,6 +1118,8 @@ class TransformControlsRoot extends Object3D {
 
 		super();
 
+		this.zLayer = 0;
+
 		this.isTransformControlsRoot = true;
 
 		this.controls = controls;

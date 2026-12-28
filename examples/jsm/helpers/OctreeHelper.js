@@ -43,6 +43,7 @@ class OctreeHelper extends LineSegments {
 		this.color = color;
 
 		this.type = 'OctreeHelper';
+		this.zLayer = 0;
 
 		this.update();
 

@@ -353,6 +353,8 @@ class CCDIKHelper extends Object3D {
 
 		super();
 
+		this.zLayer = 0;
+
 		/**
 		 * The skinned mesh this helper refers to.
 		 *

@@ -58,6 +58,7 @@ class AnimationPathHelper extends Object3D {
 		this.isAnimationPathHelper = true;
 
 		this.type = 'AnimationPathHelper';
+		this.zLayer = 0;
 
 		/**
 		 * The root object containing the animation clips.

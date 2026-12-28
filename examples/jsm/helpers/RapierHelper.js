@@ -16,6 +16,8 @@ class RapierHelper extends LineSegments {
 
 		super();
 
+		this.zLayer = 0;
+
 		/**
 		 * The Rapier world to visualize.
 		 *

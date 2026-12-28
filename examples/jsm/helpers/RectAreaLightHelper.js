@@ -58,6 +58,7 @@ class RectAreaLightHelper extends Line {
 		this.color = color;
 
 		this.type = 'RectAreaLightHelper';
+		this.zLayer = 0;
 
 		//
 

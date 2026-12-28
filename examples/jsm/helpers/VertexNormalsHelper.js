@@ -65,6 +65,7 @@ class VertexNormalsHelper extends LineSegments {
 		this.size = size;
 
 		this.type = 'VertexNormalsHelper';
+		this.zLayer = 0;
 
 		/**
 		 * Overwritten and set to `false` since the object's world transformation

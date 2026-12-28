@@ -16,6 +16,8 @@ class TileShadowNodeHelper extends Group {
 
 		super();
 
+		this.zLayer = 0;
+
 		if ( ! tileShadowNode ) {
 
 			throw new Error( 'THREE.TileShadowNode instance is required for TileShadowNodeHelper.' );

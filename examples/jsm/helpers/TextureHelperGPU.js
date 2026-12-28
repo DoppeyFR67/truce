@@ -78,6 +78,7 @@ class TextureHelper extends Mesh {
 		 */
 		this.texture = texture;
 		this.type = 'TextureHelper';
+		this.zLayer = 0;
 
 	}
 
