@@ -73,6 +73,7 @@
 
 				const mesh = new THREE.Mesh( geometry, materials[ i ] );
 				mesh.position.set( i % 100 - 49.5, Math.floor( i / 100 ) - 49.5, 0 );
+				mesh.zLayer = 0;
 				scene.add( mesh );
 
 			}
