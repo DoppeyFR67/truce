@@ -137,6 +137,46 @@ export default QUnit.module( 'Renderers', () => {
 
 		} );
 
+		QUnit.test( 'A wall with many posters', ( assert ) => {
+
+			const scene = new Scene().add( createPlane( 'wall', 400 ) );
+			const posters = Array.from( { length: 150 }, ( _, i ) => createPlane( `poster ${ i }`, 1 ) );
+			posters.forEach( ( poster, i ) => poster.position.setX( i * 2 - 150 ) );
+			scene.add( ...posters );
+			createRun( scene )( { frames: 200 } );
+
+			assert.ok( posters.every( ( poster ) => poster._zLayerOffset === 0.5 ), 'All of them are in front' );
+
+		} );
+
+		QUnit.test( 'Does not flood the console', ( assert ) => {
+
+			const scene = new Scene().add( createPlane( 'wall', 4 ) );
+			const run = createRun( scene );
+			let messages = 0;
+
+			for ( let i = 0; i < 30; i ++ ) {
+
+				scene.add( createPlane( `decal ${ i }`, 1 ) );
+				if ( run() !== '' ) messages ++;
+
+			}
+
+			assert.strictEqual( messages, 20 );
+			assert.ok( scene.children[ 30 ]._zLayerOffset > 0, 'Settled without a message' );
+
+		} );
+
+		QUnit.test( 'Small things keep their order', ( assert ) => {
+
+			const dial = createPlane( 'dial', 0.02, 6e-6 );
+			const part = createPlane( 'part', 0.01 );
+			createRun( new Scene().add( dial, part ) )();
+
+			assert.deepEqual( getOffsets( dial, part ), [ 0.5, 0 ], 'The larger one is really in front' );
+
+		} );
+
 		QUnit.test( 'Moved, hidden and removed objects', ( assert ) => {
 
 			const wall = createPlane( 'wall', 4 );
@@ -212,6 +252,21 @@ export default QUnit.module( 'Renderers', () => {
 
 			assert.strictEqual( createRun( new Scene().add( a, b ) )(), '', 'The same plain material' );
 			assert.strictEqual( b._zLayerOffset, 0.5, 'Settled anyway' );
+
+			const twice = createPlane( 'twice', 1 );
+			twice.geometry.addGroup( 0, Infinity, 0 );
+			twice.geometry.addGroup( 0, Infinity, 1 );
+			twice.material = [ material, new MeshBasicMaterial( { transparent: true } ) ];
+
+			assert.strictEqual( createRun( new Scene().add( twice ) )(), '', 'The same triangles with two materials' );
+
+			const waves = new InstancedMesh( new PlaneGeometry(), new MeshBasicMaterial(), 2 );
+			waves.zLayer = 0;
+			waves.material.positionNode = {};
+			waves.setMatrixAt( 0, new Matrix4() );
+			waves.setMatrixAt( 1, new Matrix4() );
+
+			assert.strictEqual( createRun( new Scene().add( waves ) )(), '', 'Placed by a shader' );
 
 		} );
 

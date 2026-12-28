@@ -12,6 +12,9 @@ const LEAF_SIZE = 32;
 const BRANCH_SIZE = 8;
 const BLOCK_LEAVES = 16;
 
+// Many meshes can share a geometry, each with a material of its own that must not be kept forever.
+const MAX_CACHED_PARTS = 100;
+
 const _box = /*@__PURE__*/ new Box3();
 const _point = /*@__PURE__*/ new Vector3();
 const _matrixA = /*@__PURE__*/ new Matrix4();
@@ -430,7 +433,7 @@ class FightFinder {
 	 * @param {number} options.gap - Surfaces closer than this distance fight.
 	 * @param {boolean} [options.strict=false] - Whether a contact is only a fight if both surfaces are on the same plane, apart from rounding errors.
 	 * @param {number} [options.reach=gap] - Surfaces closer than this distance are remembered as neighbours.
-	 * @param {number} [options.maxContacts=Infinity] - The number of contacts after which an object is not tested any more.
+	 * @param {number} [options.maxContacts=Infinity] - Two objects that both have this number of contacts are not tested against each other any more.
 	 * @param {function(FightEntry, FightEntry):boolean} options.accept - Whether a pair has to be tested.
 	 */
 	constructor( { gap, strict = false, reach = gap, maxContacts = Infinity, accept } ) {
@@ -519,7 +522,9 @@ class FightFinder {
 
 				} else {
 
-					if ( other.entry.active === false || contacts.size >= this.maxContacts || other.entry.contacts.size >= this.maxContacts ) continue;
+					// a wall can have any number of posters, only a heap of objects on one spot is limited
+
+					if ( other.entry.active === false || contacts.size >= this.maxContacts && other.entry.contacts.size >= this.maxContacts ) continue;
 
 					const contact = contacts.get( other.entry );
 					if ( contact !== undefined && contact.fight !== null ) continue;
@@ -722,6 +727,10 @@ class FightFinder {
 		if ( b.levels === null ) yield* b.build();
 
 		const self = partA === partB && matrixA === matrixB;
+
+		// a triangle that is drawn with several materials always has the same depth
+
+		const shift = matrixA === matrixB && a.index === b.index && a.position === b.position ? ( a.start - b.start ) / 3 : NaN;
 		const leavesA = a.query( getLocalBox( region, matrixA ), [] );
 		const leavesB = [];
 
@@ -745,7 +754,7 @@ class FightFinder {
 
 				blockB.load( b, partB.material, leavesB, j, matrixB, blockRegion );
 
-				if ( blockB.count > 0 && ( yield* this._testBlocks( self, onFight ) ) === true ) return;
+				if ( blockB.count > 0 && ( yield* this._testBlocks( self, shift, onFight ) ) === true ) return;
 
 				yield;
 
@@ -755,7 +764,7 @@ class FightFinder {
 
 	}
 
-	* _testBlocks( self, onFight ) {
+	* _testBlocks( self, shift, onFight ) {
 
 		const { _blockA: a, _blockB: b, reach } = this;
 		const order = this._order.subarray( 0, a.count + b.count );
@@ -791,7 +800,7 @@ class FightFinder {
 				const ta = inA ? t : s;
 				const tb = inA ? s : t;
 
-				if ( self && a.ids[ ta ] >= b.ids[ tb ] ) continue;
+				if ( self ? a.ids[ ta ] >= b.ids[ tb ] : a.ids[ ta ] + shift === b.ids[ tb ] ) continue;
 				if ( canFight( a, ta, b, tb, reach ) === false ) continue;
 
 				// the normal belongs to a one sided surface if there is one
@@ -893,6 +902,13 @@ function getParts( cache, mesh, geometryId ) {
 	let parts = cache.parts.get( key );
 	if ( parts !== undefined ) return parts;
 
+	if ( cache.parts.size >= MAX_CACHED_PARTS && mesh.isBatchedMesh !== true ) {
+
+		cache.parts.clear();
+		cache.surfaces.clear();
+
+	}
+
 	parts = [];
 	parts.testedScale = Infinity; // the smallest scale without a fight between the parts
 
@@ -932,6 +948,10 @@ function getParts( cache, mesh, geometryId ) {
 }
 
 function canMaterialFight( material ) {
+
+	// where a shader moves its vertices to is not known here
+
+	if ( material.positionNode || material.vertexNode || material.displacementMap ) return false;
 
 	return material.visible && material.polygonOffset === false && material.depthTest;
 
@@ -1070,7 +1090,7 @@ function testTriangles( a, b, reach ) {
 
 	const clip = project( a.points, u, v );
 	let polygon = project( b.points, u, v );
-	const minArea = Math.min( getArea( clip ), getArea( polygon ) );
+	const areaA = getArea( clip ), areaB = getArea( polygon );
 
 	for ( let i = 0; i < 3 && polygon.length > 0; i ++ ) {
 
@@ -1080,7 +1100,7 @@ function testTriangles( a, b, reach ) {
 
 	// shared edges and corners leave no area, apart from rounding noise
 	const area = getArea( polygon );
-	if ( ! ( area > minArea * 1e-4 ) ) return null;
+	if ( ! ( area > Math.min( areaA, areaB ) * 1e-4 ) ) return null;
 
 	// area weighted centroid of the overlap, lifted back onto the plane of a
 
@@ -1130,7 +1150,9 @@ function testTriangles( a, b, reach ) {
 	}
 
 	const extent = Math.max( Math.abs( point.x ), Math.abs( point.y ), Math.abs( point.z ) );
-	const samePlane = maxGap < 1e-5 + extent * 1e-7; // the precision of 32 bit vertices
+
+	// the precision of 32 bit vertices, and what a layer could not keep apart either from as close as a small object is seen
+	const samePlane = maxGap < Math.min( 1e-5, Math.sqrt( Math.max( areaA, areaB ) ) * 1e-4 ) + extent * 1e-7;
 
 	return { gap, height, point, normal: n, opposite, samePlane };
 

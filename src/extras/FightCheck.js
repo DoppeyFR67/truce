@@ -12,7 +12,7 @@ import { FightEntry, FightFinder, describeFight, drain } from './FightFinder.js'
  *
  * Not checked: meshes with different layers (see {@link Object3D#zLayer}), invisible
  * objects, materials with `polygonOffset` enabled or `depthTest` disabled, two materials
- * without `depthWrite`, and skinned meshes. Overlaps within one mesh or between its instances
+ * without `depthWrite`, surfaces that a shader moves, and skinned meshes. Overlaps within one mesh or between its instances
  * are only reported if they are on the same plane, face the same side and can look different,
  * which means that they have several materials, textures, vertex or instance colors, nodes
  * or transparency.

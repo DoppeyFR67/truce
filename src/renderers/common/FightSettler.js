@@ -25,6 +25,11 @@ const REACH = 0.02;
 const MAX_CONTACTS = 64;
 const MAX_LINES = 20;
 
+// A game can place new decals all the time, so the console is only written to this many times per scene.
+const MAX_REPORTS = 20;
+
+const _taken = /*@__PURE__*/ new Set();
+
 class SceneState {
 
 	constructor() {
@@ -53,8 +58,9 @@ class SceneState {
 		this.solveTime = 0;
 		this.lastSolve = 0;
 
-		this.fights = new Map(); // that nobody was told about, with one of their entries
+		this.fights = new Map(); // that nobody was told about, with their contact, or the entry that fights with itself
 		this.told = new Set();
+		this.reports = 0;
 
 	}
 
@@ -256,6 +262,16 @@ function* work( state ) {
 
 		if ( performance.now() - state.lastSolve > state.solveTime * 8 + BUDGET ) yield* solve( state );
 
+		// new objects can arrive as fast as others are done
+
+		if ( i === 1023 ) {
+
+			queue.splice( 0, i + 1 );
+			i = - 1;
+			yield* report( state );
+
+		}
+
 		yield;
 
 	}
@@ -306,14 +322,23 @@ function* solve( state ) {
 
 	dirty.clear();
 
+	let work = 0;
+
 	for ( const entry of found ) {
 
 		for ( const other of entry.contacts.keys() ) found.add( other );
 
-		entry.transparent = [ entry.material ].flat().every( ( material ) => material.transparent === true );
+		entry.transparent = [ entry.material ].flat().every( ( material ) => material?.transparent === true );
 		entry.rank = Math.round( Math.log2( entry.size ) * 100 ); // rotations round the size
 
-		if ( found.size % 64 === 0 ) yield;
+		work += 16 + entry.contacts.size;
+
+		if ( work > 1024 ) {
+
+			work = 0;
+			yield;
+
+		}
 
 	}
 
@@ -327,13 +352,25 @@ function* solve( state ) {
 
 	if ( ( yield* setLevels( order, true ) ) === false ) yield* setLevels( order, false );
 
+	// all at once, so that no picture shows a part of it
+
+	for ( const entry of order ) setOffset( entry.object, entry.level - entry.zLayer );
+
 	for ( const entry of order ) {
 
-		setOffset( entry.object, entry.level - entry.zLayer );
+		for ( const [ other, contact ] of entry.contacts ) {
 
-		for ( const [ other, { fight } ] of entry.contacts ) {
+			const { fight } = contact;
+			if ( fight !== null && fight.opposite === false && entry.zLayer === other.zLayer && entry.place < other.place ) fights.set( fight, contact );
 
-			if ( fight !== null && fight.opposite === false && entry.zLayer === other.zLayer ) fights.set( fight, entry );
+		}
+
+		work += entry.contacts.size;
+
+		if ( work > 1024 ) {
+
+			work = 0;
+			yield;
 
 		}
 
@@ -350,6 +387,7 @@ function* setLevels( order, keepOrder ) {
 
 	let changed = true;
 	let limited = false;
+	let work = 0;
 
 	for ( const entry of order ) entry.level = entry.zLayer;
 
@@ -366,7 +404,14 @@ function* setLevels( order, keepOrder ) {
 			if ( free === false ) limited = true;
 			entry.level = level;
 
-			if ( i % 64 === 63 ) yield;
+			work += 16 + entry.contacts.size;
+
+			if ( work > 1024 ) {
+
+				work = 0;
+				yield;
+
+			}
 
 		}
 
@@ -412,21 +457,27 @@ function getLevel( entry, keepOrder ) {
 	level = Math.max( level, lowest );
 	if ( level <= max ) return { level, free: true };
 
+	// there are far fewer levels than contacts
+
+	_taken.clear();
+
+	for ( const [ other, { fight } ] of contacts ) {
+
+		if ( fight !== null && other.zLayer === zLayer && other.place < place ) _taken.add( other.level );
+
+	}
+
 	level = lowest;
 
-	while ( isTaken( entry, level ) ) level += STEP;
+	while ( isTaken( level ) ) level += STEP;
 
 	return { level, free: false };
 
 }
 
-function isTaken( { zLayer, contacts, place }, level ) {
+function isTaken( level ) {
 
-	for ( const [ other, { fight } ] of contacts ) {
-
-		if ( fight !== null && other.zLayer === zLayer && other.place < place && Math.abs( other.level - level ) < STEP ) return true;
-
-	}
+	for ( const other of _taken ) if ( Math.abs( other - level ) < STEP ) return true;
 
 	return false;
 
@@ -454,44 +505,45 @@ function* report( state ) {
 
 	const { fights, told } = state;
 
+	if ( state.reports >= MAX_REPORTS ) fights.clear();
+	if ( fights.size === 0 ) return;
+
 	const settled = [], left = [];
 	let work = 0;
 
 	const add = ( lines, getLine ) => lines.push( lines.length < MAX_LINES ? getLine() : '' );
 
-	for ( const [ fight, entry ] of fights ) {
+	for ( const [ fight, source ] of fights ) {
 
 		if ( ++ work % 32 === 0 ) yield;
 
-		if ( entry.selfFight === fight ) {
+		if ( source.selfFight === fight ) {
 
-			const key = `${ entry.object.id }`;
+			const { object } = source;
+			const key = `${ object.id }`;
 			if ( told.has( key ) ) continue;
 			told.add( key );
 
 			const { instanceA, instanceB } = fight;
 			const where = instanceA === instanceB ? 'has two surfaces on the same plane' : `has its instances ${ instanceB } and ${ instanceA } on the same plane`;
 
-			add( left, () => `- ${ describe( entry.object ) } ${ where }: ${ describeFight( fight ) }` );
+			add( left, () => `- ${ describe( object ) } ${ where }: ${ describeFight( fight ) }` );
 			continue;
 
 		}
 
-		for ( const [ other, contact ] of entry.contacts ) {
+		if ( source.fight !== fight ) continue;
 
-			if ( contact.fight !== fight ) continue;
+		const [ a, b ] = source.front.keys();
+		const key = `${ Math.min( a.object.id, b.object.id ) }:${ Math.max( a.object.id, b.object.id ) }`;
+		if ( a.contacts.get( b ) !== source || told.has( key ) ) continue;
+		told.add( key );
 
-			const [ back, front ] = entry.object._zLayerOffset < other.object._zLayerOffset ? [ entry, other ] : [ other, entry ];
+		if ( a.material === b.material && Array.isArray( a.material ) === false && isPlainMaterial( a.material ) ) continue;
 
-			const key = `${ Math.min( back.object.id, front.object.id ) }:${ Math.max( back.object.id, front.object.id ) }`;
-			if ( told.has( key ) ) continue;
-			told.add( key );
+		const [ back, front ] = a.object._zLayerOffset < b.object._zLayerOffset ? [ a, b ] : [ b, a ];
 
-			if ( back.material === front.material && Array.isArray( back.material ) === false && isPlainMaterial( back.material ) ) continue;
-
-			add( settled, () => `- ${ describe( front.object ) } is now in front of ${ describe( back.object ) }: ${ describeFight( fight ) }` );
-
-		}
+		add( settled, () => `- ${ describe( front.object ) } is now in front of ${ describe( back.object ) }: ${ describeFight( fight ) }` );
 
 	}
 
@@ -508,6 +560,13 @@ function* report( state ) {
 	if ( left.length > 0 ) {
 
 		warn( `WebGPURenderer: ${ left.length } mesh(es) flicker, because they fight with themselves:\n${ list( left ) }\nA zLayer belongs to a whole mesh, so it cannot settle this. Remove one of the surfaces, move it along the listed normal, or make it a mesh of its own with a higher zLayer.` );
+
+	}
+
+	if ( settled.length + left.length > 0 && ++ state.reports === MAX_REPORTS ) {
+
+		told.clear();
+		warn( 'WebGPURenderer: Many meshes share a plane in this scene, so this is the last message about it.' );
 
 	}
 

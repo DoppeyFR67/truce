@@ -311,7 +311,8 @@ class Renderer {
 		/**
 		 * Whether the renderer should look for meshes of the same layer that are on the same plane, and
 		 * put one of them in front, so that they do not flicker: the one with the higher `renderOrder`, a
-		 * transparent one, or the smaller one. It writes to the console what it settled. {@link Object3D#zLayer} is not changed and always wins.
+		 * transparent one, or the smaller one. It writes to the console what it settled, up to 20 times per
+		 * scene. {@link Object3D#zLayer} is not changed and always wins.
 		 *
 		 * The search runs on the CPU, for new meshes and for moved ones when they are at rest. It is spread
 		 * over the frames, about 1 ms each, so a large scene can flicker for a moment before it is settled.
