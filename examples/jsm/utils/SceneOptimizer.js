@@ -167,9 +167,9 @@ class SceneOptimizer {
 
 	}
 
-	_getBatchKey( materialProps, attributesSignature ) {
+	_getBatchKey( materialProps, attributesSignature, zLayer ) {
 
-		return `${materialProps}_${attributesSignature}`;
+		return `${materialProps}_${attributesSignature}_${zLayer}`;
 
 	}
 
@@ -186,7 +186,14 @@ class SceneOptimizer {
 
 			const materialProps = this._getMaterialPropertiesHash( node.material );
 			const attributesSignature = this._getAttributesSignature( node.geometry );
-			const batchKey = this._getBatchKey( materialProps, attributesSignature );
+
+			// a batch has one layer, so find the one that the mesh has or takes over
+
+			let layered = node;
+
+			while ( layered.zLayer === null && layered.parent !== null ) layered = layered.parent;
+
+			const batchKey = this._getBatchKey( materialProps, attributesSignature, layered.zLayer );
 			const geometryHash = this._getGeometryHash( node.geometry );
 			uniqueGeometries.add( geometryHash );
 
