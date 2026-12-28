@@ -141,6 +141,10 @@ document.body.appendChild( renderer.domElement );
 
             <ul>
               <li>
+                Every mesh, line, point cloud and sprite needs a `zLayer`, otherwise `render()` throws an error. Use `0`, and a higher number for a
+                surface that lies on another one, like a poster on a wall. Children take over the value of their parent, but not that of the scene.
+              </li>
+              <li>
                 Custom materials based on `ShaderMaterial`, `RawShaderMaterial` and modifications of built-in materials via `onBeforeCompile()`
                 are not supported in `WebGPURenderer`. This part of your application must be ported to node materials and TSL.
               </li>

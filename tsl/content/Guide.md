@@ -2652,6 +2652,7 @@ material.colorNode = computeWave.add( 0.5 );
 // 5. Create the mesh and add it to the scene
 const mesh = new THREE.Mesh( geometry, material );
 mesh.position.set( 0, 1.2, 0 );
+mesh.zLayer = 0;
 scene.add( mesh );
 ```
 
@@ -2761,6 +2762,7 @@ material.positionNode = Fn( () => {
 const particles = new THREE.Sprite( material );
 particles.count = particleCount;
 particles.frustumCulled = false;
+particles.zLayer = 0;
 scene.add( particles );
 ```
 
@@ -4348,6 +4350,7 @@ const sphere = new THREE.Mesh( geometry, material );
 sphere.position.set( 0, 1.2, 0 );
 sphere.castShadow = true;
 sphere.receiveShadow = true;
+sphere.zLayer = 0;
 scene.add( sphere );
 ```
 
@@ -4536,6 +4539,7 @@ const torusKnot = new THREE.Mesh( new THREE.TorusKnotGeometry( 0.7, 0.25, 128, 3
 torusKnot.position.set( 0, 1.2, 0 );
 torusKnot.castShadow = true;
 torusKnot.receiveShadow = true;
+torusKnot.zLayer = 0;
 scene.add( torusKnot );
 
 // 4. Create ProjectorLight with custom colorNode and shadows
@@ -5548,6 +5552,7 @@ instancedMesh.count = count;
 instancedMesh.castShadow = true;
 instancedMesh.receiveShadow = true;
 instancedMesh.frustumCulled = false;
+instancedMesh.zLayer = 0;
 scene.add( instancedMesh );
 
 // Add a SpotLight to illuminate the teapot fountain and cast shadows
@@ -5698,6 +5703,7 @@ material.colorNode = randomColor;
 const instancedMesh = new THREE.Mesh( geometry, material );
 instancedMesh.count = count;
 instancedMesh.frustumCulled = false;
+instancedMesh.zLayer = 0;
 scene.add( instancedMesh );
 
 // Add a light to illuminate the spheres
@@ -5790,6 +5796,7 @@ const fireParticles = new THREE.Sprite( fireMaterial );
 fireParticles.count = fireCount;
 fireParticles.renderOrder = 2;
 fireParticles.frustumCulled = false;
+fireParticles.zLayer = 0;
 scene.add( fireParticles );
 
 // Smoke Particle Emitter (Rising Ash)
@@ -5856,6 +5863,7 @@ const smokeParticles = new THREE.Sprite( smokeMaterial );
 smokeParticles.count = smokeCount;
 smokeParticles.renderOrder = 1;
 smokeParticles.frustumCulled = false;
+smokeParticles.zLayer = 0;
 scene.add( smokeParticles );
 
 // Spark Particle Emitter (Tiny Embers)
@@ -5919,6 +5927,7 @@ const sparkParticles = new THREE.Sprite( sparkMaterial );
 sparkParticles.count = sparkCount;
 sparkParticles.renderOrder = 3;
 sparkParticles.frustumCulled = false;
+sparkParticles.zLayer = 0;
 scene.add( sparkParticles );
 
 // Point Light (Flickering Fire Glow)
@@ -7465,6 +7474,7 @@ const mesh = new THREE.Mesh( geometry, material );
 mesh.scale.set( 4, 3, 4 );
 mesh.position.y = 1.6;
 mesh.frustumCulled = false;
+mesh.zLayer = 0;
 scene.add( mesh );
 ```
 

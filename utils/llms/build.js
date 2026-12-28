@@ -187,6 +187,16 @@ When using TSL, use node-based materials:
 - LineBasicNodeMaterial
 - SpriteNodeMaterial
 
+### 5. Give Every Drawn Object a zLayer (WebGPURenderer)
+
+WebGPURenderer throws if a mesh, line, point cloud or sprite has no \`zLayer\`. Use \`0\`, and a higher number for a surface that lies on another one, also if it is a child of the other one. Children take over the \`zLayer\` of their parent, but not that of the Scene. WebGLRenderer ignores it.
+
+\`\`\`js
+wall.zLayer = 0;
+poster.zLayer = 1; // lies on the wall
+gltf.scene.zLayer = 0; // the whole model
+\`\`\`
+
 ## Getting Started
 
 - [Installation](https://threejs.org/manual/#installation)
@@ -366,6 +376,16 @@ When using TSL, use node-based materials:
 - LineBasicNodeMaterial
 - SpriteNodeMaterial
 
+### 5. Give Every Drawn Object a zLayer (WebGPURenderer)
+
+WebGPURenderer throws if a mesh, line, point cloud or sprite has no \`zLayer\`. Use \`0\`, and a higher number for a surface that lies on another one, also if it is a child of the other one. Children take over the \`zLayer\` of their parent, but not that of the Scene. WebGLRenderer ignores it.
+
+\`\`\`js
+wall.zLayer = 0;
+poster.zLayer = 1; // lies on the wall
+gltf.scene.zLayer = 0; // the whole model
+\`\`\`
+
 ---
 
 ## Complete Code Examples
@@ -507,6 +527,7 @@ material.positionNode = positionLocal.add( sin( time.add( positionLocal.y ) ).mu
 // Mesh
 const geometry = new THREE.BoxGeometry( 1, 1, 1 );
 const cube = new THREE.Mesh( geometry, material );
+cube.zLayer = 0;
 scene.add( cube );
 
 // Handle resize
