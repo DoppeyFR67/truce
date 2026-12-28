@@ -514,7 +514,7 @@ class NodeMaterial extends Material {
 
 		// the context keeps the original position because fragment shaders compute the view position from it
 
-		builder.stack.outputNode = hasZLayerShift( builder ) ? shiftClipSpace( vertexNode ) : vertexNode;
+		builder.stack.outputNode = hasZLayerShift( builder ) ? shiftClipSpace( vertexNode, renderer ) : vertexNode;
 
 		this.setupHardwareClipping( builder );
 

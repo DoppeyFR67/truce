@@ -1,3 +1,4 @@
+import { WebGLCoordinateSystem } from '../../constants.js';
 import { getZLayer } from '../../core/Object3D.js';
 import { uniform } from '../core/UniformNode.js';
 import { vec4 } from '../tsl/TSLBase.js';
@@ -7,6 +8,9 @@ import { cameraProjectionMatrix } from './Camera.js';
 // at 512 pixels, a field of view of 50 degrees and up to 85 degrees off the normal, see test/truce/measure.js.
 // GPUs snap vertices to a grid of 1/256 pixel, so it depends on the resolution but not on the distance.
 const STEP = 0.00028;
+
+// The smallest depth between two layers of an orthographic camera, 8 steps of a 32 bit float next to 1.
+const MIN_ORTHOGRAPHIC_STEP = 2 ** - 21;
 
 /**
  * The part of its distance by which the rendered object is moved towards the camera.
@@ -37,20 +41,35 @@ export function hasZLayerShift( { object, material, renderer } ) {
  *
  * @private
  * @param {Node<vec4>} position - The position in clip space.
+ * @param {Renderer} renderer - The renderer.
  * @return {Node<vec4>} The shifted position.
  */
-export function shiftClipSpace( position ) {
+export function shiftClipSpace( position, renderer ) {
 
 	const column = ( i ) => cameraProjectionMatrix.element( i );
+	const clip = position.toVar();
 
-	// a point that moves towards a perspective camera changes only the constant part of its clip z, relative to w.
-	// an orthographic camera has no distance, so the height of the view is used instead
+	// a point that moves towards a perspective camera changes only the constant part of its clip z, relative to w
+
+	const perDistance = column( 3 ).element( 2 );
+	const perspectiveZ = clip.z.add( perDistance.mul( zLayerShift ) );
+
+	// an orthographic camera has no distance, so the height of the view is used instead. a layer can be smaller than
+	// the precision of the depth then, if the camera sees far
+
+	const slope = column( 2 ).element( 2 );
+	const viewHeight = column( 1 ).element( 1 ).abs().reciprocal().mul( 2 );
+	const perViewHeight = slope.abs().mul( viewHeight ).max( MIN_ORTHOGRAPHIC_STEP / STEP ).mul( slope.sign() );
+
+	// its w is always 1, so the shift must not move a visible point out of the depth range, where the GPU clips it.
+	// at the end of the range, the layers have the same depth and their draw order decides
+
+	const minDepth = renderer.coordinateSystem === WebGLCoordinateSystem && renderer.reversedDepthBuffer !== true ? - 1 : 0;
+	const orthographicZ = clip.z.add( perViewHeight.mul( zLayerShift ) ).clamp( clip.z.min( minDepth ), clip.z.max( 1 ) );
 
 	const isOrthographic = column( 3 ).element( 3 ).equal( 1 );
-	const perDistance = column( 3 ).element( 2 );
-	const perViewHeight = column( 2 ).element( 2 ).mul( 2 ).div( column( 1 ).element( 1 ).abs() );
 
-	return position.add( vec4( 0, 0, isOrthographic.select( perViewHeight, perDistance ).mul( zLayerShift ), 0 ) );
+	return vec4( clip.xy, isOrthographic.select( orthographicZ, perspectiveZ ), clip.w );
 
 }
 

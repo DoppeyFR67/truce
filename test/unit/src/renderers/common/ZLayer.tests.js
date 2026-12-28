@@ -30,7 +30,7 @@ function createSetup( renderer ) {
 	const target = new RenderTarget( 16, 16 );
 	target.texture.colorSpace = LinearSRGBColorSpace;
 
-	async function getColor( draw = () => renderer.render( scene, camera ) ) {
+	async function getPixels( draw, ...area ) {
 
 		const previousTarget = renderer.getRenderTarget();
 		renderer.setRenderTarget( target );
@@ -45,12 +45,18 @@ function createSetup( renderer ) {
 
 		}
 
-		const pixel = await renderer.readRenderTargetPixelsAsync( target, 8, 8, 1, 1 );
+		return renderer.readRenderTargetPixelsAsync( target, ...area );
+
+	}
+
+	async function getColor( draw = () => renderer.render( scene, camera ) ) {
+
+		const pixel = await getPixels( draw, 8, 8, 1, 1 );
 		return Array.from( pixel.slice( 0, 3 ) );
 
 	}
 
-	return { scene, camera, target, getColor };
+	return { scene, camera, target, getPixels, getColor };
 
 }
 
@@ -326,6 +332,54 @@ export default QUnit.module( 'Renderers', () => {
 				scene.add( posters.mesh );
 				posters.mesh.zLayer = 1;
 				assert.deepEqual( await getColor( () => renderer.render( scene, flipped ) ), GREEN, 'A camera with y down' );
+
+			} );
+
+			layerTest( 'An orthographic camera does not clip shifted objects', async ( assert, renderer, { scene, getColor } ) => {
+
+				const poster = createMesh( 'poster', 0x00ff00 );
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				scene.add( poster, wall );
+
+				for ( const [ size, near, far, z, layer ] of [[ 540, 0.1, 10, 1, 3 ], [ 1, 0, 1, 0, 1 ]] ) {
+
+					const camera = new OrthographicCamera( - size, size, size, - size, near, far );
+					camera.position.z = z;
+					poster.scale.setScalar( size );
+					wall.scale.setScalar( size );
+					poster.zLayer = layer;
+					assert.deepEqual( await getColor( () => renderer.render( scene, camera ) ), GREEN, `Layer ${ layer }, ${ z } in front of the camera` );
+
+				}
+
+				const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0, 1 );
+				camera.position.z = 1;
+				poster.visible = false;
+				wall.zLayer = - 1;
+				assert.deepEqual( await getColor( () => renderer.render( scene, camera ) ), RED, 'Layer - 1 at the far plane' );
+
+			} );
+
+			layerTest( 'An orthographic camera that sees far', async ( assert, renderer, { scene, target, getPixels } ) => {
+
+				// Different triangles, so the depths are interpolated differently. Drawn last, the wall takes every tie.
+				const poster = createMesh( 'poster', 0x00ff00, 1 );
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				poster.scale.setScalar( 1.9 );
+				wall.scale.setScalar( 2.2 );
+				wall.renderOrder = 1;
+
+				const pivot = new Group();
+				pivot.rotation.x = - Math.PI / 4;
+				scene.add( pivot.add( poster, wall ) );
+
+				const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 100000 );
+				camera.position.z = 100;
+				target.setSize( 64, 64 );
+
+				const pixels = await getPixels( () => renderer.render( scene, camera ), 0, 0, 64, 64 );
+				assert.strictEqual( pixels.filter( ( value, i ) => i % 4 === 0 && value > 0 ).length, 0, 'No pixel of the wall' );
+				assert.strictEqual( pixels.filter( ( value, i ) => i % 4 === 1 && value === 255 ).length, 64 * 64, 'Only the poster' );
 
 			} );
 
