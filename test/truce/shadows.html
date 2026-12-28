@@ -208,7 +208,7 @@ const SCENES = {
 			animate( new THREE.Vector3( f * speed - 9, altitude, 0 ), new THREE.Euler( 0, 0, Math.sin( f * speed ) * 0.5 ) );
 			object.visible = f >= appears && f < vanishes;
 			light.position.x = 30 + f * sunSpeed;
-			light.target.position.x = lightTurn && f * lightTurn - 50;
+			if ( lightTurn > 0 ) light.target.position.x = f * lightTurn - 50;
 			camera.position.set( away, height, 0.1 );
 			camera.lookAt( away, 0, 0 );
 			camera.rotateZ( f * turn );
