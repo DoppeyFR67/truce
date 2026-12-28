@@ -268,7 +268,7 @@ class ShadowBaseNode extends Node {
 				const offset = motion.getOffsetNode( builder );
 
 				position = motion.matrixNode.mul( vec4( position, 1 ) ).xyz;
-				normal = motion.matrixNode.mul( vec4( normal, 0 ) ).xyz;
+				normal = motion.matrixNode.mul( vec4( normal, 0 ) ).xyz.normalize();
 
 				if ( offset !== null ) position = position.add( offset );
 
@@ -379,16 +379,18 @@ class ShadowBaseNode extends Node {
 			lastUpdate.sceneId = frame.scene.id;
 			lastUpdate.layersMask = frame.camera.layers.mask;
 
-			this.updateShadow( frame );
-
-			shadow.needsUpdate = false;
+			// first, since drawing the shadow map changes the scene and camera of the frame
 
 			if ( motion !== null ) {
 
 				if ( shadow.autoUpdate === true ) motion.invalidate();
-				else motion.capture( frame.scene, frame );
+				else motion.capture( frame, shadow );
 
 			}
+
+			this.updateShadow( frame );
+
+			shadow.needsUpdate = false;
 
 		}
 

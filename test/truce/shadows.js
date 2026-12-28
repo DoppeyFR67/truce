@@ -85,6 +85,8 @@ try {
 		[ 'box', { scene: 'moving' } ],
 		[ 'box, normalBias', { scene: 'moving', params: { normalBias: 0.05 } } ],
 		[ 'box, 5 km from the origin, high precision', { scene: 'moving', params: { far: 5000 }, highPrecision: true } ],
+		[ 'box, VSMShadowMap', { scene: 'moving', shadowType: 'VSMShadowMap' } ],
+		[ 'box without a shadow of its own, under a roof', { scene: 'moving', params: { roof: true } } ],
 		[ 'box that stops', { scene: 'moving', params: { stop: 3 } } ],
 		[ 'instances', { scene: 'moving', params: { what: 'instanced' } } ],
 		[ 'instances, high precision', { scene: 'moving', params: { what: 'instanced' }, highPrecision: true } ],

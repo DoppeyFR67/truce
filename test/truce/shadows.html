@@ -14,11 +14,12 @@ const SIZE = 512;
 const THREE = await import( 'three/webgpu' );
 const addon = ( path ) => import( `/${ build }/examples/jsm/${ path }` );
 
-async function setup( { forceWebGL = false, highPrecision = false } ) {
+async function setup( { forceWebGL = false, highPrecision = false, shadowType = 'PCFShadowMap' } ) {
 
 	const renderer = new THREE.WebGPURenderer( { antialias: false, forceWebGL } );
 	renderer.setSize( SIZE, SIZE );
 	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = THREE[ shadowType ];
 	document.body.replaceChildren( renderer.domElement );
 	await renderer.init();
 	if ( highPrecision ) renderer.highPrecision = true;
@@ -94,7 +95,7 @@ window.measureHeld = async ( { scene: name, params = {}, frames = 15, hold = 5, 
 const SCENES = {
 
 	// Something without holes or overhangs that rolls and drives in the sun, so its lit sides must stay lit.
-	async moving( { what = 'mesh', light: type = 'directional', still = false, stop = Infinity, normalBias = 0, far = 0 } ) {
+	async moving( { what = 'mesh', light: type = 'directional', roof = false, still = false, stop = Infinity, normalBias = 0, far = 0 } ) {
 
 		const scene = new THREE.Scene();
 		const camera = new THREE.PerspectiveCamera( 40, 1, 0.1, 100 );
@@ -111,6 +112,20 @@ const SCENES = {
 		object.castShadow = object.receiveShadow = true;
 		object.frustumCulled = false;
 		scene.add( object );
+
+		// something that stands still and throws its shadow on an object that has none
+
+		if ( roof ) {
+
+			const mesh = new THREE.Mesh( new THREE.BoxGeometry( 0.5, 0.2, 4 ), material );
+			mesh.position.set( 0.6, 2.4, 1 );
+			mesh.castShadow = true;
+			mesh.zLayer = 0;
+			scene.add( mesh );
+			object.castShadow = false;
+
+		}
+
 		if ( object.isSkinnedMesh ) scene.add( object.skeleton.bones[ 0 ] );
 
 		return { scene, camera, shadows, move( f ) {

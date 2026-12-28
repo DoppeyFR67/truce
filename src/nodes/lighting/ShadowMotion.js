@@ -1,5 +1,6 @@
 import { DataTexture } from '../../textures/DataTexture.js';
-import { FloatType, RGBAFormat } from '../../constants.js';
+import { FloatType, RGBAFormat, VSMShadowMap } from '../../constants.js';
+import { Layers } from '../../core/Layers.js';
 import { Matrix4 } from '../../math/Matrix4.js';
 import { attribute } from '../core/AttributeNode.js';
 import { instanceIndex } from '../core/IndexNode.js';
@@ -110,7 +111,8 @@ function getMatrixNode( matrices, index ) {
 /**
  * Remembers where the objects of a scene were when a shadow map was drawn. An object that moves
  * while the shadow map stays the same looks it up at that place, so it keeps its shade instead
- * of moving through its own old shadow.
+ * of moving through its own old shadow. Objects that are not in the shadow map have no old shadow,
+ * so they look it up where they are.
  *
  * Only used by shadows with {@link LightShadow#autoUpdate} set to `false`.
  *
@@ -145,6 +147,20 @@ class ShadowMotion {
 		this.disposed = false;
 
 		/**
+		 * The layers of the objects in the shadow map.
+		 *
+		 * @type {Layers}
+		 */
+		this.layers = new Layers();
+
+		/**
+		 * Whether objects that only receive shadows are in the shadow map as well.
+		 *
+		 * @type {boolean}
+		 */
+		this.isVSM = false;
+
+		/**
 		 * The textures with the remembered matrices of instances and bones.
 		 *
 		 * @type {Set<DataTexture>}
@@ -161,7 +177,7 @@ class ShadowMotion {
 
 			const matrixWorld = this.getMatrixWorld( object );
 
-			if ( matrixWorld === object.matrixWorld || matrixWorld.equals( object.matrixWorld ) || object.matrixWorld.determinant() === 0 ) {
+			if ( matrixWorld.equals( object.matrixWorld ) || object.matrixWorld.determinant() === 0 ) {
 
 				self.value.copy( _identity );
 
@@ -176,17 +192,21 @@ class ShadowMotion {
 	}
 
 	/**
-	 * Remembers the given object and its descendants. Must be called when the shadow map was drawn.
+	 * Remembers the objects in the shadow map. Must be called right before it is drawn.
 	 *
-	 * @param {Object3D} object - The scene.
 	 * @param {NodeFrame} frame - The current node frame.
+	 * @param {LightShadow} shadow - The light shadow.
 	 */
-	capture( object, frame ) {
+	capture( frame, shadow ) {
+
+		const { mask } = shadow.camera.layers;
 
 		this.invalidate();
 		this.frameId = frame.frameId;
+		this.layers.mask = ( mask & 0xFFFFFFFE ) === 0 ? frame.camera.layers.mask : mask;
+		this.isVSM = frame.renderer.shadowMap.type === VSMShadowMap;
 
-		this._captureObject( object, frame.frameId );
+		this._captureObject( frame.scene, frame.frameId );
 
 	}
 
@@ -204,13 +224,26 @@ class ShadowMotion {
 	 * Returns the world matrix the given object had when the shadow map was drawn.
 	 *
 	 * @param {Object3D} object - The 3D object.
-	 * @return {Matrix4} The world matrix. The current one if the object was not there.
+	 * @return {Matrix4} The world matrix. The current one if the object is not in the shadow map or was
+	 * scaled to nothing.
 	 */
 	getMatrixWorld( object ) {
 
 		const record = this._getRecord( object );
 
-		return record !== null ? record.matrixWorld : object.matrixWorld;
+		return record !== null && record.matrixWorld.determinant() !== 0 ? record.matrixWorld : object.matrixWorld;
+
+	}
+
+	/**
+	 * Returns `true` if the given object belongs into the shadow map, provided that it is visible.
+	 *
+	 * @param {Object3D} object - The 3D object.
+	 * @return {boolean} Whether the object belongs into the shadow map or not.
+	 */
+	isCaster( object ) {
+
+		return ( object.castShadow === true || ( this.isVSM && object.receiveShadow === true ) ) && object.geometry !== undefined && object.layers.test( this.layers );
 
 	}
 
@@ -340,8 +373,7 @@ class ShadowMotion {
 	}
 
 	/**
-	 * Remembers the given object and its descendants, hidden ones included since they might
-	 * be shown before the shadow map is drawn again.
+	 * Remembers the given object and its descendants.
 	 *
 	 * @private
 	 * @param {Object3D} object - The 3D object.
@@ -349,7 +381,9 @@ class ShadowMotion {
 	 */
 	_captureObject( object, frameId ) {
 
-		if ( object.receiveShadow === true && object.geometry !== undefined ) {
+		if ( object.visible === false ) return;
+
+		if ( object.receiveShadow === true && this.isCaster( object ) ) {
 
 			let records = _records.get( object );
 
@@ -426,7 +460,7 @@ class ShadowMotion {
 	 *
 	 * @private
 	 * @param {Object3D} object - The 3D object.
-	 * @return {?Object} The record, `null` if the object was not there when the shadow map was drawn.
+	 * @return {?Object} The record, `null` if the object is not in the shadow map.
 	 */
 	_getRecord( object ) {
 

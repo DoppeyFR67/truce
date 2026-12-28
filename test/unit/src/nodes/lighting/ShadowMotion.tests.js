@@ -1,6 +1,6 @@
 import {
 	BoxGeometry, DirectionalLight, DoubleSide, InstancedMesh, LinearSRGBColorSpace, Matrix4,
-	Mesh, MeshLambertMaterial, OrthographicCamera, RenderTarget, Scene, Vector3
+	Mesh, MeshLambertMaterial, OrthographicCamera, PCFShadowMap, RenderTarget, Scene, Vector3
 } from '../../../../../src/Three.Core.js';
 import ShadowMotion, { hasShadowMotion } from '../../../../../src/nodes/lighting/ShadowMotion.js';
 import { getSharedRenderer } from '../tsl/gpu-test-utils.js';
@@ -67,14 +67,15 @@ export default QUnit.module( 'Nodes', () => {
 
 				const scene = new Scene();
 				const mesh = new Mesh( new BoxGeometry() );
-				const hidden = new Mesh( new BoxGeometry() );
-				mesh.receiveShadow = hidden.receiveShadow = true;
-				hidden.visible = false;
-				scene.add( mesh, hidden );
+				const receiver = new Mesh( new BoxGeometry() );
+				mesh.castShadow = mesh.receiveShadow = receiver.receiveShadow = true;
+				scene.add( mesh, receiver );
 				mesh.position.set( 1000, 2, 3 );
 				mesh.rotation.set( 0.1, 0.2, 0.3 );
 				scene.updateMatrixWorld();
 
+				const { shadow } = new DirectionalLight();
+				const frame = { scene, camera: new OrthographicCamera(), renderer: { shadowMap: { type: PCFShadowMap } }, frameId: 1 };
 				const motion = new ShadowMotion();
 				const getMatrix = ( object ) => {
 
@@ -85,7 +86,7 @@ export default QUnit.module( 'Nodes', () => {
 
 				assert.ok( getMatrix( mesh ).equals( new Matrix4() ), 'Identity before the map was drawn' );
 
-				motion.capture( scene, { frameId: 1 } );
+				motion.capture( frame, shadow );
 
 				assert.ok( getMatrix( mesh ).equals( new Matrix4() ), 'Exactly the identity if the object stands still' );
 				assert.notOk( hasShadowMotion( mesh ), 'No motion' );
@@ -95,16 +96,16 @@ export default QUnit.module( 'Nodes', () => {
 
 				mesh.position.x += 2;
 				mesh.rotation.y += 1;
-				hidden.position.x = 5;
+				receiver.position.x = 5;
 				scene.updateMatrixWorld();
 
 				const now = point.clone().applyMatrix4( mesh.matrixWorld );
 
 				assert.ok( hasShadowMotion( mesh ), 'Motion' );
 				assert.ok( now.applyMatrix4( getMatrix( mesh ) ).distanceTo( then ) < 1e-9, 'A point goes back to its old place' );
-				assert.ok( hasShadowMotion( hidden ), 'Hidden objects are remembered too' );
+				assert.notOk( hasShadowMotion( receiver ), 'Something that casts no shadow has no old shadow' );
 
-				motion.capture( scene, { frameId: 2 } );
+				motion.capture( frame, shadow );
 
 				assert.notOk( hasShadowMotion( mesh ), 'No motion after the map was drawn again' );
 
