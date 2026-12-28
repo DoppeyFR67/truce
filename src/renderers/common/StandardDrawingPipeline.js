@@ -272,6 +272,14 @@ class StandardDrawingPipeline {
 
 				if ( object.autoUpdate === true && clippingContext.shadowPass !== true ) object.update( camera );
 
+				// the camera decides which levels are hidden, so they are not projected but checked
+
+				for ( const { object: level } of object.levels ) {
+
+					if ( level.visible === false ) this._checkHiddenLevel( level, camera, zLayer );
+
+				}
+
 			} else if ( object.isLight ) {
 
 				renderList.pushLight( object );
@@ -411,6 +419,32 @@ class StandardDrawingPipeline {
 		for ( let i = 0, l = children.length; i < l; i ++ ) {
 
 			this.project( children[ i ], camera, groupOrder, renderList, clippingContext, zLayer );
+
+		}
+
+	}
+
+	/**
+	 * Remembers the objects without a layer in a hidden level of a LOD.
+	 *
+	 * @private
+	 * @param {Object3D} object - The level or one of its descendants.
+	 * @param {Camera} camera - The camera.
+	 * @param {?number} inheritedZLayer - The layer that the object takes over if it has none.
+	 */
+	_checkHiddenLevel( object, camera, inheritedZLayer ) {
+
+		const zLayer = object.zLayer === null ? inheritedZLayer : object.zLayer;
+
+		// the descendants take over the layer
+
+		if ( Number.isFinite( zLayer ) ) return;
+
+		if ( object.layers.test( camera.layers ) && ( object.isMesh || object.isLine || object.isPoints || object.isSprite ) ) this._checkZLayer( object, zLayer );
+
+		for ( const child of object.children ) {
+
+			if ( child.visible === true ) this._checkHiddenLevel( child, camera, zLayer );
 
 		}
 

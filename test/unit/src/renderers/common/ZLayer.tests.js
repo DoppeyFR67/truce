@@ -1,5 +1,5 @@
 import {
-	BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, Line, LineBasicMaterial, LineSegments,
+	BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, LOD, Line, LineBasicMaterial, LineSegments,
 	Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
 	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3
 } from '../../../../../src/Three.Core.js';
@@ -173,6 +173,28 @@ export default QUnit.module( 'Renderers', () => {
 
 					mesh.zLayer = zLayer;
 					assert.ok( getMessage( () => renderer.render( scene, camera ) ).includes( 'is not a finite number' ), String( zLayer ) );
+
+				}
+
+			} );
+
+			layerTest( 'Checks the hidden levels of a LOD', async ( assert, renderer, { scene, camera, getColor } ) => {
+
+				const far = new Group().add( createMesh( 'far', 0xff0000 ) );
+				const lod = new LOD().addLevel( createMesh( 'near', 0x00ff00, 0 ), 0 ).addLevel( far, 50 );
+				scene.add( lod );
+
+				for ( let i = 0; i < 2; i ++ ) assert.throws( () => renderer.render( scene, camera ), /1 object has no zLayer.*\n- Mesh "far"/, `Frame ${ i }` );
+
+				far.children[ 0 ].visible = false;
+				assert.deepEqual( await getColor(), GREEN, 'Hidden by the user' );
+				far.children[ 0 ].visible = true;
+
+				for ( const object of [ far.children[ 0 ], far, lod ] ) {
+
+					object.zLayer = 0;
+					assert.deepEqual( await getColor(), GREEN, `Layer on the ${ object.type }` );
+					object.zLayer = null;
 
 				}
 
