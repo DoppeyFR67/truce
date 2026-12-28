@@ -5205,7 +5205,9 @@ class MeshletDrawingPipeline extends StandardDrawingPipeline {
 
 		const record = this._renderListBatches.get( renderList );
 
-		if ( record !== undefined ) this._drawBatches( renderList, record );
+		// a render call that came across an object without a layer draws nothing, see Object3D.zLayer
+
+		if ( record !== undefined && this.missesZLayer === false ) this._drawBatches( renderList, record );
 
 		super.finishRenderList( renderList );
 

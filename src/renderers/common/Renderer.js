@@ -2286,13 +2286,15 @@ class Renderer {
 
 		this.drawingPipeline.finishRenderList( renderList );
 
-		if ( this.drawingPipeline.objectsWithoutZLayer.size > 0 ) {
+		if ( this.drawingPipeline.missesZLayer === true ) {
 
 			if ( this._callDepth === 0 ) {
 
 				this._restoreRenderTree( scene, previousRenderId, previousRenderContext, previousRenderObjectFunction, previousHandleObjectFunction, previousRenderBundle );
 
 				if ( frameBufferTarget !== null ) this.setRenderTarget( outputRenderTarget, activeCubeFace, activeMipmapLevel );
+
+				sceneRef.onAfterRender( this, scene, camera, renderTarget );
 
 				this.inspector.finishRender( this.backend.getTimestampUID( renderContext ) );
 				this.info.finishRender();

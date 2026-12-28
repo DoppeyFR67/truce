@@ -1,5 +1,5 @@
 import {
-	BoxGeometry, BufferGeometry, CubeCamera, DirectionalLight, DoubleSide, Group, LinearSRGBColorSpace, Line, LineBasicMaterial, LineSegments,
+	BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, Line, LineBasicMaterial, LineSegments,
 	Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
 	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3
 } from '../../../../../src/Three.Core.js';
@@ -211,6 +211,69 @@ export default QUnit.module( 'Renderers', () => {
 				assert.deepEqual( await getColor( () => pipeline.render() ), GREEN );
 
 				pipeline.dispose();
+
+			} );
+
+			layerTest( 'A nested error restores the renderer', async ( assert, renderer, { scene, camera, getColor } ) => {
+
+				const mesh = createMesh( 'mesh', 0x00ff00 );
+				const screen = new Mesh( plane, new MeshBasicNodeMaterial( { colorNode: pass( new Scene().add( mesh ), camera ) } ) );
+				screen.zLayer = 0;
+				scene.add( screen );
+
+				let calls = 0;
+				scene.onBeforeRender = () => calls ++;
+				scene.onAfterRender = () => calls --;
+
+				const state = () => [ renderer.autoClear, renderer.xr.enabled, renderer.getRenderTarget(), renderer.info.currentCall, calls ];
+				const { enabled } = renderer.xr;
+				renderer.xr.enabled = true;
+
+				try {
+
+					const before = state();
+
+					// The canvas needs an output pass, which is drawn after the nested error.
+					assert.throws( () => renderer.render( scene, camera ), /1 object has no zLayer.*\n- Mesh "mesh"/ );
+					assert.deepEqual( state(), before, 'After an error in a pass' );
+
+					mesh.zLayer = 0;
+					renderer.render( scene, camera );
+					assert.deepEqual( state(), before, 'After the next render' );
+					assert.deepEqual( await getColor(), GREEN );
+
+					screen.zLayer = null;
+					assert.throws( () => renderer.render( scene, camera ), /no zLayer/ );
+					assert.deepEqual( state(), before, 'After an error in the scene' );
+
+				} finally {
+
+					renderer.xr.enabled = enabled;
+
+				}
+
+			} );
+
+			layerTest( 'An environment map from a failed frame is complete', async ( assert, renderer, { scene, camera, getColor } ) => {
+
+				const mesh = createMesh( 'mesh', 0xff0000 );
+				mesh.scale.setScalar( 0.1 );
+				mesh.position.x = 0.9;
+				scene.add( mesh );
+
+				const background = new DataTexture( new Uint8Array( [ 0, 255, 0, 255, 0, 255, 0, 255 ] ), 2, 1 );
+				background.mapping = EquirectangularReflectionMapping;
+				background.needsUpdate = true;
+				scene.background = background;
+
+				const pipeline = new RenderPipeline( renderer, pass( scene, camera ) );
+
+				await assert.rejects( getColor( () => pipeline.render() ), /no zLayer/ );
+				mesh.zLayer = 0;
+				assert.deepEqual( await getColor( () => pipeline.render() ), GREEN );
+
+				pipeline.dispose();
+				background.dispose();
 
 			} );
 

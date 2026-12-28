@@ -95,12 +95,23 @@ class StandardDrawingPipeline {
 
 		/**
 		 * The objects without an effective {@link Object3D#zLayer} that the current render call and
-		 * its nested ones came across. As long as there is one, the renderer draws no objects.
+		 * its nested ones came across. The outermost render call throws an error that lists them.
 		 *
 		 * @type {Set<Object3D>}
 		 * @readonly
 		 */
 		this.objectsWithoutZLayer = new Set();
+
+		/**
+		 * Whether the last projection came across an object without an effective {@link Object3D#zLayer}.
+		 * Its render call draws no objects. Others nested in it or around it still do, because
+		 * their results can be cached, like environment maps.
+		 *
+		 * @type {boolean}
+		 * @readonly
+		 * @default false
+		 */
+		this.missesZLayer = false;
 
 	}
 
@@ -127,6 +138,8 @@ class StandardDrawingPipeline {
 	 * @param {RenderContext} renderContext - The render context.
 	 */
 	begin( camera, renderContext ) {
+
+		this.missesZLayer = false;
 
 		this._projScreenMatrix.multiplyMatrices( camera.projectionMatrix, camera.matrixWorldInverse );
 
@@ -410,7 +423,12 @@ class StandardDrawingPipeline {
 	 */
 	_checkZLayer( object ) {
 
-		if ( Number.isFinite( getZLayer( object ) ) === false ) this.objectsWithoutZLayer.add( object );
+		if ( Number.isFinite( getZLayer( object ) ) === false ) {
+
+			this.objectsWithoutZLayer.add( object );
+			this.missesZLayer = true;
+
+		}
 
 	}
 
