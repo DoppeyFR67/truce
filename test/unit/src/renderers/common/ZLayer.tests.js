@@ -1,9 +1,9 @@
 import {
-	BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, LOD, Line, LineBasicMaterial, LineSegments,
+	ArrayCamera, BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, LOD, Line, LineBasicMaterial, LineSegments,
 	Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
-	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3
+	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3, Vector4
 } from '../../../../../src/Three.Core.js';
-import { BundleGroup, CubeRenderTarget, MeshBasicNodeMaterial, PMREMGenerator, RenderPipeline } from 'three/webgpu';
+import { BundleGroup, CubeRenderTarget, MeshBasicNodeMaterial, PMREMGenerator, RenderPipeline, WebGPURenderer } from 'three/webgpu';
 import { modelViewProjection, pass, positionLocal } from 'three/tsl';
 import { getSharedRenderer } from '../../nodes/tsl/gpu-test-utils.js';
 
@@ -22,12 +22,12 @@ function createMesh( name, color, zLayer = null ) {
 }
 
 // Draws into 16 x 16 pixels, which a surface of 2 x 2 units at the origin fills.
-function createSetup( renderer ) {
+function createSetup( renderer, samples = 0 ) {
 
 	const scene = new Scene();
 	const camera = new OrthographicCamera( - 1, 1, 1, - 1, 0.1, 10 );
 	camera.position.z = 5;
-	const target = new RenderTarget( 16, 16 );
+	const target = new RenderTarget( 16, 16, { samples } );
 	target.texture.colorSpace = LinearSRGBColorSpace;
 
 	async function getPixels( draw, ...area ) {
@@ -73,6 +73,107 @@ function getMessage( run ) {
 	}
 
 	return '';
+
+}
+
+async function testTouchingObjects( assert, renderer, { scene, camera, getColor } ) {
+
+	// Drawn last, also after the sprite, the wall takes every tie.
+	const wall = createMesh( 'wall', 0xff0000, 0 );
+	wall.material.transparent = true;
+	wall.renderOrder = 1;
+
+	// Lines and points go through the centers of the four middle pixels.
+	const line = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1, y / 16, 0 ), new Vector3( 1, y / 16, 0 ) ] ) );
+	const points = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1 / 16, y / 16, 0 ), new Vector3( 1 / 16, y / 16, 0 ) ] ) );
+
+	const custom = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
+	custom.vertexNode = modelViewProjection.mul( 1 );
+
+	const moved = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
+	moved.positionNode = positionLocal.mul( 1 );
+
+	const posters = {
+		mesh: createMesh( 'mesh', 0x00ff00 ),
+		line: new LineSegments( line, new LineBasicMaterial( { color: 0x00ff00 } ) ),
+		points: new Points( points, new PointsMaterial( { color: 0x00ff00 } ) ),
+		sprite: new Sprite( new SpriteMaterial( { color: 0x00ff00 } ) ),
+		vertexNode: new Mesh( plane, custom ),
+		positionNode: new Mesh( plane, moved )
+	};
+
+	// The projection of the orthographic camera, with y up and down.
+	const flipped = new OrthographicCamera( - 1, 1, - 1, 1, 0.1, 10 );
+	const perspective = new PerspectiveCamera( 2 * Math.atan( 1 / 5 ) * 180 / Math.PI, 1, 0.1, 10 );
+	flipped.position.z = perspective.position.z = 5;
+
+	scene.add( wall );
+
+	for ( const [ name, poster ] of Object.entries( posters ) ) {
+
+		scene.add( poster );
+
+		for ( const [ view, viewCamera ] of Object.entries( { orthographic: camera, perspective } ) ) {
+
+			const draw = () => renderer.render( scene, viewCamera );
+
+			poster.zLayer = 0;
+			assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer 0 on layer 0` );
+			poster.zLayer = 1;
+			assert.deepEqual( await getColor( draw ), GREEN, `${ name }, ${ view }: layer 1 on layer 0` );
+			poster.zLayer = - 1;
+			assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer - 1 on layer 0` );
+
+		}
+
+		scene.remove( poster );
+
+	}
+
+	wall.material.side = posters.mesh.material.side = DoubleSide;
+	scene.add( posters.mesh );
+	posters.mesh.zLayer = 1;
+	assert.deepEqual( await getColor( () => renderer.render( scene, flipped ) ), GREEN, 'A camera with y down' );
+
+}
+
+// The fallback of the WebGL 2 backend for browsers without EXT_clip_control. Returns null if there is no WebGL 2.
+async function createLogarithmicRenderer() {
+
+	const { WebGL2RenderingContext } = globalThis;
+
+	if ( WebGL2RenderingContext === undefined ) return null;
+
+	const { getExtension, getSupportedExtensions } = WebGL2RenderingContext.prototype;
+	const hidden = 'EXT_clip_control';
+
+	WebGL2RenderingContext.prototype.getExtension = function ( name ) {
+
+		return name === hidden ? null : getExtension.call( this, name );
+
+	};
+
+	WebGL2RenderingContext.prototype.getSupportedExtensions = function () {
+
+		return getSupportedExtensions.call( this ).filter( ( name ) => name !== hidden );
+
+	};
+
+	try {
+
+		const renderer = new WebGPURenderer( { antialias: false, forceWebGL: true } );
+		await renderer.init();
+		return renderer;
+
+	} catch {
+
+		return null;
+
+	} finally {
+
+		Object.assign( WebGL2RenderingContext.prototype, { getExtension, getSupportedExtensions } );
+
+	}
 
 }
 
@@ -299,7 +400,10 @@ export default QUnit.module( 'Renderers', () => {
 
 			} );
 
-			layerTest( 'An environment map from a failed frame is complete', async ( assert, renderer, { scene, camera, getColor } ) => {
+			layerTest( 'An environment map from a failed frame is complete', async ( assert, renderer, { scene, getColor } ) => {
+
+				const camera = new PerspectiveCamera( 50, 1, 0.1, 10 );
+				camera.position.z = 5;
 
 				const mesh = createMesh( 'mesh', 0xff0000 );
 				mesh.scale.setScalar( 0.1 );
@@ -382,66 +486,7 @@ export default QUnit.module( 'Renderers', () => {
 
 			} );
 
-			layerTest( 'The higher layer is visible where objects touch', async ( assert, renderer, { scene, camera, getColor } ) => {
-
-				// Drawn last, also after the sprite, the wall takes every tie.
-				const wall = createMesh( 'wall', 0xff0000, 0 );
-				wall.material.transparent = true;
-				wall.renderOrder = 1;
-
-				// Lines and points go through the centers of the four middle pixels.
-				const line = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1, y / 16, 0 ), new Vector3( 1, y / 16, 0 ) ] ) );
-				const points = new BufferGeometry().setFromPoints( [ - 1, 1 ].flatMap( ( y ) => [ new Vector3( - 1 / 16, y / 16, 0 ), new Vector3( 1 / 16, y / 16, 0 ) ] ) );
-
-				const custom = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
-				custom.vertexNode = modelViewProjection.mul( 1 );
-
-				const moved = new MeshBasicNodeMaterial( { color: 0x00ff00 } );
-				moved.positionNode = positionLocal.mul( 1 );
-
-				const posters = {
-					mesh: createMesh( 'mesh', 0x00ff00 ),
-					line: new LineSegments( line, new LineBasicMaterial( { color: 0x00ff00 } ) ),
-					points: new Points( points, new PointsMaterial( { color: 0x00ff00 } ) ),
-					sprite: new Sprite( new SpriteMaterial( { color: 0x00ff00 } ) ),
-					vertexNode: new Mesh( plane, custom ),
-					positionNode: new Mesh( plane, moved )
-				};
-
-				// The projection of the orthographic camera, with y up and down.
-				const flipped = new OrthographicCamera( - 1, 1, - 1, 1, 0.1, 10 );
-				const perspective = new PerspectiveCamera( 2 * Math.atan( 1 / 5 ) * 180 / Math.PI, 1, 0.1, 10 );
-				flipped.position.z = perspective.position.z = 5;
-
-				scene.add( wall );
-
-				for ( const [ name, poster ] of Object.entries( posters ) ) {
-
-					scene.add( poster );
-
-					for ( const [ view, viewCamera ] of Object.entries( { orthographic: camera, perspective } ) ) {
-
-						const draw = () => renderer.render( scene, viewCamera );
-
-						poster.zLayer = 0;
-						assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer 0 on layer 0` );
-						poster.zLayer = 1;
-						assert.deepEqual( await getColor( draw ), GREEN, `${ name }, ${ view }: layer 1 on layer 0` );
-						poster.zLayer = - 1;
-						assert.deepEqual( await getColor( draw ), RED, `${ name }, ${ view }: layer - 1 on layer 0` );
-
-					}
-
-					scene.remove( poster );
-
-				}
-
-				wall.material.side = posters.mesh.material.side = DoubleSide;
-				scene.add( posters.mesh );
-				posters.mesh.zLayer = 1;
-				assert.deepEqual( await getColor( () => renderer.render( scene, flipped ) ), GREEN, 'A camera with y down' );
-
-			} );
+			layerTest( 'The higher layer is visible where objects touch', testTouchingObjects );
 
 			layerTest( 'An orthographic camera does not clip shifted objects', async ( assert, renderer, { scene, getColor } ) => {
 
@@ -491,6 +536,50 @@ export default QUnit.module( 'Renderers', () => {
 
 			} );
 
+			layerTest( 'Every camera of an ArrayCamera uses its own projection', async ( assert, renderer, { scene, getPixels } ) => {
+
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				wall.renderOrder = 1;
+				scene.add( wall, createMesh( 'poster', 0x00ff00, 1 ) );
+
+				const cameras = [ 0.1, 2 ].map( ( near, i ) => {
+
+					const camera = new PerspectiveCamera( 2 * Math.atan( 1 / 5 ) * 180 / Math.PI, 1, near, 10 );
+					camera.viewport = new Vector4( i * 8, 0, 8, 16 );
+					camera.position.z = 5;
+					camera.updateMatrixWorld();
+					return camera;
+
+				} );
+
+				const camera = new ArrayCamera( cameras );
+				camera.position.z = 5;
+
+				const pixels = await getPixels( () => renderer.render( scene, camera ), 0, 0, 16, 16 );
+
+				for ( const i of [ 0, 1 ] ) {
+
+					const half = pixels.filter( ( value, j ) => ( j >> 5 ) % 2 === i );
+					assert.strictEqual( half.filter( ( value, j ) => j % 4 === 0 && value > 0 ).length, 0, `Camera ${ i }: no pixel of the wall` );
+					assert.strictEqual( half.filter( ( value, j ) => j % 4 === 1 && value === 255 ).length, 8 * 16, `Camera ${ i }: only the poster` );
+
+				}
+
+			} );
+
+			layerTest( 'Layer 0 adds nothing to the shader', async ( assert, renderer, { scene, camera } ) => {
+
+				const mesh = createMesh( 'mesh', 0x00ff00, 0 );
+				scene.add( mesh );
+
+				const base = await renderer.debug.getShaderAsync( scene, camera, mesh );
+				mesh.zLayer = 1;
+				const shifted = await renderer.debug.getShaderAsync( scene, camera, mesh );
+
+				assert.ok( shifted.vertexShader.length > base.vertexShader.length );
+
+			} );
+
 			layerTest( 'Follows changes when nothing else changes', async ( assert, renderer, { scene, getColor } ) => {
 
 				const wall = createMesh( 'wall', 0xff0000, 0 );
@@ -515,13 +604,14 @@ export default QUnit.module( 'Renderers', () => {
 
 			layerTest( 'Changes in a render bundle', async ( assert, renderer, { scene, getColor } ) => {
 
+				// The objects of a bundle are not sorted, so the wall is drawn last and takes every tie.
+				const poster = createMesh( 'poster', 0x00ff00, 0 );
 				const wall = createMesh( 'wall', 0xff0000, 0 );
 				wall.renderOrder = 1;
 
-				const poster = createMesh( 'poster', 0x00ff00, 0 );
 				const bundle = new BundleGroup();
 				bundle.static = false;
-				scene.add( bundle.add( wall, poster ) );
+				scene.add( bundle.add( poster, wall ) );
 
 				assert.deepEqual( await getColor(), RED, '0 on 0' );
 
@@ -598,6 +688,43 @@ export default QUnit.module( 'Renderers', () => {
 			} );
 
 		}
+
+		QUnit.test( 'Logarithmic depth (webgl)', async ( assert ) => {
+
+			const renderer = await createLogarithmicRenderer();
+
+			if ( renderer === null ) {
+
+				assert.ok( true, 'SKIPPED: "webgl" backend is not available in this environment.' );
+				return;
+
+			}
+
+			const setup = createSetup( renderer );
+			const multisampled = createSetup( renderer, 4 );
+
+			try {
+
+				assert.strictEqual( renderer.logarithmicDepthBuffer, true );
+				await testTouchingObjects( assert, renderer, setup );
+
+				const wall = createMesh( 'wall', 0xff0000, 0 );
+				wall.renderOrder = 1;
+				multisampled.scene.add( wall, createMesh( 'poster', 0x00ff00, 1 ) );
+
+				const camera = new PerspectiveCamera( 20, 1, 0.1, 10 );
+				camera.position.z = 5;
+				assert.deepEqual( await multisampled.getColor( () => renderer.render( multisampled.scene, camera ) ), GREEN, '4 samples' );
+
+			} finally {
+
+				setup.target.dispose();
+				multisampled.target.dispose();
+				renderer.dispose();
+
+			}
+
+		} );
 
 	} );
 
