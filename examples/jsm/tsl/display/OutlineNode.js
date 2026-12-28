@@ -1,5 +1,5 @@
 import { DepthTexture, FloatType, RenderTarget, Vector2, Node, QuadMesh, NodeMaterial, SpriteNodeMaterial, RendererUtils, NodeUpdateType } from 'three/webgpu';
-import { Loop, int, exp, min, float, mul, uv, vec2, vec3, Fn, textureSize, screenUV, nodeObject, uniform, vec4, passTexture, texture, depthToViewZ, positionView, reference, color } from 'three/tsl';
+import { Loop, int, exp, min, float, mul, uv, vec2, vec3, Fn, textureSize, screenUV, nodeObject, uniform, vec4, passTexture, texture, depthToViewZ, positionView, reference, color, cameraProjectionMatrix } from 'three/tsl';
 
 const _quadMesh = /*@__PURE__*/ new QuadMesh();
 const _size = /*@__PURE__*/ new Vector2();
@@ -666,7 +666,27 @@ class OutlineNode extends Node {
 
 			const viewZNode = depthToViewZ( depth, this._cameraNear, this._cameraFar, this.camera );
 
-			const depthTest = positionView.z.lessThanEqual( viewZNode ).select( 1, 0 );
+			// the depth texture contains the shift that a layer gives to an object, but the view position does not.
+			// see Object3D.zLayer, the numbers are those of ZLayer.js
+
+			const shift = uniform( 0 ).onObjectUpdate( ( { object, renderer } ) => renderer.drawingPipeline.getZLayer( object ) * 0.00028 );
+
+			let viewZ;
+
+			if ( this.camera.isOrthographicCamera === true ) {
+
+				const viewHeight = cameraProjectionMatrix.element( 1 ).element( 1 ).reciprocal().mul( 2 );
+				const minHeight = this._cameraFar.sub( this._cameraNear ).mul( 2 ** - 21 / 0.00028 );
+
+				viewZ = positionView.z.add( shift.mul( viewHeight.max( minHeight ) ) );
+
+			} else {
+
+				viewZ = positionView.z.div( shift.add( 1 ) );
+
+			}
+
+			const depthTest = viewZ.lessThanEqual( viewZNode ).select( 1, 0 );
 			return vec3( 0.0, depthTest, 1.0 );
 
 		};
