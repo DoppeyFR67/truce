@@ -63,10 +63,15 @@ export function shiftClipSpace( position, renderer ) {
 	const perViewHeight = slope.abs().mul( viewHeight ).max( MIN_ORTHOGRAPHIC_STEP / STEP ).mul( slope.sign() );
 
 	// its w is always 1, so the shift must not move a visible point out of the depth range, where the GPU clips it.
-	// at the end of the range, the layers have the same depth and their draw order decides
+	// it gets smaller towards the end of the range, which keeps the order of the depths, and min() removes the rounding
+	// error there. a point outside of the range keeps the whole shift, otherwise the visible part of its triangle loses it
 
 	const minDepth = renderer.coordinateSystem === WebGLCoordinateSystem && renderer.reversedDepthBuffer !== true ? - 1 : 0;
-	const orthographicZ = clip.z.add( perViewHeight.mul( zLayerShift ) ).clamp( clip.z.min( minDepth ), clip.z.max( 1 ) );
+	const shift = perViewHeight.mul( zLayerShift ).toVar();
+	const size = shift.abs().toVar();
+	const room = shift.greaterThan( 0 ).select( clip.z.oneMinus(), clip.z.sub( minDepth ) ).toVar();
+	const limited = room.mul( size ).div( room.add( size ).max( 1e-20 ) ).min( room ).mul( shift.sign() );
+	const orthographicZ = clip.z.add( room.greaterThanEqual( 0 ).select( limited, shift ) );
 
 	const isOrthographic = column( 3 ).element( 3 ).equal( 1 );
 

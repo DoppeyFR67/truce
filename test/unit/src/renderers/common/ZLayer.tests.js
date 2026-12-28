@@ -511,6 +511,16 @@ export default QUnit.module( 'Renderers', () => {
 				wall.zLayer = - 1;
 				assert.deepEqual( await getColor( () => renderer.render( scene, camera ) ), RED, 'Layer - 1 at the far plane' );
 
+				// Both layers reach the end of the depth range, the nearer object still covers the other one.
+				const pixelCamera = new OrthographicCamera( - 540, 540, 540, - 540, 0.1, 10 );
+				pixelCamera.position.z = 1;
+				poster.visible = true;
+				poster.position.z = 0.5;
+				poster.scale.setScalar( 540 );
+				wall.scale.setScalar( 540 );
+				poster.zLayer = wall.zLayer = 3;
+				assert.deepEqual( await getColor( () => renderer.render( scene, pixelCamera ) ), GREEN, 'The nearer object on the same layer' );
+
 			} );
 
 			layerTest( 'An orthographic camera that sees far', async ( assert, renderer, { scene, target, getPixels } ) => {
@@ -533,6 +543,18 @@ export default QUnit.module( 'Renderers', () => {
 				const pixels = await getPixels( () => renderer.render( scene, camera ), 0, 0, 64, 64 );
 				assert.strictEqual( pixels.filter( ( value, i ) => i % 4 === 0 && value > 0 ).length, 0, 'No pixel of the wall' );
 				assert.strictEqual( pixels.filter( ( value, i ) => i % 4 === 1 && value === 255 ).length, 64 * 64, 'Only the poster' );
+
+				// Both planes begin behind the camera.
+				poster.scale.set( 10, 500, 1 );
+				wall.scale.set( 12, 500, 1 );
+				poster.position.y = wall.position.y = 484.44;
+
+				const floorCamera = new OrthographicCamera( - 5, 5, 5, - 5, 0.1, 2000 );
+				floorCamera.position.z = 10;
+
+				const floor = await getPixels( () => renderer.render( scene, floorCamera ), 0, 0, 64, 64 );
+				assert.strictEqual( floor.filter( ( value, i ) => i % 4 === 0 && value > 0 ).length, 0, 'Behind the camera: no pixel of the wall' );
+				assert.strictEqual( floor.filter( ( value, i ) => i % 4 === 1 && value === 255 ).length, 64 * 64, 'Behind the camera: only the poster' );
 
 			} );
 
