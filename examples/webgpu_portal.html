@@ -83,9 +83,7 @@
 
 				sceneMain.add( new THREE.HemisphereLight( 0xff0066, 0x0066ff, 7 ) );
 				sceneMain.add( light );
-				const lightClone = light.clone();
-				lightClone.zLayer = 0;
-				scenePortal.add( lightClone );
+				scenePortal.add( light.clone() );
 
 				// models
 

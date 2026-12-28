@@ -217,7 +217,6 @@
 					const light = new THREE.PointLight( fireLight.color, 0 );
 					light.position.set( x, 0.9, z );
 					light.layers.set( LAYER_SMOKE ); // only for the smoke
-					light.zLayer = 0;
 					scene.add( light );
 
 					fireLights.push( light );

@@ -163,6 +163,21 @@ function transformScript( code ) {
 
 	}
 
+	// The block or function that declares the variable `name` for the code at `node`.
+	function scopeOf( name, node ) {
+
+		const declares = ( statement ) => statement.type === 'VariableDeclaration' && statement.declarations.some( ( { id } ) => text( id ) === name );
+
+		for ( let p = node.parent; p; p = p.parent ) {
+
+			if ( ( isStatementList( p ) && statementsOf( p ).some( declares ) ) || p.params?.some( ( param ) => text( param ) === name ) ) return p;
+
+		}
+
+		return null;
+
+	}
+
 	function isSkipped( node, seen = new Set() ) {
 
 		if ( node.type === 'Literal' || ( node.type === 'Identifier' && node.name === 'undefined' ) ) return true;
@@ -172,12 +187,26 @@ function transformScript( code ) {
 		if ( seen.has( key ) ) return true;
 		seen.add( key );
 
-		const classes = isRepeatable( node ) ? ( values.get( key ) ?? [] ).filter( ( value ) => value.type !== 'Literal' ).map( construction ) : [ construction( node ) ];
-		const object3D = /target/i.test( key ) && classes.every( ( name ) => name === 'Object3D' );
+		// two functions can use the same name for different objects
+		const name = key.match( /^[\w$]+/ )?.[ 0 ];
+		const scope = scopeOf( name, node );
+		const isSame = ( other ) => scopeOf( name, other ) === scope;
 
-		return classes.length > 0 &&
-			( object3D || classes.every( ( name ) => neverDrawn.test( name ) ) ) &&
-			( children.get( key ) ?? [] ).every( ( child ) => isSkipped( child, seen ) );
+		// a copy or another name of a light is a light
+		const isNeverDrawn = ( value ) => {
+
+			const origin = value.type === 'CallExpression' && calleeName( value ) === 'clone' ? value.callee.object : value;
+			return isRepeatable( origin ) ? isSkipped( origin, seen ) : neverDrawn.test( construction( origin ) );
+
+		};
+
+		// what comes out of a cache was put into it by another assignment
+		const sources = isRepeatable( node ) ? ( values.get( key ) ?? [] ).filter( ( value ) => value.type !== 'Literal' && isSame( value ) && ! ( value.type === 'CallExpression' && calleeName( value ) === 'get' ) ) : [ node ];
+		const object3D = /target/i.test( key ) && sources.every( ( value ) => construction( value ) === 'Object3D' );
+
+		return sources.length > 0 &&
+			( object3D || sources.every( isNeverDrawn ) ) &&
+			( children.get( key ) ?? [] ).filter( isSame ).every( ( child ) => isSkipped( child, seen ) );
 
 	}
 
@@ -436,6 +465,14 @@ function selfTest() {
 	run( scene + 'if ( a ) scene.add( m );\nelse scene.remove( m );', scene + 'if ( a ) {\n\n\tm.zLayer = 0;\n\tscene.add( m );\n\n} else scene.remove( m );' );
 	run( scene + 'load( ( g ) => scene.add( g.scene ) );', scene + 'load( ( g ) => {\n\n\tg.scene.zLayer = 0;\n\tscene.add( g.scene );\n\n} );' );
 	run( scene + 'const light = new THREE.DirectionalLight();\nscene.add( light, light.target, new THREE.AmbientLight() );', scene + 'const light = new THREE.DirectionalLight();\nscene.add( light, light.target, new THREE.AmbientLight() );' );
+	for ( const code of [
+		'const light = new THREE.PointLight();\nscene.add( light.clone() );',
+		'const light = new THREE.SpotLight();\nconst target = light.target;\nscene.add( target );',
+		'this.a = new THREE.PointLight();\nconst light = this.a;\nscene.add( light );',
+		'let light = cache.get( a );\nif ( ! light ) light = new THREE.PointLight();\nscene.add( light );',
+		'{\n\tconst light = new THREE.PointLight();\n\tscene.add( light );\n}\nfunction f() {\n\tconst light = new THREE.PointLight();\n\tlight.add( new THREE.Mesh() );\n}'
+	] ) run( scene + code, scene + code );
+	run( scene + 'const mesh = cache.get( a );\nscene.add( mesh, mesh.clone() );', scene + 'const mesh = cache.get( a );\nmesh.zLayer = 0;\nconst meshClone = mesh.clone();\nmeshClone.zLayer = 0;\nscene.add( mesh, meshClone );' );
 	run( scene + 'const camera = new THREE.PerspectiveCamera();\ncamera.add( new THREE.Mesh() );\nscene.add( camera );', scene + 'const camera = new THREE.PerspectiveCamera();\ncamera.add( new THREE.Mesh() );\ncamera.zLayer = 0;\nscene.add( camera );' );
 	run( scene + 'sceneFolder.add( params, \'x\' );\ngltf.scene.add( m );', scene + 'sceneFolder.add( params, \'x\' );\ngltf.scene.add( m );' );
 	run( 'class A extends Scene {\n\tconstructor() {\n\t\tthis.add( m );\n\t}\n}', 'class A extends Scene {\n\tconstructor() {\n\t\tm.zLayer = 0;\n\t\tthis.add( m );\n\t}\n}' );
