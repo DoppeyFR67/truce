@@ -1,6 +1,6 @@
 import {
 	BoxGeometry, BufferGeometry, CubeCamera, DataTexture, DirectionalLight, DoubleSide, EquirectangularReflectionMapping, Group, LinearSRGBColorSpace, LOD, Line, LineBasicMaterial, LineSegments,
-	Mesh, MeshBasicMaterial, MeshLambertMaterial, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
+	Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, OrthographicCamera, PerspectiveCamera, PlaneGeometry, Points, PointsMaterial,
 	RenderTarget, Scene, Sprite, SpriteMaterial, Vector3
 } from '../../../../../src/Three.Core.js';
 import { BundleGroup, CubeRenderTarget, MeshBasicNodeMaterial, PMREMGenerator, RenderPipeline } from 'three/webgpu';
@@ -159,6 +159,29 @@ export default QUnit.module( 'Renderers', () => {
 
 				assert.strictEqual( lines.length, 23, 'A head line, 20 objects, the rest and the fix' );
 				assert.strictEqual( lines[ 21 ], '- and 3 more' );
+
+			} );
+
+			layerTest( 'Lists a model once, by its root', async ( assert, renderer, { scene, camera } ) => {
+
+				const model = new Group();
+				model.name = 'Sketchfab_Scene';
+
+				for ( let i = 0; i < 60; i ++ ) model.add( new Group().add( createMesh( `Object_${ i }`, 0xff0000 ) ) );
+
+				const helper = new Object3D().add( new Mesh( plane ), createMesh( 'X', 0xff0000 ) );
+				const broken = new Group().add( createMesh( 'a', 0xff0000 ), createMesh( 'b', 0xff0000 ) );
+				broken.zLayer = '1';
+
+				scene.add( model, createMesh( 'floor', 0xff0000 ), helper, new Group().add( broken ) );
+
+				assert.deepEqual( getMessage( () => renderer.render( scene, camera ) ).split( '\n' ).slice( 0, - 1 ), [
+					'THREE.WebGPURenderer: 65 objects have no zLayer, so nothing was drawn:',
+					'- 60 objects in the tree of Group "Sketchfab_Scene" in Scene: Mesh "Object_0", Mesh "Object_1", Mesh "Object_2", Mesh "Object_3", Mesh "Object_4", ...',
+					'- Mesh "floor" in Scene',
+					'- 2 objects in the tree of Object3D, children[ 2 ] in Scene: Mesh, Mesh "X"',
+					'- 2 objects in the tree of Group, children[ 0 ] in Group: its zLayer "1" is not a finite number: Mesh "a", Mesh "b"'
+				] );
 
 			} );
 

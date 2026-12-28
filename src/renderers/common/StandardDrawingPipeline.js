@@ -8,7 +8,7 @@ import { error } from '../../utils.js';
 const _vector4 = /*@__PURE__*/ new Vector4();
 
 /**
- * Describes an object without a layer in a way that lets its author find it.
+ * Describes an object without a layer, or the root of several, in a way that lets its author find it.
  *
  * @private
  * @param {Object3D} object - The 3D object.
@@ -19,7 +19,10 @@ function describe( object ) {
 	const { name, type, geometry, parent } = object;
 	const zLayer = getZLayer( object );
 
-	let text = name ? `${ type } "${ name }"` : `${ type } with a ${ geometry.type }`;
+	let text = type;
+
+	if ( name ) text += ` "${ name }"`;
+	else if ( geometry !== undefined ) text += ` with a ${ geometry.type }`;
 
 	if ( parent !== null ) {
 
@@ -194,13 +197,39 @@ class StandardDrawingPipeline {
 
 		if ( count === 0 ) return;
 
-		const lines = Array.from( this.objectsWithoutZLayer ).slice( 0, 20 ).map( ( object ) => '- ' + describe( object ) );
+		// a loaded model takes one line, because one layer on its root is enough
+
+		const trees = new Map();
+
+		for ( const object of this.objectsWithoutZLayer ) {
+
+			let root = object;
+
+			while ( root.zLayer === null && root.parent !== null && root.parent.isScene !== true ) root = root.parent;
+
+			if ( trees.has( root ) === false ) trees.set( root, [] );
+
+			trees.get( root ).push( object );
+
+		}
 
 		this.objectsWithoutZLayer.clear();
 
-		if ( count > 20 ) lines.push( `- and ${ count - 20 } more` );
+		const lines = Array.from( trees ).slice( 0, 20 ).map( ( [ root, objects ] ) => {
 
-		throw new Error( `THREE.WebGPURenderer: ${ count === 1 ? '1 object has' : count + ' objects have' } no zLayer, so nothing was drawn:\n${ lines.join( '\n' ) }\nEvery object needs a number: object.zLayer = 0, and a higher one for a surface that lies on another, for example poster.zLayer = 1 on wall.zLayer = 0. Children take over the zLayer of their parent, but not that of the Scene. This is not object.layers, which decides what a camera sees.` );
+			if ( objects.length === 1 ) return '- ' + describe( objects[ 0 ] );
+
+			const names = objects.slice( 0, 5 ).map( ( { name, type } ) => name ? `${ type } "${ name }"` : type );
+
+			if ( objects.length > 5 ) names.push( '...' );
+
+			return `- ${ objects.length } objects in the tree of ${ describe( root ) }: ${ names.join( ', ' ) }`;
+
+		} );
+
+		if ( trees.size > 20 ) lines.push( `- and ${ trees.size - 20 } more` );
+
+		throw new Error( `THREE.WebGPURenderer: ${ count === 1 ? '1 object has' : count + ' objects have' } no zLayer, so nothing was drawn:\n${ lines.join( '\n' ) }\nSet object.zLayer = 0, once on the root of a group or loaded model (gltf.scene.zLayer = 0): children take it over, but not from the Scene. A surface that lies on another one needs a higher number, also as its child: wall.zLayer = 0, poster.zLayer = 1. This is not object.layers, which decides what a camera sees.` );
 
 	}
 
